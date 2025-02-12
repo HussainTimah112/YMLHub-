@@ -1,0 +1,15 @@
+{% extends 'frontend/base.html' %}
+{% block title %}Home - YML Hub{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <div class="home-box">
+        <h1>Welcome to Our Website</h1>
+        <p>Choose an option below:</p>
+        <div class="home-buttons">
+            <a href="{% url 'register' %}" class="btn-primary">Register</a>
+            <a href="{% url 'login' %}" class="btn-secondary">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

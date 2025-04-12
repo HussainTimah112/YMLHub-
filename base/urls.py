@@ -8,6 +8,7 @@ from .views import (
     lesson_view,
     parent_dashboard,
     profile_view,
+    set_language,
     student_dashboard,
 )
 
@@ -20,4 +21,5 @@ urlpatterns = [
     path("<slug:course_title>/lesson/<int:lesson_id>/", lesson_view, name="lesson"),
     path("dashboard/student/", student_dashboard, name="student-dashboard"),
     path("dashboard/parent/", parent_dashboard, name="parent-dashboard"),
+    path("set-language/", set_language, name="set_language"),
 ]

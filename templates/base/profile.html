@@ -74,6 +74,9 @@
 
 {% block extra_scripts %}
 <script>
+    const htmlElement = document.documentElement;
+    const pageLang = htmlElement.getAttribute('lang');
+
     // Initialize Feather Icons
     document.addEventListener('DOMContentLoaded', function() {
         // Show loading animation
@@ -89,7 +92,7 @@
         
         // Initialize i18next
         i18next.init({
-            lng: 'en',
+            lng: pageLang,
             debug: false,
             resources: {
                 en: {
@@ -225,6 +228,11 @@
                         document.body.classList.add('ltr');
                         document.body.classList.remove('rtl');
                     }
+                    fetch(`/set-language/?lang=${lang}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data.message);
+                    });
                 });
             });
         });

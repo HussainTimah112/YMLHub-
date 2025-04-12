@@ -15,6 +15,7 @@ from courses.models import (
 )
 from quizzes.models import QuizAttempt
 from users.models import StudentParentLink
+from django.http import JsonResponse
 
 
 def landing_page(request: HttpRequest):
@@ -208,3 +209,14 @@ def parent_dashboard(request: HttpRequest):
 
     context = {"children_progress": children}
     return render(request, "base/parent-dashboard.html", context)
+
+
+def set_language(request: HttpRequest):
+    lang_code = request.GET.get("lang", "en")
+    response = JsonResponse({"message": f"Language set to '{lang_code}'"})
+    response.set_cookie(
+        key="currentLang",
+        value=lang_code,
+        max_age=30 * 24 * 60 * 60  # 30 days in seconds
+    )
+    return response

@@ -297,12 +297,15 @@
 {% block extra_scripts %}
 <script>
     // Initialize Feather Icons
+    const htmlElement = document.documentElement;
+    const pageLang = htmlElement.getAttribute('lang');
+
     document.addEventListener('DOMContentLoaded', function() {
         feather.replace();
 
         // Initialize i18next
         i18next.init({
-            lng: 'en',
+            lng: pageLang,
             debug: false,
             resources: {
                 en: {
@@ -465,6 +468,11 @@
                         document.body.classList.add('ltr');
                         document.body.classList.remove('rtl');
                     }
+                    fetch(`/set-language/?lang=${lang}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data.message);
+                    });
                 });
             });
         });
@@ -477,7 +485,7 @@
                 element.textContent = i18next.t(key);
             });
         }
-        
+
         // Toggle module content
         window.toggleModule = function(element) {
             const moduleContent = element.nextElementSibling;
@@ -696,10 +704,8 @@
             }
             return stars;
         }
-        
     });
 </script>
-
 
 <script>
     document.querySelectorAll('.enroll-now').forEach(enrollNowBtn=>{

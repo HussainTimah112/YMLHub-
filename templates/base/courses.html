@@ -239,19 +239,21 @@
             console.error("Error fetching course data:", error);
         }
     }
+    const htmlElement = document.documentElement;
+    const pageLang = htmlElement.getAttribute('lang');
 
     // Initialize Feather Icons
     document.addEventListener('DOMContentLoaded', async function () {
         feather.replace();
         const courseData = await fetchCourseData()
-        console.log('courseData:', courseData)
         // Language Selection
         const langOptions = document.querySelectorAll('.lang-option');
         const currentLang = document.getElementById('current-lang');
         const htmlElement = document.documentElement;
+
         // Initialize i18next
         await i18next.init({
-            lng: 'en',
+            lng: pageLang,
             debug: false,
             resources: {
                 en: {
@@ -440,6 +442,11 @@
                         document.body.classList.add('ltr');
                         document.body.classList.remove('rtl');
                     }
+                    fetch(`/set-language/?lang=${lang}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data.message);
+                    });
                 });
             });
         });

@@ -205,12 +205,6 @@
                                  <p class="text-gray-700">
                                     {{review.comment}}
                                  </p>
-                                 <div class="flex items-center mt-3">
-                                     <button class="like-button flex items-center text-gray-500 hover:text-blue-500" data-review-id="1">
-                                         <i data-feather="thumbs-up" class="h-4 w-4 mr-1"></i>
-                                         <span class="like-count">24</span>
-                                     </button>
-                                 </div>
                              </div>
                          </div>
                      </div>
@@ -594,34 +588,7 @@
             // Show success message
             showToast('Your review has been submitted successfully!');
         });
-        
-        // Like functionality
-        const likeButtons = document.querySelectorAll('.like-button');
-        
-        likeButtons.forEach(button => {
-            const reviewId = button.getAttribute('data-review-id');
-            
-                // button.classList.add('liked');
-                // button.querySelector('i').classList.add('fill-current');
-            
-            button.addEventListener('click', function() {
-                const likeCount = this.querySelector('.like-count');
-                const currentLikes = parseInt(likeCount.textContent);
-                
-                if (this.classList.contains('liked')) {
-                    // Unlike
-                    this.classList.remove('liked');
-                    this.querySelector('i').classList.remove('fill-current');
-                    likeCount.textContent = currentLikes - 1;
-                } else {
-                    // Like
-                    this.classList.add('liked');
-                    this.querySelector('i').classList.add('fill-current');
-                    likeCount.textContent = currentLikes + 1;
-                }
-            });
-        });
-        
+
         function submitUserReview(rating, text) {
             
             // Create review object
@@ -661,12 +628,6 @@
                         <p class="text-gray-700">
                             ${review.text}
                         </p>
-                        <div class="flex items-center mt-3">
-                            <button class="like-button flex items-center text-gray-500 hover:text-blue-500" data-review-id="user-review">
-                                <i data-feather="thumbs-up" class="h-4 w-4 mr-1"></i>
-                                <span class="like-count">0</span>
-                            </button>
-                        </div>
                     </div>
                 </div>
             `;

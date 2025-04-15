@@ -30,7 +30,7 @@ def notify_student_on_review(sender, instance, **kwargs):
         send_mail(
             subject,
             message,
-            "no-reply@yourdomain.com",  # Replace with your sender
+            "no-reply@yourdomain.com",
             [student_email],
             fail_silently=False,
         )

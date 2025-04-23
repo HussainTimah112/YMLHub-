@@ -1,0 +1,322 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ request.current_lang }}" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Young Minds Learners Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/i18next/i18next.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <a href="/" class="flex items-center">
+                    <img src="{% static 'images/logo.png' %}" alt="YML Hub Logo" class="h-10 w-auto">
+                    <h1 class="ml-3 text-xl font-bold text-gray-800" data-i18n="brand">Young Minds Learners Hub</h1>
+                </a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button id="language-toggle" class="flex items-center space-x-1 p-2 rounded-md hover:bg-gray-200 focus:outline-none">
+                        <span id="current-lang" data-i18n="language">English</span>
+                        <i data-feather="globe" class="h-4 w-4"></i>
+                    </button>
+                    <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="en">English</a>
+                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="ar">العربية</a>
+                    </div>
+                </div>
+                <a href="{% url 'login' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out">Login</a>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 min-h-screen">
+        <div class="max-w-md mx-auto">
+            <div class="bg-white rounded-lg shadow-md p-6 md:p-8">
+                <div class="text-center mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800" data-i18n="signup.title">Create an Account</h1>
+                    <p class="text-gray-600 mt-2" data-i18n="signup.subtitle">Join our learning community</p>
+                </div>
+                
+                <form  method="POST" class="space-y-4">
+                    {% csrf_token %} 
+                    <!-- Username -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.username">Username</label>
+                        <input type="text" id="username" name="username" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.email">Email</label>
+                        <input type="email" id="email" name="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.password">Password</label>
+                        <input type="password" id="password" name="password" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <!-- Password Confirmation -->
+                    <div>
+                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.passwordConfirmation">Password Confirmation</label>
+                        <input type="password" id="password_confirmation" name="confirm_password" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <!-- Role Selection -->
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.role">Role</label>
+                        <select id="role" name="role" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="" disabled selected data-i18n="signup.selectRole">Select your role</option>
+                            <option value="instructor" data-i18n="signup.instructor">Instructor</option>
+                            <option value="student" data-i18n="signup.student">Student</option>
+                            <option value="parent" data-i18n="signup.parent">Parent</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Terms and Conditions -->
+                    <div class="flex items-start">
+                        <div class="flex items-center h-5">
+                            <input id="terms" name="terms" type="checkbox" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="terms" class="font-medium text-gray-700">
+                                <span data-i18n="signup.agreeTerms">I agree to the</span> 
+                                <a href="#" class="text-blue-600 hover:text-blue-500" data-i18n="signup.termsLink">Terms and Conditions</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" data-i18n="signup.createAccount">
+                            Create Account
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Login Link -->
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-600">
+                        <span data-i18n="signup.alreadyHaveAccount">Already have an account?</span> 
+                        <a href="{% url 'login' %}" class="font-medium text-blue-600 hover:text-blue-500" data-i18n="signup.login">Log in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400" data-i18n="footer.copyright">© 2024 Young Minds Learners Hub. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                        <i data-feather="facebook"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                        <i data-feather="twitter"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                        <i data-feather="instagram"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                        <i data-feather="linkedin"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const htmlElement = document.documentElement;
+        const pageLang = htmlElement.getAttribute('lang');
+
+        // Initialize Feather Icons
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+            
+            // Initialize i18next
+            i18next.init({
+                lng: pageLang,
+                debug: false,
+                resources: {
+                    en: {
+                        translation: {
+                            brand: "YML Hub",
+                            language: "English",
+                            signup: {
+                                title: "Create an Account",
+                                subtitle: "Join our learning community",
+                                username: "Username",
+                                email: "Email",
+                                password: "Password",
+                                passwordConfirmation: "Password Confirmation",
+                                role: "Role",
+                                selectRole: "Select your role",
+                                instructor: "Instructor",
+                                student: "Student",
+                                parent: "Parent",
+                                agreeTerms: "I agree to the",
+                                termsLink: "Terms and Conditions",
+                                createAccount: "Create Account",
+                                alreadyHaveAccount: "Already have an account?",
+                                login: "Log in"
+                            },
+                            footer: {
+                                copyright: "© 2023 Young Minds Learners Hub. All rights reserved."
+                            }
+                        }
+                    },
+                    ar: {
+                        translation: {
+                            brand: "مركز تعلم العقول الشابة",
+                            language: "العربية",
+                            signup: {
+                                title: "إنشاء حساب",
+                                subtitle: "انضم إلى مجتمع التعلم لدينا",
+                                username: "اسم المستخدم",
+                                email: "البريد الإلكتروني",
+                                password: "كلمة المرور",
+                                passwordConfirmation: "تأكيد كلمة المرور",
+                                role: "الدور",
+                                selectRole: "اختر دورك",
+                                instructor: "مدرس",
+                                student: "طالب",
+                                parent: "ولي أمر",
+                                agreeTerms: "أوافق على",
+                                termsLink: "الشروط والأحكام",
+                                createAccount: "إنشاء حساب",
+                                alreadyHaveAccount: "هل لديك حساب بالفعل؟",
+                                login: "تسجيل الدخول"
+                            },
+                            footer: {
+                                copyright: "© 2023 مركز تعلم العقول الشابة. جميع الحقوق محفوظة."
+                            }
+                        }
+                    }
+                }
+            }, function(err, t) {
+                updateContent();
+            });
+            
+            // Language Dropdown Toggle
+            const langToggle = document.getElementById('language-toggle');
+            const langDropdown = document.getElementById('language-dropdown');
+            
+            langToggle.addEventListener('click', function() {
+                langDropdown.classList.toggle('hidden');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
+                    langDropdown.classList.add('hidden');
+                }
+            });
+            
+            // Language Selection
+            const langOptions = document.querySelectorAll('.lang-option');
+            const currentLang = document.getElementById('current-lang');
+            const htmlElement = document.documentElement;
+            
+            langOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    i18next.changeLanguage(lang, function() {
+                        updateContent();
+                        langDropdown.classList.add('hidden');
+                        
+                        // Update direction based on language
+                        if (lang === 'ar') {
+                            htmlElement.setAttribute('dir', 'rtl');
+                            document.body.classList.add('rtl');
+                            document.body.classList.remove('ltr');
+                        } else {
+                            htmlElement.setAttribute('dir', 'ltr');
+                            document.body.classList.add('ltr');
+                            document.body.classList.remove('rtl');
+                        }
+                    });
+                });
+            });
+            
+            // Update content with translations
+            function updateContent() {
+                const elements = document.querySelectorAll('[data-i18n]');
+                elements.forEach(element => {
+                    const key = element.getAttribute('data-i18n');
+                    element.textContent = i18next.t(key);
+                });
+            }
+            
+            // Form validation
+            const form = document.querySelector('form');
+            const password = document.getElementById('password');
+            const passwordConfirmation = document.getElementById('password_confirmation');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Check if passwords match
+                if (password.value !== passwordConfirmation.value) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+                
+                form.submit();
+            });
+        });
+    </script>
+</body>
+</html>

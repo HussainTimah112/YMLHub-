@@ -86,7 +86,7 @@
                         <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="ar">العربية</a>
                     </div>
                 </div>
-                <a href="{% url 'login' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out">Login</a>
+                <a href="{% url 'signup' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out">SignUp</a>
             </div>
         </div>
     </header>
@@ -120,7 +120,7 @@
                 <div class="mt-6 text-center">
                     <p class="text-sm text-gray-600">
                         <span data-i18n="login.noAccount">Don't have an account?</span>
-                        <a href="#" class="text-blue-600 hover:text-blue-800 font-medium" data-i18n="login.signupLink">Sign up</a>
+                        <a href="{% url 'signup' %}" class="text-blue-600 hover:text-blue-800 font-medium" data-i18n="login.signupLink">Sign up</a>
                     </p>
                 </div>
             </div>

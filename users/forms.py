@@ -1,6 +1,16 @@
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
+
 User = get_user_model()
+
+
+class SignupForm(forms.ModelForm):
+    password = forms.CharField(widget=forms.PasswordInput)
+    confirm_password = forms.CharField(widget=forms.PasswordInput)
+
+    class Meta:
+        model = User
+        fields = ["role", "username", "email", "password"]
 
 
 class LoginForm(forms.Form):

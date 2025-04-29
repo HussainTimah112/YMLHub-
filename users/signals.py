@@ -33,6 +33,9 @@ def handle_user_creation(sender, instance: CustomUser, created, **kwargs):
             instance.user_permissions.set(permissions)
 
             instance.save()
+        elif instance.is_superuser:
+            instance.role = "instructor"
+            instance.save()
 
         # Send Welcome Email
         login_url = f"{settings.SITE_URL}{reverse('login')}"

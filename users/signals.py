@@ -34,7 +34,7 @@ def handle_user_creation(sender, instance: CustomUser, created, **kwargs):
 
             instance.save()
         elif instance.is_superuser:
-            instance.role = "instructor"
+            instance.role = "admin"
             instance.save()
 
         # Send Welcome Email

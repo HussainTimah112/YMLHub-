@@ -1,0 +1,79 @@
+{% extends "base/base.html" %}
+{% block title %}{{ instructor.get_full_name|default:instructor.username }} - Instructor Profile{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl p-6">
+    <div class="bg-white rounded-2xl shadow-sm border p-6 mb-6">
+        <div class="flex items-start">
+            <img src="{{ instructor.userprofile.avatar_url }}" alt="{{ instructor.username }}" 
+                 class="w-24 h-24 rounded-full mr-6">
+            <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                    {{ instructor.get_full_name|default:instructor.username }}
+                </h1>
+                <p class="text-gray-600 mb-4">@{{ instructor.username }}</p>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <p class="text-2xl font-bold text-blue-600">{{ total_courses }}</p>
+                        <p class="text-sm text-gray-600">Courses</p>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <p class="text-2xl font-bold text-green-600">{{ total_students }}</p>
+                        <p class="text-sm text-gray-600">Students</p>
+                    </div>
+                    <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                        <p class="text-2xl font-bold text-yellow-600">{{ avg_rating|floatformat:1 }}</p>
+                        <p class="text-sm text-gray-600">Avg Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-4">
+        <h2 class="text-2xl font-semibold text-gray-800">Courses by {{ instructor.get_full_name|default:instructor.username }}</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for course in courses %}
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+            <div class="relative h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
+                <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" class="w-full h-full object-contain">
+            </div>
+            <div class="p-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">{{ course.title }}</h3>
+                <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ course.description|truncatewords:20 }}</p>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="stars">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= course.rating %}
+                                <i data-feather="star" class="h-4 w-4 fill-current text-yellow-400"></i>
+                                {% else %}
+                                <i data-feather="star" class="h-4 w-4 text-gray-300"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="text-xs text-gray-600 ml-1">{{ course.rating|floatformat:1 }}</span>
+                    </div>
+                    <a href="{% url 'course' course.title|slugify course.id %}" 
+                       class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                        View Course →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12 text-gray-500">
+            <p>No courses available yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+</script>
+{% endblock %}
+

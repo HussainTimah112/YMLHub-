@@ -1,0 +1,2924 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+{% block title %}<span data-i18n="course.course_name">Course Name</span>{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl p-6">
+  <div class="bg-white rounded-2xl p-6 mb-6 border border-gray-200 shadow-sm">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+          {% if course.title %}
+            {{ course.title }}
+          {% else %}
+            <span data-i18n="course.course_name">Course Name</span>
+          {% endif %}
+        </h1>
+        <p class="text-sm text-gray-600 dark:text-gray-400"
+           data-i18n="{% if course %}course.edit_description{% else %}course.create_description{% endif %}">
+          {% if course %}
+            Edit your course details and content
+          {% else %}
+            Create a new course for your students
+          {% endif %}
+        </p>
+      </div>
+      <div class="flex items-center space-x-3">
+        {% if course %}
+        <a class="px-4 py-2 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors border border-gray-300 dark:border-gray-600 flex items-center shadow-sm" 
+           href="{% url 'course' course.title|slugify_filter course.id %}" target="_blank">
+          <i data-feather="eye" class="h-4 w-4 mr-2"></i>
+          <span data-i18n="course.preview">Preview</span>
+        </a>
+        <span class="px-4 py-2 rounded-lg text-sm font-semibold border border-gray-300 bg-gray-100 text-gray-800"
+              data-i18n="{% if course.status == 'Active' %}course.published{% else %}course.unpublished{% endif %}">
+          <i data-feather="{% if course.status == 'Active' %}check-circle{% else %}x-circle{% endif %}" class="h-4 w-4 inline mr-1"></i>
+          {% if course.status == 'Active' %}Published{% else %}Unpublished{% endif %}
+        </span>
+        {% else %}
+        <span class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-700 border border-gray-300"
+              data-i18n="course.new_course_label">
+          <i data-feather="plus-circle" class="h-4 w-4 inline mr-1"></i>
+          New Course
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+<!-- Tabs -->
+<div class="bg-white dark:bg-gray-800 rounded-xl p-2 mb-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+  <div class="flex gap-2">
+    {% for tab in tabs %}
+      {% if tab|lower == 'general' or general_complete %}
+        {% if tab|lower == 'add assignment' %}
+          {% if has_lessons %}
+            <a href="?tab=add-assignment"
+               class="px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 border {% if active_tab == 'add assignment' %}bg-white text-black border-blue-500 shadow-sm{% else %}bg-white text-gray-600 border-gray-200 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+              <span data-i18n="course.add_assignment">Add Assignment</span>
+            </a>
+          {% else %}
+            <span class="px-4 py-2.5 rounded-lg font-medium text-sm bg-white text-gray-300 border border-gray-200 cursor-not-allowed">
+              <span data-i18n="course.add_assignment">Add Assignment</span>
+            </span>
+          {% endif %}
+        {% elif tab|lower == 'quizzes' %}
+          {% if has_lessons %}
+            <a href="?tab=quizzes"
+               class="px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 border {% if active_tab == 'quizzes' %}bg-white text-black border-blue-500 shadow-sm{% else %}bg-white text-gray-600 border-gray-200 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+              <span data-i18n="course.quizzes">Quizzes</span>
+            </a>
+          {% else %}
+            <span class="px-4 py-2.5 rounded-lg font-medium text-sm bg-white text-gray-300 border border-gray-200 cursor-not-allowed">
+              <span data-i18n="course.quizzes">Quizzes</span>
+            </span>
+          {% endif %}
+        {% elif tab|lower == challenge_tab_value %}
+          {% if has_lessons %}
+            <a href="?tab={{ tab|lower }}"
+               class="px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 border {% if active_tab == challenge_tab_value %}bg-white text-black border-blue-500 shadow-sm{% else %}bg-white text-gray-600 border-gray-200 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+              <span data-i18n="course.challenges">{{ tab }}</span>
+            </a>
+          {% else %}
+            <span class="px-4 py-2.5 rounded-lg font-medium text-sm bg-white text-gray-300 border border-gray-200 cursor-not-allowed">
+              <span data-i18n="course.challenges">{{ tab }}</span>
+            </span>
+          {% endif %}
+        {% else %}
+        <a href="?tab={{ tab|lower }}"
+           class="px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 border {% if active_tab == tab|lower %}bg-white text-black border-blue-500 shadow-sm{% else %}bg-white text-gray-600 border-gray-200 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50{% endif %}">
+          {% if tab|lower == 'general' %}
+            <span data-i18n="course.general">{{ tab }}</span>
+          {% elif tab|lower == 'lessons' %}
+            <span data-i18n="course.lessons">{{ tab }}</span>
+          {% else %}
+            {{ tab }}
+          {% endif %}
+        </a>
+        {% endif %}
+      {% else %}
+        <span class="px-4 py-2.5 rounded-lg font-medium text-sm bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed relative group"
+              data-tab="{{ tab|lower }}">
+          {% if tab|lower == 'general' %}
+            <span data-i18n="course.general">{{ tab }}</span>
+          {% elif tab|lower == 'lessons' %}
+            <span data-i18n="course.lessons">{{ tab }}</span>
+          {% elif tab|lower == 'add assignment' %}
+            <span data-i18n="course.add_assignment">{{ tab }}</span>
+          {% elif tab|lower == 'quizzes' %}
+            <span data-i18n="course.quizzes">{{ tab }}</span>
+          {% elif tab|lower == challenge_tab_value %}
+            <span data-i18n="course.challenges">{{ tab }}</span>
+          {% else %}
+            {{ tab }}
+          {% endif %}
+          <span class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-red-600 text-white text-sm rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10" data-i18n="course.complete_general_first">
+            Complete General section first
+            <span class="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1 border-4 border-transparent border-t-red-600"></span>
+          </span>
+        </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- General / Content -->
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+  {% if active_tab == 'general' %}
+  <form method="post" enctype="multipart/form-data" class="space-y-6">
+    {% csrf_token %}
+
+    {# Show validation errors #}
+    {% if form.errors %}
+      <div class="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <i data-feather="alert-circle" class="h-5 w-5 text-red-600"></i>
+          </div>
+          <div class="ml-3 flex-1">
+            <h3 class="text-sm font-semibold text-red-800 mb-2" data-i18n="course.fix_errors">Please fix the following errors:</h3>
+            <ul class="list-disc list-inside space-y-1">
+              {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              {% endif %}
+              {% for field in form %}
+                {% for err in field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {# Show error message if trying to access other tabs without completing General #}
+    {% if messages %}
+      {% for message in messages %}
+        {% if message.tags == 'error' and 'complete the General section' in message|lower %}
+          <div class="mb-6 p-5 rounded-xl bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-300 shadow-lg">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="h-10 w-10 rounded-full bg-red-500 flex items-center justify-center">
+                  <i data-feather="x-circle" class="h-6 w-6 text-white"></i>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <h3 class="text-lg font-bold text-red-900 mb-1" data-i18n="course.general_section_required">General Section Required</h3>
+                <p class="text-red-800 font-medium">{{ message }}</p>
+                <p class="text-sm text-red-700 mt-2" data-i18n="course.fill_general_fields">Please fill in the <strong>Course title</strong> and <strong>Course description</strong> fields in the General section before accessing other sections.</p>
+              </div>
+              <button type="button" onclick="this.parentElement.parentElement.remove()" class="ml-4 flex-shrink-0 text-red-400 hover:text-red-600 transition-colors">
+                <i data-feather="x" class="h-5 w-5"></i>
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    {# ---------- GENERAL TAB (the actual course form) ---------- #}
+        <div class="space-y-8">
+        <!-- Course Image Section -->
+        <div class="bg-white rounded-xl p-6 border border-gray-200">
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.course_image">
+            <i data-feather="image" class="h-4 w-4 inline mr-2"></i>
+            Course Image
+          </label>
+          <div class="relative">
+            <input type="file" name="thumbnail" id="thumbnail" accept="image/*" 
+                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+            <div class="border border-gray-300 rounded-lg px-4 py-4 bg-white pointer-events-none">
+              <div class="flex items-center justify-between">
+                <span data-i18n="course.choose_file">Choose File</span>
+                <span id="thumbnail-filename" class="text-sm text-gray-500" data-i18n="course.no_file_chosen">No file chosen</span>
+              </div>
+            </div>
+          </div>
+        <script>
+          (function() {
+            var input = document.getElementById('thumbnail');
+            var filenameLabel = document.getElementById('thumbnail-filename');
+            function translate(key, fallback) {
+              if (window.getTranslation) {
+                var translation = window.getTranslation(key);
+                if (translation && translation !== key) {
+                  return translation;
+                }
+              }
+              return fallback;
+            }
+            if (input && filenameLabel) {
+              input.addEventListener('change', function(event) {
+                var name = input.files && input.files.length > 0 ? input.files[0].name : '';
+                filenameLabel.textContent = name || translate('course.no_file_chosen', 'No file chosen');
+              });
+              // Initialize label in case autocomplete triggers
+              filenameLabel.textContent = translate('course.no_file_chosen', 'No file chosen');
+            }
+          })();
+        </script>
+          <div id="thumbnail-preview" class="mt-4 hidden">
+            <div class="w-full h-64 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden bg-white dark:bg-gray-700 shadow-sm">
+              <img id="thumbnail-preview-img" src="" alt="Course image preview" class="w-full h-full object-cover">
+            </div>
+          </div>
+          {% if course and course.thumbnail %}
+          <div class="mt-4">
+            <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2" data-i18n="course.current_image">Current image:</p>
+            <div class="w-full h-64 rounded-xl border-2 border-gray-300 dark:border-gray-600 overflow-hidden bg-white dark:bg-gray-700 shadow-sm">
+              <img src="{{ course.thumbnail.url }}" alt="Current course image" class="w-full h-full object-cover">
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Course Title -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.course_title">
+            <i data-feather="book" class="h-4 w-4 inline mr-2"></i>
+            Course Title
+          </label>
+          <div class="relative">
+            {{ form.title }}
+            <style>
+              #id_title {
+                width: 100%;
+                padding: 0.75rem 1rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 0.5rem;
+                background-color: #ffffff;
+                color: #111827;
+                font-size: 1rem;
+                transition: all 0.2s;
+              }
+              #id_title:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              .dark #id_title {
+                background-color: #374151;
+                border-color: #4b5563;
+                color: #f9fafb;
+              }
+              .dark #id_title:focus {
+                border-color: #60a5fa;
+                box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+              }
+            </style>
+          </div>
+        </div>
+
+        <!-- Course Description -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.course_description">
+            <i data-feather="file-text" class="h-4 w-4 inline mr-2"></i>
+            Course Description
+          </label>
+          <div class="relative">
+            {{ form.description }}
+            <style>
+              #id_description {
+                width: 100%;
+                min-height: 150px;
+                padding: 0.75rem 1rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 0.5rem;
+                background-color: #ffffff;
+                color: #111827;
+                font-size: 1rem;
+                transition: all 0.2s;
+                resize: vertical;
+              }
+              #id_description:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              .dark #id_description {
+                background-color: #374151;
+                border-color: #4b5563;
+                color: #f9fafb;
+              }
+              .dark #id_description:focus {
+                border-color: #60a5fa;
+                box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+              }
+            </style>
+          </div>
+        </div>
+
+        <!-- Language and Status -->
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.language">
+              <i data-feather="globe" class="h-4 w-4 inline mr-2"></i>
+              Language
+            </label>
+            <div class="relative">
+              {{ form.language }}
+              <style>
+                #id_language {
+                  width: 100%;
+                  padding: 0.75rem 1rem;
+                  padding-right: 2.5rem;
+                  border: 2px solid #e5e7eb;
+                  border-radius: 0.5rem;
+                  background-color: #ffffff;
+                  color: #111827;
+                  font-size: 1rem;
+                  transition: all 0.2s;
+                  appearance: none;
+                  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                  background-position: right 0.5rem center;
+                  background-repeat: no-repeat;
+                  background-size: 1.5em 1.5em;
+                }
+                #id_language:focus {
+                  outline: none;
+                  border-color: #3b82f6;
+                  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+                .dark #id_language {
+                  background-color: #374151;
+                  border-color: #4b5563;
+                  color: #f9fafb;
+                  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                }
+                .dark #id_language:focus {
+                  border-color: #60a5fa;
+                  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+                }
+              </style>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.status">
+              <i data-feather="toggle-right" class="h-4 w-4 inline mr-2"></i>
+              Status
+            </label>
+            <div class="relative">
+              {{ form.status }}
+              <style>
+                #id_status {
+                  width: 100%;
+                  padding: 0.75rem 1rem;
+                  padding-right: 2.5rem;
+                  border: 2px solid #e5e7eb;
+                  border-radius: 0.5rem;
+                  background-color: #ffffff;
+                  color: #111827;
+                  font-size: 1rem;
+                  transition: all 0.2s;
+                  appearance: none;
+                  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                  background-position: right 0.5rem center;
+                  background-repeat: no-repeat;
+                  background-size: 1.5em 1.5em;
+                }
+                #id_status:focus {
+                  outline: none;
+                  border-color: #3b82f6;
+                  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+                .dark #id_status {
+                  background-color: #374151;
+                  border-color: #4b5563;
+                  color: #f9fafb;
+                  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                }
+                .dark #id_status:focus {
+                  border-color: #60a5fa;
+                  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+                }
+              </style>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3" data-i18n="course.level">
+            <i data-feather="trending-up" class="h-4 w-4 inline mr-2"></i>
+            Level
+          </label>
+          <div class="relative">
+            {{ form.level }}
+            <style>
+              #id_level {
+                width: 100%;
+                padding: 0.75rem 1rem;
+                padding-right: 2.5rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 0.5rem;
+                background-color: #ffffff;
+                color: #111827;
+                font-size: 1rem;
+                transition: all 0.2s;
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                background-position: right 0.5rem center;
+                background-repeat: no-repeat;
+                background-size: 1.5em 1.5em;
+              }
+              #id_level:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              .dark #id_level {
+                background-color: #374151;
+                border-color: #4b5563;
+                color: #f9fafb;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+              }
+              .dark #id_level:focus {
+                border-color: #60a5fa;
+                box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+              }
+            </style>
+          </div>
+        </div>
+
+        <!-- Outcomes Section -->
+        <div class="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
+          <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+            <div class="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center mr-3">
+              <i data-feather="target" class="h-4 w-4 text-white"></i>
+            </div>
+            <span data-i18n="course.outcomes_title">Outcomes</span>
+          </h3>
+          
+          <!-- What You'll Learn Section -->
+          <div class="bg-white dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600 shadow-sm mb-4">
+            <h4 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-3">
+              <span data-i18n="course.outcomes_subtitle">What You'll Learn</span>
+            </h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-3" data-i18n="course.outcomes_instruction">Enter key learning points separated by semicolons (;). These will appear in the course outcomes.</p>
+            <div class="relative">
+              {{ form.learning_points }}
+              <style>
+                #id_learning_points {
+                  width: 100%;
+                  min-height: 100px;
+                  padding: 0.75rem 1rem;
+                  border: 2px solid #e5e7eb;
+                  border-radius: 0.5rem;
+                  background-color: #ffffff;
+                  color: #111827;
+                  font-size: 1rem;
+                  transition: all 0.2s;
+                  resize: vertical;
+                }
+                #id_learning_points:focus {
+                  outline: none;
+                  border-color: #3b82f6;
+                  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+                .dark #id_learning_points {
+                  background-color: #374151;
+                  border-color: #4b5563;
+                  color: #f9fafb;
+                }
+                .dark #id_learning_points:focus {
+                  border-color: #60a5fa;
+                  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+                }
+              </style>
+            </div>
+          </div>
+
+          <!-- Separator Line -->
+          <div class="border-t border-blue-500 my-4"></div>
+
+          <!-- Learning Points Count Section -->
+          <div class="bg-white dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600 shadow-sm">
+            <h4 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-3">
+              <span data-i18n="course.outcomes_label">Learning points</span>
+            </h4>
+            <div class="relative">
+              {{ form.learning_points_count }}
+              <style>
+                #id_learning_points_count {
+                  width: 100%;
+                  padding: 0.75rem 1rem;
+                  border: 2px solid #e5e7eb;
+                  border-radius: 0.5rem;
+                  background-color: #ffffff;
+                  color: #111827;
+                  font-size: 1rem;
+                  transition: all 0.2s;
+                }
+                #id_learning_points_count:focus {
+                  outline: none;
+                  border-color: #3b82f6;
+                  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                }
+                .dark #id_learning_points_count {
+                  background-color: #374151;
+                  border-color: #4b5563;
+                  color: #f9fafb;
+                }
+                .dark #id_learning_points_count:focus {
+                  border-color: #60a5fa;
+                  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+                }
+              </style>
+            </div>
+          </div>
+        </div>
+
+      {# Save button for General tab #}
+      <div class="flex justify-end pt-6 gap-3 border-t border-gray-200 dark:border-gray-700 mt-8">
+        <button type="submit" name="action" value="save"
+                class="px-8 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center">
+          <i data-feather="save" class="h-4 w-4 mr-2"></i>
+          <span data-i18n="{% if course %}course.save_changes{% else %}course.create_course{% endif %}">{% if course %}Save Changes{% else %}Create Course{% endif %}</span>
+        </button>
+        {% if course %}
+        <a class="inline-flex items-center px-8 py-3 rounded-lg bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold hover:from-green-700 hover:to-green-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+           href="{% url 'course' course.title|slugify_filter course.id %}" target="_blank">
+          <i data-feather="eye" class="h-4 w-4 mr-2"></i>
+          <span data-i18n="course.preview_course">Preview Course</span>
+        </a>
+        {% endif %}
+      </div>
+      </div>
+  </form>
+  {% endif %}
+
+    {# ---------- LESSONS TAB ---------- #}
+    {% if active_tab == 'lessons' %}
+      {% if course %}
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course.course_lessons">Course Lessons</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course.manage_lessons">Manage your course lessons. Each lesson should have a title, content paragraph, video, and optional PDF.</p>
+        </div>
+        {% if lessons %}
+        <button onclick="showAddLessonForm()" 
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+          <i data-feather="plus" class="w-5 h-5 mr-2"></i>
+          <span data-i18n="course.add_lesson">Add Lesson</span>
+        </button>
+        {% endif %}
+      </div>
+      
+      <!-- Add/Edit Lesson Form -->
+      <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 mb-6 {% if lessons %}hidden{% endif %}" id="lesson-form-container">
+        <h3 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4" id="lesson-form-title">
+          <span id="lesson-number-text" data-i18n="course.add_new_lesson">Add New Lesson</span>
+          <span id="lesson-number-badge" class="ml-2 px-2 py-1 bg-blue-100 text-blue-600 rounded text-sm font-medium"></span>
+        </h3>
+        <form method="post" enctype="multipart/form-data" id="lesson-form" action="{% if course and course.id %}{% url 'instructor-course-edit' course.id %}{% else %}{% url 'instructor-course-create' %}{% endif %}">
+          {% csrf_token %}
+          <input type="hidden" name="content_type" value="lesson">
+          <input type="hidden" name="tab" value="lessons">
+          <input type="hidden" name="lesson_id" id="lesson_id" value="">
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.lesson_title">Lesson Title *</label>
+              <input type="text" name="lesson_title" id="lesson_title" required
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100" 
+                     placeholder="e.g., Introduction to Python, Variables and Data Types">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.lesson_content">Lesson Content (One Paragraph) *</label>
+              <textarea name="lesson_content" id="lesson_content" rows="4" required
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        placeholder="Enter a paragraph describing what students will learn in this lesson."></textarea>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.code_snippets">Code Snippets (Optional)</label>
+              <textarea name="lesson_code_snippets" id="lesson_code_snippets" rows="8"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 font-mono text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        placeholder='Enter your code here (plain text, no HTML tags needed):
+
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("World")
+
+Or HTML/JavaScript:
+&lt;button onclick="testFunction()"&gt;Click me&lt;/button&gt;
+&lt;script&gt;
+function testFunction() {
+    alert("Button clicked!");
+}
+&lt;/script&gt;'></textarea>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Enter code as plain text. It will be displayed in a formatted code block automatically (like ChatGPT).</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.code_functionality">Code Functionality/Explanation (Optional)</label>
+              <textarea name="lesson_code_functionality" id="lesson_code_functionality" rows="4"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        placeholder='Explain what the code does and how it works. For example:
+This function takes a name as input and prints a personalized greeting. The f-string allows us to insert the name variable into the greeting message. When we call greet("World"), it outputs "Hello, World!"'></textarea>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Explain what the code does and how it works. This will appear below the code snippet.</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.video">Video (Optional)</label>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mb-2" data-i18n="course.video_instruction">Choose either a video URL (YouTube) or upload a video file (optional)</p>
+              <div class="space-y-3">
+            <div>
+                  <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1" data-i18n="course.video_url">Video URL (YouTube link)</label>
+                  <input type="url" name="lesson_video_url" id="lesson_video_url"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                         placeholder="https://youtube.com/watch?v=... or https://youtu.be/...">
+            </div>
+                <div class="text-center text-gray-500 dark:text-gray-400 text-sm" data-i18n="course.or">OR</div>
+              <div>
+                  <label class="block text-xs text-gray-600 dark:text-gray-300 mb-1" data-i18n="course.upload_video_file">Upload Video File</label>
+                  <input type="file" name="lesson_video_file" id="lesson_video_file" accept="video/*"
+                         class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+              </div>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.pdf_download">PDF Download (Optional)</label>
+              <input type="file" name="lesson_pdf_download" id="lesson_pdf_download" accept=".pdf"
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Upload a PDF file for students to download</p>
+            </div>
+            
+            <div class="flex gap-3">
+              <button type="submit" 
+                      class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5" id="lesson-submit-btn">
+                <span data-i18n="course.add_lesson">Add Lesson</span>
+              </button>
+              <button type="button" onclick="hideLessonForm()" 
+                      class="px-6 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition" id="lesson-cancel-btn" style="display:none;">
+                <span data-i18n="course.cancel">Cancel</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Existing Lessons List -->
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4"><span data-i18n="course.lessons">Lessons</span> ({{lessons|length}})</h3>
+        {% if lessons %}
+        <div class="space-y-3">
+          {% for lesson in lessons %}
+          <div class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm" id="lesson-{{lesson.id}}">
+            <!-- Lesson Row -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center flex-1">
+                <span class="text-gray-600 font-semibold mr-4">Lesson {{forloop.counter}}</span>
+                <div class="h-6 w-px bg-gray-200 mr-4"></div>
+                <div class="flex-1">
+                  <h4 class="font-bold text-gray-900 text-base">{{lesson.title}}</h4>
+                  <p class="text-sm text-gray-500 mt-1">Created {{lesson.created_at|date:"M d, Y"}}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 ml-4">
+                <button 
+                  class="text-green-500 hover:text-green-400 transition edit-lesson-btn text-sm font-medium" 
+                  title="Edit"
+                  data-lesson-id="{{ lesson.id }}"
+                  data-lesson-title="{{ lesson.title|escapejs }}"
+                  data-lesson-content="{{ lesson.content|escapejs }}"
+                    data-lesson-code="{% if lesson.code_snippets %}{{ lesson.code_snippets|escapejs }}{% endif %}"
+                    data-lesson-functionality="{% if lesson.code_functionality %}{{ lesson.code_functionality|escapejs }}{% endif %}"
+                  data-lesson-video="{% if lesson.video_url %}{{ lesson.video_url|escapejs }}{% endif %}">
+                  Edit
+                </button>
+                <!-- Add Button with Dropdown -->
+                <div class="relative" id="add-dropdown-{{ lesson.id }}">
+                  <button onclick="toggleAddDropdown({{ lesson.id }})" 
+                          class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                    <span>Add</span>
+                    <i data-feather="chevron-down" class="w-4 h-4 ml-1"></i>
+                  </button>
+                  <div id="add-dropdown-menu-{{ lesson.id }}" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 hidden z-50">
+                    <div class="py-2">
+                      <button onclick="showAddAssignmentModal({{ lesson.id }}, '{{ lesson.title|escapejs }}'); toggleAddDropdown({{ lesson.id }});" 
+                             class="w-full text-left flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                        <i data-feather="clipboard" class="w-4 h-4 mr-2"></i>
+                        <span>Assignment</span>
+                        {% if lesson.assignment %}
+                          <span class="ml-auto text-green-500">✓</span>
+                        {% endif %}
+                      </button>
+                      <button onclick="{% if lesson.lesson_quizzes.exists %}{% for quiz in lesson.lesson_quizzes.all %}{% if forloop.first %}showEditQuizModal({{ quiz.id }}, {{ lesson.id }}, '{{ lesson.title|escapejs }}', '{{ quiz.title|escapejs }}', '{{ quiz.description|escapejs }}', {{ quiz.time_limit_minutes }}, {{ quiz.is_active|yesno:"1,0" }}){% endif %}{% endfor %}{% else %}showAddQuizModal({{ lesson.id }}, '{{ lesson.title|escapejs }}'){% endif %}; toggleAddDropdown({{ lesson.id }});" 
+                             class="w-full text-left flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                        <i data-feather="file-text" class="w-4 h-4 mr-2"></i>
+                        <span>Quiz</span>
+                        {% if lesson.lesson_quizzes.exists %}
+                          <span class="ml-auto text-green-500">✓</span>
+                        {% endif %}
+                      </button>
+                      <button onclick="window.location.href='?tab=challenges'; toggleAddDropdown({{ lesson.id }});" 
+                             class="w-full text-left flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                        <i data-feather="code" class="w-4 h-4 mr-2"></i>
+                        <span>Challenge</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <form method="post" action="{% url 'instructor-lesson-delete' course.id lesson.id %}" onsubmit="return confirm('Are you sure you want to delete \"{{ lesson.title|escapejs }}\"? This action cannot be undone.');" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="text-red-500 hover:text-red-400 transition text-sm font-medium">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+          <i data-feather="book-open" class="h-12 w-12 text-gray-400 mx-auto mb-3"></i>
+          <p class="text-gray-600 dark:text-gray-300 mb-2" data-i18n="course.no_lessons_yet">No lessons yet.</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n="course.add_first_lesson">Add your first lesson using the form above.</p>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <p class="text-gray-600 dark:text-gray-300 mb-4" data-i18n="course.save_course_first">Please save the course first before adding lessons.</p>
+        <a href="?tab=general" class="text-blue-600 hover:underline" data-i18n="course.go_to_general">Go to General tab to create the course</a>
+      </div>
+      {% endif %}
+    {% endif %}
+    
+    {# ---------- ADD ASSIGNMENT TAB ---------- #}
+    {% if active_tab == 'add assignment' or active_tab == 'add-assignment' %}
+      {% if course and has_lessons %}
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course.assignments">Assignments</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course.create_assignments_desc">Create assignments for your lessons. Assignments can be file uploads or multiple choice quizzes.</p>
+        </div>
+      </div>
+      
+      <!-- Assignment Section -->
+      <div id="assignment-section">
+      <div class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course.add_assignment">Add Assignment</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-6" data-i18n="course.create_assignments_desc">Create assignments for your lessons. Assignments can be file uploads or multiple choice quizzes.</p>
+      </div>
+      
+      <!-- Add/Edit Assignment Form -->
+      <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 mb-6">
+        <h3 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4" id="assignment-form-title">
+          <span id="assignment-form-text" data-i18n="course.add_new_assignment">Add New Assignment</span>
+        </h3>
+        <form method="post" enctype="multipart/form-data" id="assignment-form">
+          {% csrf_token %}
+          <input type="hidden" name="tab" value="add assignment">
+          <input type="hidden" name="assignment_id" id="assignment_id" value="">
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.select_lesson">Select Lesson *</label>
+              <select name="lesson_id" id="assignment_lesson_id" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                <option value="" data-i18n="course.select_lesson_option">-- Select a lesson --</option>
+                {% for lesson in lessons %}
+                  <option value="{{ lesson.id }}">{{ lesson.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.assignment_title">Assignment Title *</label>
+              <input type="text" name="assignment_title" id="assignment_title" required
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100" 
+                     placeholder="e.g., Python Basics Assignment">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.assignment_type">Assignment Type *</label>
+              <select name="assignment_type" id="assignment_type" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                <option value="file_upload" data-i18n="course.file_upload">File Upload (Students upload PDF)</option>
+                <option value="quiz" data-i18n="course.multiple_choice_quiz">Multiple Choice Quiz</option>
+              </select>
+            </div>
+            
+            <div id="assignment_instructions_div">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.instructions">Instructions</label>
+              <textarea name="assignment_instructions" id="assignment_instructions" rows="4"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        placeholder="Enter assignment instructions..."></textarea>
+            </div>
+            
+            <div id="instructor_pdf_div">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.instructor_pdf">Instructor PDF (Optional)</label>
+              <input type="file" name="instructor_pdf" id="instructor_pdf" accept=".pdf"
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" data-i18n="course.upload_pdf_reference">Upload a PDF file that students can reference</p>
+            </div>
+            
+            <div id="assignment_quiz_div" style="display:none;">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.select_quiz">Select Quiz</label>
+              <select name="assignment_quiz_id" id="assignment_quiz_id" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                <option value="" data-i18n="course.select_quiz_option">-- Select a quiz --</option>
+              </select>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" data-i18n="course.select_quiz_from_lesson">Select a quiz from the selected lesson</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.due_date">Due Date *</label>
+              <input type="datetime-local" name="due_date" id="due_date" required
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.max_score">Max Score</label>
+              <input type="number" name="max_score" id="max_score" value="100" min="1"
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+            </div>
+            
+            <div class="flex gap-3">
+              <button type="submit" 
+                      class="px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md hover:shadow-lg border-2 border-blue-500 transition-all duration-200 flex items-center gap-2" id="assignment-submit-btn">
+                <i data-feather="plus-circle" class="w-5 h-5"></i>
+                <span data-i18n="course.add_assignment">Add Assignment</span>
+              </button>
+              <button type="button" onclick="resetAssignmentForm()" 
+                      class="px-6 py-3 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition" id="assignment-cancel-btn" style="display:none;">
+                <span data-i18n="course.cancel">Cancel</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Existing Assignments List -->
+      <div>
+        <h3 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4"><span data-i18n="course.existing_assignments">Existing Assignments</span> ({{assignments|length}})</h3>
+        {% if assignments %}
+        <div class="space-y-2">
+          {% for assignment in assignments %}
+          <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
+            <div class="flex items-center justify-between">
+              <div class="flex-1">
+                <h4 class="font-medium text-gray-800 dark:text-gray-100">{{assignment.title}}</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-300 mt-1"><span data-i18n="course.lesson_label">Lesson:</span> {{assignment.lesson.title}}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1"><span data-i18n="course.type_label">Type:</span> {{assignment.get_assignment_type_display}}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400"><span data-i18n="course.due_label">Due:</span> {{assignment.due_date|date:"M d, Y H:i"}}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="editAssignment({{assignment.id}}, '{{assignment.title|escapejs}}', {{assignment.lesson.id}}, '{{assignment.assignment_type}}', '{{assignment.instructions|escapejs}}', '{{assignment.due_date|date:"Y-m-d\\TH:i"}}', {{assignment.max_score}}, {% if assignment.quiz %}{{assignment.quiz.id}}{% else %}null{% endif %})"
+                        class="text-green-600 hover:text-green-800 transition px-2 py-1 rounded hover:bg-green-50">
+                  <span class="text-xs font-medium">Edit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+          <span class="text-2xl font-medium text-gray-400 mx-auto mb-3 block" data-i18n="course.assignment">Assignment</span>
+          <p class="text-gray-600 dark:text-gray-300 mb-2" data-i18n="course.no_assignments_yet">No assignments yet.</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n="course.add_first_assignment">Add your first assignment using the form above.</p>
+        </div>
+        {% endif %}
+      </div>
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <p class="text-gray-600 dark:text-gray-300 mb-4" data-i18n="course.add_lesson_before_assignments">Please add at least one lesson before creating assignments.</p>
+        <a href="?tab=lessons" class="text-blue-600 hover:underline" data-i18n="course.go_to_lessons">Go to Lessons tab to add a lesson</a>
+      </div>
+      {% endif %}
+    {% endif %}
+    
+    {# ---------- QUIZZES TAB ---------- #}
+    {% if active_tab == "quizzes" %}
+      {% if course and has_lessons %}
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course.quizzes">Quizzes</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course.create_quizzes_desc">Create quizzes for your lessons with time limits and multiple choice questions.</p>
+        </div>
+      </div>
+      
+      <!-- Quiz Section -->
+      <div id="quiz-section">
+      <div class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course.add_quiz">Add Quiz</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-6" data-i18n="course.create_quizzes_desc">Create quizzes for your lessons with time limits and multiple choice questions.</p>
+      </div>
+      
+      <!-- Add/Edit Quiz Form -->
+      <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 mb-6">
+        <h3 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4" id="quiz-form-title">
+          <span id="quiz-form-text" data-i18n="course.add_new_quiz">Add New Quiz</span>
+        </h3>
+        <form method="post" enctype="multipart/form-data" id="quiz-form-tab" action="{% if course and course.id %}{% url 'instructor-course-edit' course.id %}{% else %}#{% endif %}" onsubmit="return validateQuizForm()">
+          {% csrf_token %}
+          <input type="hidden" name="tab" value="quizzes">
+          <input type="hidden" name="content_type" value="lesson_quiz">
+          <input type="hidden" name="lesson_id" id="quiz-tab-lesson-id" value="">
+          <input type="hidden" name="quiz_id" id="quiz-tab-quiz-id" value="">
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Select Lesson *</label>
+              <select name="lesson_id_select" id="quiz-tab-lesson-select" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100" onchange="updateQuizLessonId()">
+                <option value="">-- Select a lesson --</option>
+                {% for lesson in lessons %}
+                  <option value="{{ lesson.id }}">{{ lesson.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_title">Quiz Title *</label>
+              <input type="text" name="quiz_title" id="quiz-tab-title" required
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100" 
+                     placeholder="e.g., Lesson 1 Quiz">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_description">Quiz Description (Optional)</label>
+              <textarea name="quiz_description" id="quiz-tab-description" rows="3"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                        placeholder="Brief description or instructions"></textarea>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.time_limit">Time Limit (minutes) *</label>
+                <input type="number" name="time_limit_minutes" id="quiz-tab-time-limit" value="30" min="1" required
+                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_status">Quiz Status</label>
+                <select name="quiz_is_active" id="quiz-tab-is-active" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                  <option value="1" selected data-i18n="course.active">Active</option>
+                  <option value="0" data-i18n="course.inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2" data-i18n="course.questions">Questions</label>
+              <div id="quiz-tab-questions-container" class="space-y-4 mb-3">
+                <!-- Questions will be added dynamically -->
+              </div>
+              <button type="button" onclick="addQuizTabQuestion()" 
+                      class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold shadow-md hover:shadow-lg border-2 border-purple-400 transition-all duration-200 flex items-center gap-2 text-sm">
+                <i data-feather="plus-circle" class="w-4 h-4"></i>
+                <span data-i18n="course.add_question">Add Question</span>
+              </button>
+            </div>
+            
+            <div class="flex gap-3">
+              <button type="submit" 
+                      class="px-6 py-3 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold shadow-md hover:shadow-lg border-2 border-green-400 transition-all duration-200 flex items-center gap-2" id="quiz-tab-submit-btn">
+                <i data-feather="check-circle" class="w-5 h-5"></i>
+                <span data-i18n="course.add_quiz">Add Quiz</span>
+              </button>
+              <button type="button" onclick="resetQuizTabForm()" 
+                      class="px-6 py-3 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition" id="quiz-tab-cancel-btn" style="display:none;">
+                <span data-i18n="course.cancel">Cancel</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Existing Quizzes List -->
+      <div>
+        <h3 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4" data-i18n="course.existing_quizzes">Existing Quizzes</h3>
+        {% if lessons %}
+        <div class="space-y-2">
+          {% for lesson in lessons %}
+            {% if lesson.lesson_quizzes.exists %}
+              {% for quiz in lesson.lesson_quizzes.all %}
+              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-gray-800 dark:text-gray-100 text-lg">{{quiz.title}}</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 mt-1"><span data-i18n="course.lesson_label">Lesson:</span> {{lesson.title}}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1"><span data-i18n="course.time_limit_label">Time Limit:</span> {{quiz.time_limit_minutes}} <span data-i18n="course.minutes">minutes</span></p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400"><span data-i18n="course.status_label">Status:</span> 
+                      {% if quiz.is_active %}
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <span class="h-1.5 w-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                        <span data-i18n="course.active">Active</span>
+                      </span>
+                      {% else %}
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                        <span class="h-1.5 w-1.5 bg-gray-500 rounded-full mr-1.5"></span>
+                        <span data-i18n="course.inactive">Inactive</span>
+                      </span>
+                      {% endif %}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2 ml-4">
+                    <button onclick="showEditQuizModal({{quiz.id}}, {{lesson.id}}, '{{lesson.title|escapejs}}', '{{quiz.title|escapejs}}', '{{quiz.description|escapejs}}', {{quiz.time_limit_minutes}}, {{quiz.is_active|yesno:"1,0"}})"
+                            class="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition-all duration-200">
+                      <i data-feather="edit-2" class="w-4 h-4 mr-1"></i>
+                      <span>Edit</span>
+                    </button>
+                    <form method="post" 
+                          action="{% url 'instructor-lesson-quiz-delete' quiz.id %}" 
+                          onsubmit="return confirm('Are you sure you want to delete the quiz \"{{ quiz.title }}\"? This action cannot be undone.');" 
+                          class="inline">
+                      {% csrf_token %}
+                      <button type="submit" 
+                              class="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white bg-gradient-to-r from-red-500 to-rose-500 rounded-lg hover:from-red-600 hover:to-rose-600 shadow-md hover:shadow-lg transition-all duration-200">
+                        <i data-feather="trash-2" class="w-4 h-4 mr-1"></i>
+                        <span>Delete</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+          <span class="text-2xl font-medium text-gray-400 mx-auto mb-3 block" data-i18n="course.quiz">Quiz</span>
+          <p class="text-gray-600 dark:text-gray-300 mb-2" data-i18n="course.no_quizzes_yet">No quizzes yet.</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n="course.add_first_quiz">Add your first quiz using the form above.</p>
+        </div>
+        {% endif %}
+      </div>
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <p class="text-gray-600 dark:text-gray-300 mb-4" data-i18n="course.add_lesson_before_assignments">Please add at least one lesson before creating quizzes.</p>
+        <a href="?tab=lessons" class="text-blue-600 hover:underline" data-i18n="course.go_to_lessons">Go to Lessons tab to add a lesson</a>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {# ---------- CHALLENGE TYPE MENU TAB ---------- #}
+    {% if active_tab == challenge_tab_value %}
+      {% if course and has_lessons %}
+      <div class="mb-6 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1" data-i18n="course_builder.challenge_title">{{ challenge_tab_display }}</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course_builder.challenge_description">Pick the challenge format you want to build, then continue to the dedicated editor.</p>
+        </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400" data-i18n="course_builder.challenge_helper">
+          Have lessons ready? Choose the builder that fits your activity style.
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white" data-i18n="course_builder.phrases_challenge_title">{{ code_challenge_tab_display }}</h3>
+            <span class="px-2 py-0.5 rounded-full bg-green-100 text-xs font-semibold text-green-700 dark:bg-green-900 dark:text-green-200" data-i18n="course_builder.phrases_tag">Phrases</span>
+          </div>
+          <p class="text-sm text-gray-500 dark:text-gray-300 mt-3 flex-1" data-i18n="course_builder.phrases_description">
+            Drag-and-drop puzzles where students assemble phrases to complete the solution. Great for storytelling and narrative flow.
+          </p>
+          <a href="?tab={{ code_challenge_tab_value|urlencode }}"
+             class="mt-6 inline-flex items-center justify-center rounded-full border border-transparent bg-gradient-to-br from-indigo-500 to-purple-600 px-5 py-2 text-sm font-semibold text-white shadow hover:opacity-95 transition"
+             data-i18n="course_builder.open_phrases">
+            Open {{ code_challenge_tab_display }}
+          </a>
+        </div>
+        <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white" data-i18n="course_builder.words_challenge_title">{{ challenge_type2_tab_display }}</h3>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200" data-i18n="course_builder.words_tag">Words</span>
+          </div>
+          <p class="text-sm text-gray-500 dark:text-gray-300 mt-3 flex-1" data-i18n="course_builder.words_description">
+            Tokenized challenges built from your own code snippets. Highlight words to turn them into draggable blanks for students to fill.
+          </p>
+          <a href="?tab={{ challenge_type2_tab_value|urlencode }}"
+             class="mt-6 inline-flex items-center justify-center rounded-full border border-transparent bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 transition"
+             data-i18n="course_builder.open_words">
+            Open {{ challenge_type2_tab_display }}
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 p-6 text-center">
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Please add at least one lesson before choosing a challenge type.</p>
+        <a href="?tab=lessons" class="text-blue-600 dark:text-blue-400 font-semibold">Go to Lessons</a>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if active_tab == code_challenge_tab_value %}
+      {% if course and has_lessons %}
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2" data-i18n="course_builder.code_challenge_title">{{ code_challenge_tab_display }}</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course_builder.code_challenge_description">Build drag-and-drop puzzles and track completion per student.</p>
+        </div>
+        <button type="button" onclick="resetCodeChallengeForm()" 
+                class="px-4 py-2 text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:border-blue-500 transition">
+          <span data-i18n="course_builder.add_new_challenge">Add New Challenge</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4" data-i18n="course_builder.code_challenge_title">Challenge Builder</h3>
+          <form id="code-challenge-form" method="post" action="{% if course and course.id %}{% url 'instructor-course-edit' course.id %}{% else %}#{% endif %}" onsubmit="return prepareCodeChallengePayload()">
+            {% csrf_token %}
+            <input type="hidden" name="tab" value="{{ code_challenge_tab_value }}">
+            <input type="hidden" name="content_type" value="code_challenge">
+            <input type="hidden" name="challenge_id" id="challenge-id-input" value="">
+            <input type="hidden" name="phrases_data" id="phrases-data-input" value="">
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.lesson_label">Lesson *</label>
+              <select name="lesson_id" id="challenge-lesson-input" required
+                      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                <option value="">Select lesson</option>
+                {% for lesson in lessons %}
+                <option value="{{ lesson.id }}">{{ lesson.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.challenge_title_label">Challenge Title *</label>
+                <input type="text" name="challenge_title" id="challenge-title-input" required
+                       class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.instructions">Instructions</label>
+                <textarea name="challenge_instructions" id="challenge-instructions-input" rows="3"
+                          class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100"></textarea>
+              </div>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.points">Points</label>
+                  <input type="number" name="points" id="challenge-points-input" value="100" min="0" required
+                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.max_attempts">Max Attempts</label>
+                  <input type="number" name="max_attempts" id="challenge-attempts-input" value="3" min="1" required
+                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                </div>
+              </div>
+            <div class="space-y-2">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.timer">Timer (minutes)</label>
+                <input type="number" name="timer_minutes" id="challenge-timer-input" value="0" min="0"
+                       class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                <p class="text-xs text-gray-500 mt-1" data-i18n="course_builder.timer_hint">Zero means no timer. Students must start the challenge manually.</p>
+              </div>
+              <div class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input type="checkbox" name="timer_required" id="challenge-timer-required-input" value="1"
+                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 focus:ring-blue-500">
+                <span data-i18n="course_builder.timer_required">Require a timer for this challenge (duration must be greater than zero)</span>
+              </div>
+            </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.status">Status</label>
+                <select name="challenge_is_active" id="challenge-is-active-input"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2">
+                  <option value="1">Active</option>
+                  <option value="0">Inactive</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-medium text-gray-700 dark:text-gray-200" data-i18n="course_builder.phrases">Phrases</label>
+                  <button type="button" onclick="addCodePhraseRow()"
+                          class="px-4 py-2 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-green-400 transition-all duration-200 flex items-center gap-2">
+                    <i data-feather="plus-circle" class="w-4 h-4"></i>
+                    <span data-i18n="course_builder.add_phrase">Add Phrase</span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-2 mb-2 text-xs text-gray-500 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between">
+                  <p data-i18n="course_builder.or_group_instruction">Use the checkboxes below to select phrases that can share the same OR group. After selecting, click “Assign OR group” and give them a shared name.</p>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="assignOrGroupToSelected()"
+                            class="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-indigo-400 transition-all duration-200 flex items-center gap-2">
+                      <i data-feather="link" class="w-4 h-4"></i>
+                      <span data-i18n="course_builder.assign_or_group">Assign OR group</span>
+                    </button>
+                    <button type="button" onclick="clearSelectedOrGroup()"
+                            class="px-4 py-2 rounded-lg bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-gray-300 transition-all duration-200 flex items-center gap-2">
+                      <i data-feather="x-circle" class="w-4 h-4"></i>
+                      <span data-i18n="course_builder.clear_or_selection">Clear OR selection</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="code-phrase-list" class="space-y-3">
+                  <!-- Rows added via JS -->
+                </div>
+              </div>
+              <div class="mt-4 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700 bg-white/5 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-200" data-i18n="course_builder.reference_code">Reference code</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" data-i18n="course_builder.reference_placeholder">Paste your source block here and select chunks sequentially to map them into the phrase list.</p>
+                  </div>
+                  <button type="button" onclick="resetPhraseSelectionProgress()"
+                          class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                    <span data-i18n="course_builder.reset_pointer">Reset pointer</span>
+                  </button>
+                </div>
+                <textarea id="code-source-input" rows="6"
+                          class="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-gray-100 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                          placeholder="Paste or type the reference code here, select a section, then release the mouse button to assign it to the next phrase."></textarea>
+                <p id="code-source-next-phrase" class="text-xs text-gray-500 dark:text-gray-400" data-i18n="course_builder.next_phrase">Next: Phrase 1</p>
+              </div>
+
+              <div class="flex gap-3">
+                <button type="submit" class="px-6 py-2 rounded-lg bg-gradient-to-r from-green-600 to-emerald-500 text-white font-semibold hover:from-green-700 hover:to-emerald-600 shadow-md">
+                  <span data-i18n="course_builder.save_challenge">Save Challenge</span>
+                </button>
+                <button type="button" onclick="resetCodeChallengeForm()"
+                        class="px-6 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-500 transition">
+                  <span data-i18n="course_builder.reset">Reset</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4" data-i18n="course_builder.existing_challenges">Existing Challenges</h3>
+          {% if code_challenges %}
+          <div class="space-y-4">
+            {% for challenge in code_challenges %}
+            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-white dark:bg-gray-900 shadow-sm">
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <h4 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ challenge.title }}</h4>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                    {{ challenge.points }} pts · {{ challenge.max_attempts }} attempts{% if challenge.lesson_title %} · {{ challenge.lesson_title }}{% endif %}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="loadCodeChallenge({{ challenge.id }})"
+                          class="px-3 py-1 text-xs font-semibold bg-blue-50 dark:bg-blue-900 text-blue-600 dark:text-blue-200 rounded-lg hover:bg-blue-100">
+                    <span data-i18n="course_builder.edit">Edit</span>
+                  </button>
+                  <a href="{% url 'code-challenge-preview' challenge.id %}?course_id={{ course.id }}" target="_blank"
+                     class="px-3 py-1 text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200">
+                    <span data-i18n="course_builder.preview">Preview</span>
+                  </a>
+                  <form method="post" action="{% url 'instructor-code-challenge-delete' challenge.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="px-3 py-1 text-xs font-semibold bg-red-50 text-red-600 rounded-lg hover:bg-red-100">
+                      <span data-i18n="course_builder.delete">Delete</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">{{ challenge.instructions|truncatechars:120 }}</p>
+              <div class="flex flex-wrap gap-2">
+                {% for phrase in challenge.phrases.all %}
+                <span class="px-3 py-1 rounded-full text-xs font-semibold border border-gray-200 dark:border-gray-700"
+                      style="background-color: {{ phrase.color }}; color: #0f172a;">
+                  {{ phrase.text|truncatechars:30 }}
+                </span>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-12 text-sm text-gray-500 dark:text-gray-400" data-i18n="course_builder.no_code_challenges">
+            No code challenges yet. Build one using the form on the left.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <script>
+        window.codeChallengesData = {{ code_challenges_json|safe }};
+      </script>
+      <script src="{% static 'js/code-challenges.js' %}"></script>
+      {% else %}
+      <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-center">
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Please add at least one lesson before creating code challenges.</p>
+        <a href="?tab=lessons" class="text-blue-600 dark:text-blue-400 hover:underline">Go to Lessons tab</a>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if active_tab == challenge_type2_tab_value %}
+      {% if course and has_lessons %}
+      <div class="mb-6">
+        <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100" data-i18n="course_builder.words_challenge_title">{{ challenge_type2_tab_display }}</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course_builder.words_challenge_select_words">Select words from your code and turn them into draggable blanks for students.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="px-4 py-2 rounded-lg bg-white text-gray-900 border border-gray-300 shadow-sm hover:bg-gray-100" onclick="resetCodeChallengeForm()" data-i18n="course_builder.words_challenge_add_button">Add {{ challenge_type2_tab_display }}</button>
+          </div>
+        </div>
+      </div>
+      <form method="post" id="code-challenge-form" action="{% if course and course.id %}{% url 'instructor-course-edit' course.id %}{% else %}#{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="tab" value="{{ challenge_type2_tab_value }}">
+        <input type="hidden" name="content_type" value="code_challenge_type2">
+        <input type="hidden" name="force_new" id="code-challenge-force-new" value="0">
+        <input type="hidden" name="challenge_id" value="{% if selected_tokenized_challenge %}{{ selected_tokenized_challenge.id }}{% endif %}">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.words_challenge_lesson">Lesson *</label>
+              <select name="lesson_id" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                <option value="" data-i18n="course_builder.words_challenge_select_lesson">-- Select a lesson --</option>
+                {% for lesson in lessons %}
+                  <option value="{{ lesson.id }}" {% if selected_tokenized_challenge and selected_tokenized_challenge.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.words_challenge_title_label">Challenge title</label>
+              <input type="text" name="challenge_title"
+                     value="{% if selected_tokenized_challenge %}{{ selected_tokenized_challenge.title }}{% endif %}"
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100"
+                     placeholder="Example: Variables challenge"
+                     data-i18n-placeholder="course_builder.words_challenge_title_placeholder">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course_builder.words_challenge_points">Points</label>
+              <input type="number" name="challenge_points" min="1"
+                     value="{% if selected_tokenized_challenge %}{{ selected_tokenized_challenge.points }}{% else %}1{% endif %}"
+                     class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+            </div>
+          </div>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3" data-i18n="course_builder.words_challenge_step1">Step 1: Enter your code</h3>
+            <textarea id="code-challenge-input" name="code_text" rows="8"
+                      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 font-mono text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      placeholder="Paste your code snippet here"
+                      data-i18n-placeholder="course_builder.words_challenge_code_placeholder">{% if selected_tokenized_challenge %}{{ selected_tokenized_challenge.code|default_if_none:'' }}{% endif %}</textarea>
+            <p class="text-sm text-gray-500 mt-2" data-i18n="course_builder.words_challenge_code_hint">Use plain source code. Step 2 will tokenize and allow you to highlight words.</p>
+          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3" data-i18n="course_builder.words_challenge_step2">Step 2: Click words to turn them into blanks</h3>
+            <div class="mt-4">
+              <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4 ring-1 ring-inset ring-gray-200 dark:ring-gray-700">
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-2" data-i18n="course_builder.words_challenge_step2_hint">Click words to toggle them as blanks. The student preview updates automatically.</p>
+                <div id="code-challenge-tokenized" class="relative min-h-[220px] overflow-y-auto rounded-xl border border-gray-700 bg-gray-900 p-4 shadow-inner">
+                  <pre class="whitespace-pre-wrap text-sm leading-relaxed m-0"><code class="text-gray-100"></code></pre>
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="code-challenge-blanks" name="code_challenge_blanks">
+            {% if selected_tokenized_challenge %}
+              {{ selected_tokenized_challenge.blanks|json_script:"code-challenge-initial-blanks" }}
+            {% else %}
+              <script id="code-challenge-initial-blanks" type="application/json">[]</script>
+            {% endif %}
+          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100" data-i18n="course_builder.words_challenge_step3">Step 3: Student preview (drag & drop)</h3>
+            </div>
+            <div id="code-challenge-preview" class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto">
+              <pre class="whitespace-pre-wrap text-sm leading-relaxed"><code id="code-challenge-preview-code"></code></pre>
+            </div>
+            <div class="mt-4">
+              <p class="text-sm text-gray-500 mb-2" data-i18n="course_builder.words_challenge_word_bank">Word Bank (drag words onto the blanks)</p>
+              <div id="code-challenge-word-bank" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button type="button" id="code-challenge-reset-btn" class="px-6 py-3 rounded-lg bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-gray-300 transition-all duration-200" data-i18n="course_builder.words_challenge_reset_game">Reset game</button>
+              <button type="button" id="code-challenge-check-btn" class="px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-blue-500 transition-all duration-200" data-i18n="course_builder.words_challenge_check_answers">Check answers</button>
+              {% if selected_tokenized_challenge %}
+              <button type="submit" class="px-6 py-3 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-green-400 transition-all duration-200 flex items-center gap-2" data-i18n="course_builder.words_challenge_save_changes">
+                <i data-feather="save" class="w-4 h-4"></i>
+                <span>Save Changes</span>
+              </button>
+              {% else %}
+              <button type="submit" class="px-6 py-3 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-sm font-semibold shadow-md hover:shadow-lg border-2 border-green-400 transition-all duration-200 flex items-center gap-2" onclick="document.getElementById('code-challenge-force-new').value='1';" data-i18n="course_builder.words_challenge_add_code">
+                <i data-feather="check-circle" class="w-4 h-4"></i>
+                <span>Add code challenge</span>
+              </button>
+              {% endif %}
+            </div>
+            <p id="code-challenge-feedback" class="text-sm mt-2 text-gray-500"></p>
+          </div>
+        </div>
+      </form>
+      <div class="space-y-3 mt-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100" data-i18n="course_builder.words_challenge_saved">Saved code challenges</h3>
+        {% if code_challenges_type2 %}
+        <div class="space-y-3">
+          {% for challenge in code_challenges_type2 %}
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+            <div>
+              <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ challenge.title }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Lesson: {{ challenge.lesson.title }} · {{ challenge.points }} pts</p>
+            </div>
+            <div class="flex items-center gap-3 mt-3 md:mt-0">
+              <a href="?tab={{ challenge_type2_tab_value }}&type2_challenge_id={{ challenge.id }}" class="text-blue-600 hover:text-blue-800 text-xs font-semibold" data-i18n="course_builder.edit">Edit</a>
+              <form method="post" action="{% url 'instructor-challenge-type2-delete' challenge.id %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-300" data-i18n="course_builder.delete">Delete</button>
+              </form>
+              <span class="text-xs text-gray-400 dark:text-gray-500">{{ challenge.created_at|date:"M d, Y" }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-6 border border-dashed border-gray-300 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800">
+          <p class="text-sm text-gray-600 dark:text-gray-300" data-i18n="course_builder.words_challenge_no_challenges">You haven't created any code challenges yet.</p>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-center">
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-3" data-i18n="course_builder.words_challenge_no_lessons">Please add at least one lesson before creating a code challenge.</p>
+        <a href="?tab=lessons" class="text-blue-600 dark:text-blue-400 hover:underline" data-i18n="course_builder.words_challenge_go_to_lessons">Go to Lessons</a>
+      </div>
+      {% endif %}
+    {% endif %}
+</div>
+
+<script src="{% static 'js/code-challenge-type2.js' %}"></script>
+<style>
+.code-challenge-token {
+  cursor: pointer;
+  user-select: none;
+  padding: 0;
+  border-radius: 0.25rem;
+  margin: 0;
+  transition: background 0.2s ease;
+  color: #e5e7eb;
+  display: inline;
+}
+.code-challenge-token-disabled {
+  cursor: default;
+  color: #6b7280;
+  display: inline;
+  padding: 0;
+  margin: 0;
+}
+.code-challenge-token:hover {
+  background-color: rgba(59, 130, 246, 0.3);
+  color: #ffffff;
+  padding: 0 0.1rem;
+  margin: 0;
+}
+.code-challenge-token-selected {
+  background-color: #3b82f6;
+  color: #ffffff;
+  font-weight: 600;
+  display: inline;
+  padding: 0 0.1rem;
+  margin: 0;
+}
+.code-challenge-slot {
+  display: inline-flex;
+  min-width: 68px;
+  min-height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgba(59, 130, 246, 0.5);
+  border-radius: 0.35rem;
+  margin: 0 0.1rem;
+  padding: 0.2rem 0.5rem;
+  color: #bfdbfe;
+  font-weight: 600;
+  background-color: rgba(15, 23, 42, 0.6);
+}
+.code-challenge-slot-filled {
+  border-style: solid;
+  border-color: rgba(59, 130, 246, 0.9);
+}
+.word-chip {
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  color: #1d4ed8;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  transition: transform 0.1s ease;
+}
+.word-chip:active {
+  transform: scale(0.95);
+}
+
+#code-challenge-tokenized {
+  font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, monospace;
+  font-size: 0.95rem;
+}
+
+#code-challenge-tokenized pre {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+#code-challenge-tokenized code {
+  margin: 0;
+  padding: 0;
+}
+
+#code-challenge-line-rows {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.code-challenge-line-row {
+  align-items: center;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.code-challenge-line-number {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 2rem;
+  text-align: center;
+}
+
+.code-challenge-line-text {
+  color: #f8fafc;
+  font-size: 0.85rem;
+  flex: 1;
+  white-space: pre-wrap;
+}
+</style>
+
+<script>
+  // Initialize Feather icons
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+  
+  // Lesson management functions
+  function showAddLessonForm() {
+    const formContainer = document.getElementById('lesson-form-container');
+    if (formContainer) {
+      formContainer.classList.remove('hidden');
+      resetLessonForm();
+      formContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  
+  function editLesson(lessonId, title, content, codeSnippets, codeFunctionality, videoUrl) {
+    const formContainer = document.getElementById('lesson-form-container');
+    if (formContainer) {
+      formContainer.classList.remove('hidden');
+    }
+    
+    document.getElementById('lesson_id').value = lessonId;
+    document.getElementById('lesson_title').value = title || '';
+    document.getElementById('lesson_content').value = content || '';
+    document.getElementById('lesson_code_snippets').value = codeSnippets || '';
+    document.getElementById('lesson_code_functionality').value = codeFunctionality || '';
+    document.getElementById('lesson_video_url').value = videoUrl || '';
+    document.getElementById('lesson-number-text').textContent = 'Edit Lesson';
+    const badge = document.getElementById('lesson-number-badge');
+    if (badge) {
+      badge.style.display = 'none';
+    }
+    const submitBtn = document.getElementById('lesson-submit-btn');
+    if (submitBtn) {
+      // Clear any existing content and translation attributes
+      submitBtn.removeAttribute('data-i18n');
+      submitBtn.innerHTML = '<span>Save Changes</span>';
+      // Also set textContent as backup
+      const span = submitBtn.querySelector('span');
+      if (span) {
+        span.textContent = 'Save Changes';
+        span.removeAttribute('data-i18n');
+      }
+    }
+    const cancelBtn = document.getElementById('lesson-cancel-btn');
+    if (cancelBtn) {
+      cancelBtn.style.display = 'inline-block';
+    }
+    
+    // Scroll to form
+    if (formContainer) {
+      formContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  
+  function resetLessonForm() {
+    document.getElementById('lesson_id').value = '';
+    document.getElementById('lesson_title').value = '';
+    document.getElementById('lesson_content').value = '';
+    document.getElementById('lesson_code_snippets').value = '';
+    document.getElementById('lesson_code_functionality').value = '';
+    document.getElementById('lesson_video_url').value = '';
+    const videoFileInput = document.getElementById('lesson_video_file');
+    if (videoFileInput) {
+      videoFileInput.value = '';
+    }
+    const pdfInput = document.getElementById('lesson_pdf_download');
+    if (pdfInput) {
+      pdfInput.value = '';
+    }
+    document.getElementById('lesson-number-text').textContent = 'Add New Lesson';
+    updateLessonNumber();
+    const submitBtn = document.getElementById('lesson-submit-btn');
+    if (submitBtn) {
+      submitBtn.innerHTML = '<span data-i18n="course.add_lesson">Add Lesson</span>';
+    }
+    document.getElementById('lesson-cancel-btn').style.display = 'none';
+  }
+  
+  function hideLessonForm() {
+    const formContainer = document.getElementById('lesson-form-container');
+    if (formContainer) {
+      formContainer.classList.add('hidden');
+    }
+    resetLessonForm();
+  }
+  
+  // Update lesson number badge
+  function updateLessonNumber() {
+    const lessonCount = document.querySelectorAll('.lesson-header').length;
+    const badge = document.getElementById('lesson-number-badge');
+    if (badge) {
+      const lessonNumber = lessonCount + 1;
+      badge.textContent = 'Lesson ' + lessonNumber;
+      badge.style.display = 'inline-block';
+    }
+  }
+  
+  // Toggle lesson collapse/expand
+  function toggleLesson(lessonId) {
+    const content = document.getElementById('content-' + lessonId);
+    const chevron = document.getElementById('chevron-' + lessonId);
+    
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      chevron.style.transform = 'rotate(180deg)';
+    } else {
+      content.classList.add('hidden');
+      chevron.style.transform = 'rotate(0deg)';
+    }
+    
+    // Reinitialize feather icons after toggle
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  // Assignment form functions
+  function editAssignment(assignmentId, title, lessonId, assignmentType, instructions, dueDate, maxScore, quizId) {
+    document.getElementById('assignment_id').value = assignmentId;
+    document.getElementById('assignment_title').value = title || '';
+    document.getElementById('assignment_lesson_id').value = lessonId || '';
+    document.getElementById('assignment_type').value = assignmentType || 'file_upload';
+    document.getElementById('assignment_instructions').value = instructions || '';
+    document.getElementById('due_date').value = dueDate || '';
+    document.getElementById('max_score').value = maxScore || 100;
+    
+    // Handle assignment type change
+    handleAssignmentTypeChange();
+    
+    // Load quizzes for selected lesson
+    if (lessonId) {
+      loadQuizzesForLesson(lessonId, quizId);
+    }
+    
+    const lang = document.documentElement.getAttribute('lang') || 'en';
+    const translations = window._translations || {};
+    const t = (key) => {
+      const keys = key.split('.');
+      let value = translations[lang] || translations['en'];
+      for (let i = 0; i < keys.length; i++) {
+        if (value && typeof value === 'object') {
+          value = value[keys[i]];
+        } else {
+          return key;
+        }
+      }
+      return value || key;
+    };
+    document.getElementById('assignment-form-text').textContent = t('course.edit_assignment') || 'Edit Assignment';
+    const submitBtn = document.getElementById('assignment-submit-btn');
+    if (submitBtn) {
+      const span = submitBtn.querySelector('span[data-i18n]');
+      if (span) {
+        span.setAttribute('data-i18n', 'course.update_assignment');
+        span.textContent = t('course.update_assignment') || 'Update Assignment';
+      } else {
+        submitBtn.innerHTML = '<i data-feather="edit" class="w-5 h-5"></i><span data-i18n="course.update_assignment">Update Assignment</span>';
+        if (typeof feather !== 'undefined') feather.replace();
+      }
+      if (window.updateI18nContent) window.updateI18nContent();
+    }
+    document.getElementById('assignment-cancel-btn').style.display = 'inline-block';
+    
+    // Scroll to form
+    document.getElementById('assignment-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  
+  function resetAssignmentForm() {
+    document.getElementById('assignment_id').value = '';
+    document.getElementById('assignment_title').value = '';
+    document.getElementById('assignment_lesson_id').value = '';
+    document.getElementById('assignment_type').value = 'file_upload';
+    document.getElementById('assignment_instructions').value = '';
+    document.getElementById('instructor_pdf').value = '';
+    document.getElementById('assignment_quiz_id').value = '';
+    document.getElementById('due_date').value = '';
+    document.getElementById('max_score').value = 100;
+    const lang = document.documentElement.getAttribute('lang') || 'en';
+    const translations = window._translations || {};
+    const t = (key) => {
+      const keys = key.split('.');
+      let value = translations[lang] || translations['en'];
+      for (let i = 0; i < keys.length; i++) {
+        if (value && typeof value === 'object') {
+          value = value[keys[i]];
+        } else {
+          return key;
+        }
+      }
+      return value || key;
+    };
+    document.getElementById('assignment-form-text').textContent = t('course.add_new_assignment') || 'Add New Assignment';
+    const submitBtn = document.getElementById('assignment-submit-btn');
+    if (submitBtn) {
+      const span = submitBtn.querySelector('span[data-i18n]');
+      if (span) {
+        span.setAttribute('data-i18n', 'course.add_assignment');
+        span.textContent = t('course.add_assignment') || 'Add Assignment';
+      } else {
+        submitBtn.innerHTML = '<i data-feather="plus-circle" class="w-5 h-5"></i><span data-i18n="course.add_assignment">Add Assignment</span>';
+        if (typeof feather !== 'undefined') feather.replace();
+      }
+      if (window.updateI18nContent) window.updateI18nContent();
+    }
+    document.getElementById('assignment-cancel-btn').style.display = 'none';
+    handleAssignmentTypeChange();
+  }
+  
+  function handleAssignmentTypeChange() {
+    const assignmentType = document.getElementById('assignment_type').value;
+    const quizDiv = document.getElementById('assignment_quiz_div');
+    const instructorPdfDiv = document.getElementById('instructor_pdf_div');
+    const instructionsDiv = document.getElementById('assignment_instructions_div');
+    
+    if (assignmentType === 'quiz') {
+      quizDiv.style.display = 'block';
+      instructorPdfDiv.style.display = 'none';
+      instructionsDiv.style.display = 'none';
+    } else {
+      quizDiv.style.display = 'none';
+      instructorPdfDiv.style.display = 'block';
+      instructionsDiv.style.display = 'block';
+    }
+  }
+  
+  function loadQuizzesForLesson(lessonId, selectedQuizId) {
+    const quizSelect = document.getElementById('assignment_quiz_id');
+    quizSelect.innerHTML = '<option value="">-- Select a quiz --</option>';
+    
+    // Get lesson quizzes from the page data
+    const lessonQuizzesData = {{ lesson_quizzes_json|safe }};
+    
+    if (lessonQuizzesData[lessonId] && lessonQuizzesData[lessonId].quiz_id) {
+      const quiz = lessonQuizzesData[lessonId];
+      const option = document.createElement('option');
+      option.value = quiz.quiz_id;
+      option.textContent = quiz.quiz_title;
+      if (selectedQuizId && quiz.quiz_id == selectedQuizId) {
+        option.selected = true;
+      }
+      quizSelect.appendChild(option);
+    }
+  }
+  
+  // Event listeners for edit buttons
+  document.addEventListener('DOMContentLoaded', function() {
+    // Lesson edit buttons
+    document.querySelectorAll('.edit-lesson-btn').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation(); // Prevent toggleLesson from firing
+        var lessonId = this.getAttribute('data-lesson-id');
+        var title = this.getAttribute('data-lesson-title') || '';
+        var content = this.getAttribute('data-lesson-content') || '';
+        var codeSnippets = this.getAttribute('data-lesson-code') || '';
+        var videoUrl = this.getAttribute('data-lesson-video') || '';
+        var codeFunctionality = this.getAttribute('data-lesson-functionality') || '';
+        editLesson(lessonId, title, content, codeSnippets, codeFunctionality, videoUrl);
+      });
+    });
+    
+    // Handle form submission - hide form after successful submission
+    const lessonForm = document.getElementById('lesson-form');
+    if (lessonForm) {
+      lessonForm.addEventListener('submit', function() {
+        // Form will be hidden after page reloads with success message
+        // But we can also hide it immediately for better UX
+        setTimeout(function() {
+          const formContainer = document.getElementById('lesson-form-container');
+          if (formContainer && !document.getElementById('lesson_id').value) {
+            // Only hide if we're adding a new lesson (not editing)
+            formContainer.classList.add('hidden');
+          }
+        }, 100);
+      });
+    }
+    
+    // Assignment type change handler
+    const assignmentTypeSelect = document.getElementById('assignment_type');
+    if (assignmentTypeSelect) {
+      assignmentTypeSelect.addEventListener('change', handleAssignmentTypeChange);
+    }
+    
+    // Lesson select change handler for assignments
+    const assignmentLessonSelect = document.getElementById('assignment_lesson_id');
+    if (assignmentLessonSelect) {
+      assignmentLessonSelect.addEventListener('change', function() {
+        const lessonId = this.value;
+        if (lessonId) {
+          loadQuizzesForLesson(lessonId, null);
+        }
+      });
+    }
+    
+    // Update lesson number on page load
+    updateLessonNumber();
+    
+    // Initialize all chevrons to point down (collapsed)
+    document.querySelectorAll('.lesson-chevron').forEach(function(chevron) {
+      chevron.style.transition = 'transform 0.3s ease';
+    });
+    
+    // Image preview handler for course thumbnail
+    const thumbnailInput = document.getElementById('thumbnail');
+    
+    if (thumbnailInput) {
+      thumbnailInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          // Validate it's an image
+          if (!file.type.startsWith('image/')) {
+            alert('Please select an image file.');
+            this.value = '';
+            return;
+          }
+          
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const previewDiv = document.getElementById('thumbnail-preview');
+            const previewImg = document.getElementById('thumbnail-preview-img');
+            previewImg.src = e.target.result;
+            previewDiv.classList.remove('hidden');
+            
+            // Hide current image if showing
+            const currentImageDiv = previewDiv.nextElementSibling;
+            if (currentImageDiv && currentImageDiv.classList.contains('mt-2')) {
+              currentImageDiv.style.display = 'none';
+            }
+          };
+          reader.readAsDataURL(file);
+        } else {
+          document.getElementById('thumbnail-preview').classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  .animate-slide-in {
+    animation: slide-in 0.3s ease-out;
+  }
+  .lesson-header {
+    user-select: none;
+  }
+  .lesson-content {
+    transition: all 0.3s ease;
+  }
+  .lesson-chevron {
+    transition: transform 0.3s ease;
+  }
+</style>
+
+<!-- Quiz Modal -->
+<div id="quiz-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100" id="quiz-modal-title" data-i18n="course.add_quiz">Add Quiz</h3>
+      <button onclick="closeQuizModal()" class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400">
+        <i data-feather="x" class="h-5 w-5"></i>
+      </button>
+    </div>
+    <form method="post" enctype="multipart/form-data" id="quiz-modal-form" action="{% if course and course.id %}{% url 'instructor-course-edit' course.id %}{% else %}#{% endif %}" onsubmit="return validateQuizModalForm()">
+      {% csrf_token %}
+      <input type="hidden" name="tab" value="add assignment">
+      <input type="hidden" name="content_type" value="lesson_quiz">
+      <input type="hidden" name="lesson_id" id="quiz-modal-lesson-id" value="">
+      <input type="hidden" name="quiz_id" id="quiz-modal-quiz-id" value="">
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_title">Quiz Title *</label>
+          <input type="text" name="quiz_title" id="quiz-modal-title-input" required
+                 class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" 
+                 placeholder="e.g., Lesson 1 Quiz">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_description">Quiz Description (Optional)</label>
+          <textarea name="quiz_description" id="quiz-modal-description" rows="3"
+                    class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    placeholder="Brief description or instructions"></textarea>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.time_limit">Time Limit (minutes) *</label>
+            <input type="number" name="time_limit_minutes" id="quiz-modal-time-limit" value="30" min="1" required
+                   class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.quiz_status">Quiz Status</label>
+            <select name="quiz_is_active" id="quiz-modal-is-active" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+              <option value="1" selected data-i18n="course.active">Active</option>
+              <option value="0" data-i18n="course.inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2" data-i18n="course.questions">Questions</label>
+          <div id="quiz-modal-questions-container" class="space-y-4 mb-3">
+            <!-- Questions will be added dynamically -->
+          </div>
+          <button type="button" onclick="addQuizQuestion()" 
+                  class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition text-sm">
+            <i data-feather="plus" class="w-4 h-4 inline mr-2"></i>
+            <span data-i18n="course.add_question">Add Question</span>
+          </button>
+        </div>
+        
+        <div class="flex gap-3 pt-4">
+          <button type="button" id="quiz-modal-save-btn" onclick="submitQuizModalForm()" class="px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition">
+            <span data-i18n="course.save_quiz">Save Quiz</span>
+          </button>
+          <button type="button" onclick="closeQuizModal()" class="px-6 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+            <span data-i18n="course.cancel">Cancel</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assignment Modal -->
+<div id="assignment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100" id="assignment-modal-title" data-i18n="course.add_assignment">Add Assignment</h3>
+      <button onclick="closeAssignmentModal()" class="text-gray-400 hover:text-gray-600">
+        <i data-feather="x" class="h-5 w-5"></i>
+      </button>
+    </div>
+    <form method="post" enctype="multipart/form-data" id="assignment-modal-form">
+      {% csrf_token %}
+      <input type="hidden" name="tab" value="add assignment">
+      <input type="hidden" name="lesson_id" id="assignment-modal-lesson-id" value="">
+      <input type="hidden" name="assignment_id" id="assignment-modal-assignment-id" value="">
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.assignment_title">Assignment Title *</label>
+          <input type="text" name="assignment_title" id="assignment-modal-title-input" required
+                 class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" 
+                 placeholder="e.g., Python Basics Assignment">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.assignment_type">Assignment Type *</label>
+          <select name="assignment_type" id="assignment-modal-type" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" onchange="handleAssignmentModalTypeChange()">
+            <option value="file_upload" data-i18n="course.file_upload">File Upload (Students upload PDF)</option>
+            <option value="quiz" data-i18n="course.multiple_choice_quiz">Multiple Choice Quiz</option>
+          </select>
+        </div>
+        
+        <div id="assignment-modal-instructions-div">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.instructions">Instructions</label>
+          <textarea name="assignment_instructions" id="assignment-modal-instructions" rows="4"
+                    class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    placeholder="Enter assignment instructions..."></textarea>
+        </div>
+        
+        <div id="assignment-modal-pdf-div">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.instructor_pdf">Instructor PDF (Optional)</label>
+          <input type="file" name="instructor_pdf" id="assignment-modal-pdf" accept=".pdf"
+                 class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+        </div>
+        
+        <div id="assignment-modal-quiz-div" style="display:none;">
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.select_quiz">Select Quiz</label>
+          <select name="assignment_quiz_id" id="assignment-modal-quiz-id" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            <option value="" data-i18n="course.select_quiz_option">-- Select a quiz --</option>
+          </select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.due_date">Due Date *</label>
+          <input type="datetime-local" name="due_date" id="assignment-modal-due-date" required
+                 class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1" data-i18n="course.max_score">Max Score</label>
+          <input type="number" name="max_score" id="assignment-modal-max-score" value="100" min="1"
+                 class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+        </div>
+        
+        <div class="flex gap-3 pt-4">
+          <button type="submit" class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+            <span data-i18n="course.save_assignment">Save Assignment</span>
+          </button>
+          <button type="button" onclick="closeAssignmentModal()" class="px-6 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+            <span data-i18n="course.cancel">Cancel</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let quizQuestionCounter = 0;
+  let openAddDropdownId = null;
+  
+  function toggleAddDropdown(lessonId) {
+    const dropdownId = `add-dropdown-menu-${lessonId}`;
+    const dropdown = document.getElementById(dropdownId);
+    
+    // Close any other open dropdowns
+    if (openAddDropdownId && openAddDropdownId !== dropdownId) {
+      document.getElementById(openAddDropdownId).classList.add('hidden');
+    }
+    
+    // Toggle current dropdown
+    if (dropdown) {
+      dropdown.classList.toggle('hidden');
+      openAddDropdownId = dropdown.classList.contains('hidden') ? null : dropdownId;
+    }
+    
+    // Re-initialize feather icons
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('[id^="add-dropdown-"]')) {
+      if (openAddDropdownId) {
+        document.getElementById(openAddDropdownId).classList.add('hidden');
+        openAddDropdownId = null;
+      }
+    }
+  });
+  
+  function showAddQuizModal(lessonId, lessonTitle) {
+    // Reset form for new quiz
+    document.getElementById('quiz-modal-lesson-id').value = lessonId;
+    document.getElementById('quiz-modal-quiz-id').value = '';
+    document.getElementById('quiz-modal-title-input').value = `Quiz - ${lessonTitle}`;
+    document.getElementById('quiz-modal-description').value = '';
+    document.getElementById('quiz-modal-time-limit').value = '30';
+    document.getElementById('quiz-modal-is-active').value = '1';
+    document.getElementById('quiz-modal-questions-container').innerHTML = '';
+    document.getElementById('quiz-modal-title').textContent = 'Add Quiz';
+    quizQuestionCounter = 0;
+    addQuizQuestion(); // Add first question
+    document.getElementById('quiz-modal').classList.remove('hidden');
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  function showEditQuizModal(quizId, lessonId, lessonTitle, quizTitle, quizDescription, timeLimit, isActive) {
+    // Load existing quiz data
+    document.getElementById('quiz-modal-lesson-id').value = lessonId;
+    document.getElementById('quiz-modal-quiz-id').value = quizId;
+    document.getElementById('quiz-modal-title-input').value = quizTitle || `Quiz - ${lessonTitle}`;
+    document.getElementById('quiz-modal-description').value = quizDescription || '';
+    document.getElementById('quiz-modal-time-limit').value = timeLimit || '30';
+    document.getElementById('quiz-modal-is-active').value = isActive ? '1' : '0';
+    document.getElementById('quiz-modal-questions-container').innerHTML = '';
+    document.getElementById('quiz-modal-title').textContent = 'Edit Quiz';
+    quizQuestionCounter = 0;
+    // Note: Questions would need to be loaded via AJAX or passed as data
+    // For now, user will need to re-add questions when editing
+    addQuizQuestion(); // Add first question placeholder
+    document.getElementById('quiz-modal').classList.remove('hidden');
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  function closeQuizModal() {
+    document.getElementById('quiz-modal').classList.add('hidden');
+    document.getElementById('quiz-modal-form').reset();
+    // Reset question counter
+    quizQuestionCounter = 0;
+  }
+  
+  function submitQuizModalForm() {
+    console.log('Submit button clicked');
+    const isValid = validateQuizModalForm();
+    if (isValid) {
+      console.log('Validation passed, submitting form...');
+      const form = document.getElementById('quiz-modal-form');
+      if (form) {
+        // Show loading state
+        const submitBtn = document.getElementById('quiz-modal-save-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Saving...</span>';
+        }
+        form.submit();
+      } else {
+        console.error('Form not found');
+        alert('Form not found. Please refresh the page and try again.');
+      }
+    } else {
+      console.log('Validation failed, form not submitted');
+    }
+  }
+  
+  // Also keep the onsubmit handler as backup
+  document.addEventListener('DOMContentLoaded', function() {
+    const quizModalForm = document.getElementById('quiz-modal-form');
+    if (quizModalForm) {
+      quizModalForm.addEventListener('submit', function(e) {
+        console.log('Form submit event triggered');
+        const isValid = validateQuizModalForm();
+        if (!isValid) {
+          e.preventDefault();
+          e.stopPropagation();
+          console.log('Form submission prevented due to validation failure');
+          return false;
+        }
+        console.log('Form validation passed, allowing submission');
+        return true;
+      });
+    }
+  });
+  
+  function showAddAssignmentModal(lessonId, lessonTitle) {
+    document.getElementById('assignment-modal-lesson-id').value = lessonId;
+    document.getElementById('assignment-modal-title-input').value = `Assignment - ${lessonTitle}`;
+    document.getElementById('assignment-modal').classList.remove('hidden');
+    handleAssignmentModalTypeChange();
+  }
+  
+  function closeAssignmentModal() {
+    document.getElementById('assignment-modal').classList.add('hidden');
+    document.getElementById('assignment-modal-form').reset();
+  }
+  
+  function handleAssignmentModalTypeChange() {
+    const assignmentType = document.getElementById('assignment-modal-type').value;
+    const quizDiv = document.getElementById('assignment-modal-quiz-div');
+    const instructorPdfDiv = document.getElementById('assignment-modal-pdf-div');
+    const instructionsDiv = document.getElementById('assignment-modal-instructions-div');
+    
+    if (assignmentType === 'quiz') {
+      quizDiv.style.display = 'block';
+      instructorPdfDiv.style.display = 'none';
+      instructionsDiv.style.display = 'none';
+    } else {
+      quizDiv.style.display = 'none';
+      instructorPdfDiv.style.display = 'block';
+      instructionsDiv.style.display = 'block';
+    }
+  }
+  
+  function addQuizQuestion() {
+    quizQuestionCounter++;
+    const container = document.getElementById('quiz-modal-questions-container');
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'border rounded-lg p-4 bg-gray-50';
+    questionDiv.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-medium">Question ${quizQuestionCounter}</h4>
+        <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-red-600 hover:text-red-800">
+          <i data-feather="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Question Type *</label>
+          <select name="question_type_${quizQuestionCounter}" class="w-full border rounded-lg px-3 py-2" onchange="handleQuestionTypeChange(this, ${quizQuestionCounter})">
+            <option value="multiple_choice">Multiple Choice</option>
+            <option value="fill_in_blank">Fill in the Blank</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Question Text *</label>
+          <textarea name="question_text_${quizQuestionCounter}" required rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="Enter your question"></textarea>
+        </div>
+        <div id="question-options-${quizQuestionCounter}">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Options *</label>
+          <div class="space-y-2">
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizQuestionCounter}_0" placeholder="Option A" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizQuestionCounter}_0" value="A" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizQuestionCounter}_1" placeholder="Option B" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizQuestionCounter}_1" value="B" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizQuestionCounter}_2" placeholder="Option C" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizQuestionCounter}_2" value="C" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizQuestionCounter}_3" placeholder="Option D" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizQuestionCounter}_3" value="D" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+          </div>
+        </div>
+        <div id="correct-answer-container-${quizQuestionCounter}">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Correct Answer *</label>
+          <select name="correct_answer_${quizQuestionCounter}" id="correct_answer_${quizQuestionCounter}" required class="w-full border rounded-lg px-3 py-2" onchange="updateCorrectAnswerInputModal(this, ${quizQuestionCounter})">
+            <option value="">-- Select correct answer --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+          <input type="hidden" name="correct_answer_input_${quizQuestionCounter}" id="correct_answer_input_${quizQuestionCounter}" value="">
+          <p class="text-xs text-gray-500 mt-1">Select which option (A, B, C, or D) is the correct answer</p>
+        </div>
+        <div id="correct-answer-text-container-${quizQuestionCounter}" style="display:none;">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Correct Answer *</label>
+          <input type="text" name="correct_answer_input_${quizQuestionCounter}" id="correct_answer_text_${quizQuestionCounter}" required class="w-full border rounded-lg px-3 py-2" placeholder="Enter correct answer (comma-separated for multiple acceptable answers)">
+          <p class="text-xs text-gray-500 mt-1">Enter the correct answer. For multiple acceptable answers, separate with commas.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Points</label>
+          <input type="number" name="question_points_${quizQuestionCounter}" value="1" min="1" class="w-full border rounded-lg px-3 py-2">
+        </div>
+      </div>
+    `;
+    container.appendChild(questionDiv);
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  function handleQuestionTypeChange(select, questionNum) {
+    const optionsDiv = document.getElementById(`question-options-${questionNum}`);
+    const correctAnswerContainer = document.getElementById(`correct-answer-container-${questionNum}`);
+    const correctAnswerTextContainer = document.getElementById(`correct-answer-text-container-${questionNum}`);
+    const correctAnswerSelect = document.getElementById(`correct_answer_${questionNum}`);
+    const correctAnswerTextInput = document.getElementById(`correct_answer_text_${questionNum}`);
+    
+    if (select.value === 'multiple_choice') {
+      optionsDiv.style.display = 'block';
+      if (correctAnswerContainer) {
+        correctAnswerContainer.style.display = 'block';
+      }
+      if (correctAnswerTextContainer) {
+        correctAnswerTextContainer.style.display = 'none';
+      }
+      if (correctAnswerSelect) {
+        correctAnswerSelect.required = true;
+      }
+      if (correctAnswerTextInput) {
+        correctAnswerTextInput.required = false;
+      }
+    } else {
+      optionsDiv.style.display = 'none';
+      if (correctAnswerContainer) {
+        correctAnswerContainer.style.display = 'none';
+      }
+      if (correctAnswerTextContainer) {
+        correctAnswerTextContainer.style.display = 'block';
+      }
+      if (correctAnswerSelect) {
+        correctAnswerSelect.required = false;
+        correctAnswerSelect.value = '';
+      }
+      if (correctAnswerTextInput) {
+        correctAnswerTextInput.required = true;
+      }
+    }
+  }
+  
+  function updateCorrectAnswerInputModal(select, questionNum) {
+    const hiddenInput = document.getElementById(`correct_answer_input_${questionNum}`);
+    if (hiddenInput) {
+      hiddenInput.value = select.value;
+    }
+  }
+  
+  function updateCorrectAnswerInput(select, questionNum) {
+    const hiddenInput = document.getElementById(`correct_answer_input_${questionNum}`);
+    if (hiddenInput) {
+      hiddenInput.value = select.value;
+    }
+  }
+  
+  function validateQuizModalForm() {
+    console.log('Validating quiz modal form...');
+    
+    try {
+      // Validate lesson_id is set
+      const lessonIdInput = document.getElementById('quiz-modal-lesson-id');
+      const lessonId = lessonIdInput ? lessonIdInput.value : '';
+      if (!lessonId) {
+        alert('Lesson ID is missing. Please try again.');
+        console.error('Validation failed: No lesson ID');
+        return false;
+      }
+      console.log('Lesson ID:', lessonId);
+      
+      // Validate quiz title
+      const titleInput = document.getElementById('quiz-modal-title-input');
+      const title = titleInput ? titleInput.value.trim() : '';
+      if (!title) {
+        alert('Please enter a quiz title.');
+        if (titleInput) titleInput.focus();
+        console.error('Validation failed: No quiz title');
+        return false;
+      }
+      console.log('Quiz title:', title);
+      
+      // Validate at least one question exists
+      const questionsContainer = document.getElementById('quiz-modal-questions-container');
+      if (!questionsContainer || questionsContainer.children.length === 0) {
+        alert('Please add at least one question to the quiz.');
+        console.error('Validation failed: No questions');
+        return false;
+      }
+      console.log('Questions count:', questionsContainer.children.length);
+    
+      // Validate all questions have required fields
+      const questions = questionsContainer.children;
+      console.log('Validating', questions.length, 'questions...');
+      for (let i = 0; i < questions.length; i++) {
+        const questionDiv = questions[i];
+        const questionText = questionDiv.querySelector('textarea[name^="question_text_"]');
+        const questionType = questionDiv.querySelector('select[name^="question_type_"]');
+        
+        if (!questionText || !questionText.value.trim()) {
+          alert(`Question ${i + 1}: Please enter question text.`);
+          if (questionText) questionText.focus();
+          console.error(`Validation failed: Question ${i + 1} missing text`);
+          return false;
+        }
+        
+        if (!questionType || !questionType.value) {
+          alert(`Question ${i + 1}: Please select a question type.`);
+          if (questionType) questionType.focus();
+          console.error(`Validation failed: Question ${i + 1} missing type`);
+          return false;
+        }
+        
+        if (questionType.value === 'multiple_choice') {
+          // Check if correct answer is selected
+          const correctAnswer = questionDiv.querySelector('select[name^="correct_answer_"]');
+          if (!correctAnswer || !correctAnswer.value) {
+            alert(`Question ${i + 1}: Please select a correct answer.`);
+            if (correctAnswer) correctAnswer.focus();
+            console.error(`Validation failed: Question ${i + 1} missing correct answer`);
+            return false;
+          }
+          
+          // Ensure hidden input is synced
+          const questionNum = correctAnswer.name.match(/\d+/)?.[0];
+          if (questionNum) {
+            const hiddenInput = document.getElementById(`correct_answer_input_${questionNum}`);
+            if (hiddenInput && correctAnswer.value) {
+              hiddenInput.value = correctAnswer.value;
+              console.log(`Synced correct answer for question ${questionNum}:`, correctAnswer.value);
+            }
+          }
+          
+          // Check if all options are filled
+          const options = questionDiv.querySelectorAll('input[name^="option_text_"]');
+          let hasEmptyOption = false;
+          for (let opt of options) {
+            if (!opt.value.trim()) {
+              hasEmptyOption = true;
+              break;
+            }
+          }
+          if (hasEmptyOption) {
+            alert(`Question ${i + 1}: Please fill in all options.`);
+            console.error(`Validation failed: Question ${i + 1} has empty options`);
+            return false;
+          }
+        } else if (questionType.value === 'fill_in_blank') {
+          // Check if correct answer text is provided
+          const questionNum = questionType.name.match(/\d+/)?.[0] || (i + 1);
+          const correctAnswerInput = document.getElementById(`correct_answer_text_${questionNum}`);
+          
+          if (!correctAnswerInput || !correctAnswerInput.value.trim()) {
+            alert(`Question ${i + 1}: Please enter the correct answer.`);
+            if (correctAnswerInput) correctAnswerInput.focus();
+            console.error(`Validation failed: Question ${i + 1} missing correct answer text`);
+            return false;
+          }
+        }
+      }
+    
+      console.log('Modal validation passed! Submitting form...');
+      return true;
+    } catch (error) {
+      console.error('Validation error:', error);
+      alert('An error occurred during validation. Please check the console for details.');
+      return false;
+    }
+  }
+  
+  // Tab switching functions for Add Assignment tab
+  function showAssignmentSection() {
+    document.getElementById('assignment-section').style.display = 'block';
+    document.getElementById('quiz-section').style.display = 'none';
+    document.getElementById('assignment-tab-btn').classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+    document.getElementById('assignment-tab-btn').classList.remove('text-gray-600');
+    document.getElementById('quiz-tab-btn').classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+    document.getElementById('quiz-tab-btn').classList.add('text-gray-600');
+  }
+  
+  function showQuizSection() {
+    document.getElementById('assignment-section').style.display = 'none';
+    document.getElementById('quiz-section').style.display = 'block';
+    document.getElementById('quiz-tab-btn').classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+    document.getElementById('quiz-tab-btn').classList.remove('text-gray-600');
+    document.getElementById('assignment-tab-btn').classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+    document.getElementById('assignment-tab-btn').classList.add('text-gray-600');
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  // Quiz tab functions
+  let quizTabQuestionCounter = 0;
+  
+  function updateQuizLessonId() {
+    const select = document.getElementById('quiz-tab-lesson-select');
+    const hiddenInput = document.getElementById('quiz-tab-lesson-id');
+    if (select && hiddenInput) {
+      hiddenInput.value = select.value;
+      if (select.value) {
+        const lessonOption = select.options[select.selectedIndex];
+        const lessonTitle = lessonOption ? lessonOption.text : '';
+        const titleInput = document.getElementById('quiz-tab-title');
+        if (titleInput && !titleInput.value && lessonTitle) {
+          titleInput.value = `Quiz - ${lessonTitle}`;
+        }
+      }
+    }
+  }
+  
+  function validateQuizForm() {
+    console.log('Validating quiz form...');
+    
+    // Remove required attribute from all hidden inputs to prevent browser validation errors
+    const form = document.getElementById('quiz-form-tab');
+    const allInputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+    allInputs.forEach(input => {
+      const container = input.closest('[style*="display: none"], [style*="display:none"]');
+      if (container || (input.offsetParent === null && input.type !== 'hidden')) {
+        input.removeAttribute('required');
+        input.setAttribute('data-was-required', 'true');
+      }
+    });
+    
+    // Ensure lesson_id is set from the select
+    const select = document.getElementById('quiz-tab-lesson-select');
+    const hiddenLessonId = document.getElementById('quiz-tab-lesson-id');
+    if (select && hiddenLessonId) {
+      // Always sync the hidden input with the select value
+      hiddenLessonId.value = select.value;
+    }
+    
+    // Validate lesson is selected
+    if (!hiddenLessonId || !hiddenLessonId.value) {
+      alert('Please select a lesson.');
+      if (select) {
+        select.focus();
+        select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      console.error('Validation failed: No lesson selected');
+      return false;
+    }
+    
+    // Validate quiz title
+    const titleInput = document.getElementById('quiz-tab-title');
+    const title = titleInput ? titleInput.value.trim() : '';
+    if (!title) {
+      alert('Please enter a quiz title.');
+      if (titleInput) titleInput.focus();
+      console.error('Validation failed: No quiz title');
+      return false;
+    }
+    
+    // Validate at least one question exists
+    const questionsContainer = document.getElementById('quiz-tab-questions-container');
+    if (!questionsContainer || questionsContainer.children.length === 0) {
+      alert('Please add at least one question to the quiz.');
+      console.error('Validation failed: No questions');
+      return false;
+    }
+    
+    // Validate all questions have required fields
+    const questions = questionsContainer.children;
+    for (let i = 0; i < questions.length; i++) {
+      const questionDiv = questions[i];
+      const questionText = questionDiv.querySelector('textarea[name^="question_text_"]');
+      const questionType = questionDiv.querySelector('select[name^="question_type_"]');
+      
+      if (!questionText || !questionText.value.trim()) {
+        alert(`Question ${i + 1}: Please enter question text.`);
+        if (questionText) questionText.focus();
+        console.error(`Validation failed: Question ${i + 1} missing text`);
+        return false;
+      }
+      
+      if (!questionType || !questionType.value) {
+        alert(`Question ${i + 1}: Please select a question type.`);
+        if (questionType) questionType.focus();
+        console.error(`Validation failed: Question ${i + 1} missing type`);
+        return false;
+      }
+      
+      if (questionType.value === 'multiple_choice') {
+        // Check if correct answer is selected
+        const correctAnswer = questionDiv.querySelector('select[name^="correct_answer_"]');
+        if (!correctAnswer || !correctAnswer.value) {
+          alert(`Question ${i + 1}: Please select a correct answer.`);
+          if (correctAnswer) correctAnswer.focus();
+          console.error(`Validation failed: Question ${i + 1} missing correct answer`);
+          return false;
+        }
+        
+        // Check if all options are filled
+        const options = questionDiv.querySelectorAll('input[name^="option_text_"]');
+        let hasEmptyOption = false;
+        for (let opt of options) {
+          if (!opt.value.trim()) {
+            hasEmptyOption = true;
+            break;
+          }
+        }
+        if (hasEmptyOption) {
+          alert(`Question ${i + 1}: Please fill in all options.`);
+          console.error(`Validation failed: Question ${i + 1} has empty options`);
+          return false;
+        }
+      } else if (questionType.value === 'fill_in_blank') {
+        // Check if correct answer text is provided
+        // Look for the visible text input by ID
+        const questionNum = questionType.name.match(/\d+/)?.[0] || (i + 1);
+        const correctAnswerInput = document.getElementById(`correct_answer_text_${questionNum}`);
+        
+        console.log(`Checking fill-in-blank answer for question ${i + 1}:`, {
+          questionNum,
+          inputId: `correct_answer_text_${questionNum}`,
+          inputFound: !!correctAnswerInput,
+          inputValue: correctAnswerInput?.value,
+          inputDisplay: correctAnswerInput?.style.display
+        });
+        
+        if (!correctAnswerInput) {
+          // Fallback: try to find any text input with correct_answer in the name
+          const inputs = questionDiv.querySelectorAll('input[type="text"][name*="correct_answer"]');
+          let foundInput = null;
+          for (let inp of inputs) {
+            const container = inp.closest('[id*="correct-answer-text-container"]');
+            if (container && container.style.display !== 'none') {
+              foundInput = inp;
+              break;
+            }
+          }
+          if (!foundInput || !foundInput.value.trim()) {
+            alert(`Question ${i + 1}: Please enter the correct answer.`);
+            if (foundInput) foundInput.focus();
+            console.error(`Validation failed: Question ${i + 1} missing correct answer text`);
+            return false;
+          }
+        } else {
+          // Check if the input is visible (its container is visible)
+          const container = correctAnswerInput.closest('[id*="correct-answer-text-container"]');
+          if (container && container.style.display === 'none') {
+            // Input exists but container is hidden, try to find visible one
+            const allInputs = questionDiv.querySelectorAll('input[type="text"][name*="correct_answer"]');
+            let visibleInput = null;
+            for (let inp of allInputs) {
+              const cont = inp.closest('[id*="correct-answer-text-container"]');
+              if (cont && cont.style.display !== 'none') {
+                visibleInput = inp;
+                break;
+              }
+            }
+            if (!visibleInput || !visibleInput.value.trim()) {
+              alert(`Question ${i + 1}: Please enter the correct answer.`);
+              if (visibleInput) visibleInput.focus();
+              console.error(`Validation failed: Question ${i + 1} correct answer is empty`);
+              return false;
+            }
+          } else if (!correctAnswerInput.value.trim()) {
+            alert(`Question ${i + 1}: Please enter the correct answer.`);
+            correctAnswerInput.focus();
+            console.error(`Validation failed: Question ${i + 1} correct answer is empty`);
+            return false;
+          }
+        }
+      }
+    }
+    
+    console.log('Validation passed! Submitting form...');
+    return true;
+  }
+  
+  function addQuizTabQuestion() {
+    quizTabQuestionCounter++;
+    const container = document.getElementById('quiz-tab-questions-container');
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'border rounded-lg p-4 bg-white';
+    questionDiv.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-medium">Question ${quizTabQuestionCounter}</h4>
+        <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-red-600 hover:text-red-800">
+          <i data-feather="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Question Type *</label>
+          <select name="question_type_${quizTabQuestionCounter}" class="w-full border rounded-lg px-3 py-2" onchange="handleQuizTabQuestionTypeChange(this, ${quizTabQuestionCounter})">
+            <option value="multiple_choice">Multiple Choice</option>
+            <option value="fill_in_blank">Fill in the Blank</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Question Text *</label>
+          <textarea name="question_text_${quizTabQuestionCounter}" required rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="Enter your question"></textarea>
+        </div>
+        <div id="quiz-tab-question-options-${quizTabQuestionCounter}">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Options *</label>
+          <div class="space-y-2">
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizTabQuestionCounter}_0" placeholder="Option A" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizTabQuestionCounter}_0" value="A" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizTabQuestionCounter}_1" placeholder="Option B" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizTabQuestionCounter}_1" value="B" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizTabQuestionCounter}_2" placeholder="Option C" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizTabQuestionCounter}_2" value="C" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+            <div class="flex gap-2">
+              <input type="text" name="option_text_${quizTabQuestionCounter}_3" placeholder="Option D" class="flex-1 border rounded-lg px-3 py-2" required>
+              <input type="text" name="option_letter_${quizTabQuestionCounter}_3" value="D" readonly class="w-12 border rounded-lg px-3 py-2 text-center bg-gray-100">
+            </div>
+          </div>
+        </div>
+        <div id="quiz-tab-correct-answer-container-${quizTabQuestionCounter}">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Correct Answer *</label>
+          <select name="correct_answer_${quizTabQuestionCounter}" id="correct_answer_${quizTabQuestionCounter}" required class="w-full border rounded-lg px-3 py-2" onchange="updateQuizTabCorrectAnswerInput(this, ${quizTabQuestionCounter})">
+            <option value="">-- Select correct answer --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+          <input type="hidden" name="correct_answer_input_${quizTabQuestionCounter}" id="correct_answer_input_${quizTabQuestionCounter}" value="">
+          <p class="text-xs text-gray-500 mt-1">Select which option (A, B, C, or D) is the correct answer</p>
+        </div>
+        <div id="quiz-tab-correct-answer-text-container-${quizTabQuestionCounter}" style="display:none;">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Correct Answer *</label>
+          <input type="text" name="correct_answer_input_${quizTabQuestionCounter}" id="correct_answer_text_${quizTabQuestionCounter}" class="w-full border rounded-lg px-3 py-2" placeholder="Enter correct answer (comma-separated for multiple acceptable answers)">
+          <p class="text-xs text-gray-500 mt-1">Enter the correct answer. For multiple acceptable answers, separate with commas.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Points</label>
+          <input type="number" name="question_points_${quizTabQuestionCounter}" value="1" min="1" class="w-full border rounded-lg px-3 py-2">
+        </div>
+      </div>
+    `;
+    container.appendChild(questionDiv);
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  function handleQuizTabQuestionTypeChange(select, questionNum) {
+    const optionsDiv = document.getElementById(`quiz-tab-question-options-${questionNum}`);
+    const correctAnswerContainer = document.getElementById(`quiz-tab-correct-answer-container-${questionNum}`);
+    const correctAnswerTextContainer = document.getElementById(`quiz-tab-correct-answer-text-container-${questionNum}`);
+    const correctAnswerSelect = document.getElementById(`correct_answer_${questionNum}`);
+    const correctAnswerTextInput = document.getElementById(`correct_answer_text_${questionNum}`);
+    
+    if (select.value === 'multiple_choice') {
+      optionsDiv.style.display = 'block';
+      if (correctAnswerContainer) {
+        correctAnswerContainer.style.display = 'block';
+      }
+      if (correctAnswerTextContainer) {
+        correctAnswerTextContainer.style.display = 'none';
+      }
+      if (correctAnswerSelect) {
+        correctAnswerSelect.required = true;
+      }
+      if (correctAnswerTextInput) {
+        correctAnswerTextInput.required = false;
+      }
+      // Make option inputs required
+      optionsDiv.querySelectorAll('input[type="text"]').forEach(input => {
+        if (input.name.includes('option_text_')) {
+          input.required = true;
+        }
+      });
+    } else {
+      optionsDiv.style.display = 'none';
+      if (correctAnswerContainer) {
+        correctAnswerContainer.style.display = 'none';
+      }
+      if (correctAnswerTextContainer) {
+        correctAnswerTextContainer.style.display = 'block';
+      }
+      if (correctAnswerSelect) {
+        correctAnswerSelect.required = false;
+      }
+      if (correctAnswerTextInput) {
+        correctAnswerTextInput.required = true;
+        correctAnswerTextInput.removeAttribute('disabled');
+      }
+      // Remove required from option inputs
+      optionsDiv.querySelectorAll('input[type="text"]').forEach(input => {
+        if (input.name.includes('option_text_')) {
+          input.required = false;
+        }
+      });
+    }
+  }
+  
+  function updateQuizTabCorrectAnswerInput(select, questionNum) {
+    const hiddenInput = document.getElementById(`correct_answer_input_${questionNum}`);
+    if (hiddenInput && select.value) {
+      hiddenInput.value = select.value;
+    }
+  }
+  
+  function resetQuizTabForm() {
+    document.getElementById('quiz-tab-lesson-id').value = '';
+    document.getElementById('quiz-tab-lesson-select').value = '';
+    document.getElementById('quiz-tab-quiz-id').value = '';
+    document.getElementById('quiz-tab-title').value = '';
+    document.getElementById('quiz-tab-description').value = '';
+    document.getElementById('quiz-tab-time-limit').value = '30';
+    document.getElementById('quiz-tab-is-active').value = '1';
+    document.getElementById('quiz-tab-questions-container').innerHTML = '';
+    quizTabQuestionCounter = 0;
+    document.getElementById('quiz-form-text').textContent = 'Add New Quiz';
+    const submitBtn = document.getElementById('quiz-tab-submit-btn');
+    if (submitBtn) {
+      submitBtn.innerHTML = '<i data-feather="check-circle" class="w-5 h-5"></i><span data-i18n="course.add_quiz">Add Quiz</span>';
+      if (typeof feather !== 'undefined') feather.replace();
+    }
+    document.getElementById('quiz-tab-cancel-btn').style.display = 'none';
+    addQuizTabQuestion(); // Add first question
+  }
+  
+  function editQuizTab(quizId, lessonId, title, description, timeLimit, isActive) {
+    document.getElementById('quiz-tab-quiz-id').value = quizId;
+    document.getElementById('quiz-tab-lesson-id').value = lessonId;
+    document.getElementById('quiz-tab-lesson-select').value = lessonId;
+    document.getElementById('quiz-tab-title').value = title;
+    document.getElementById('quiz-tab-description').value = description || '';
+    document.getElementById('quiz-tab-time-limit').value = timeLimit;
+    document.getElementById('quiz-tab-is-active').value = isActive;
+    document.getElementById('quiz-form-text').textContent = 'Edit Quiz';
+    const submitBtn = document.getElementById('quiz-tab-submit-btn');
+    if (submitBtn) {
+      submitBtn.innerHTML = '<i data-feather="edit" class="w-5 h-5"></i><span data-i18n="course.update_quiz">Update Quiz</span>';
+      if (typeof feather !== 'undefined') feather.replace();
+    }
+    document.getElementById('quiz-tab-cancel-btn').style.display = 'inline-block';
+    
+    // Show quiz section
+    showQuizSection();
+    
+    // Scroll to form
+    document.getElementById('quiz-form-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  
+  // Initialize: Add first question when quiz section is shown
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add first question to quiz tab form if it's empty
+    const quizTabContainer = document.getElementById('quiz-tab-questions-container');
+    if (quizTabContainer && quizTabContainer.children.length === 0) {
+      addQuizTabQuestion();
+    }
+    
+    // Handle quick-add parameters
+    {% if quick_add_lesson_id %}
+      const lessonId = {{ quick_add_lesson_id }};
+      const lessonSelect = document.getElementById('quiz-tab-lesson-select');
+      const assignmentLessonSelect = document.getElementById('assignment-lesson-select');
+      if (lessonSelect) {
+        lessonSelect.value = lessonId;
+        updateQuizLessonId();
+      }
+      if (assignmentLessonSelect) {
+        assignmentLessonSelect.value = lessonId;
+      }
+    {% endif %}
+    
+    {% if quick_add_quiz %}
+      showQuizSection();
+      {% if quick_add_lesson_id %}
+        setTimeout(function() {
+          document.getElementById('quiz-form-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      {% endif %}
+    {% endif %}
+    
+    {% if quick_add_assignment %}
+      showAssignmentSection();
+      {% if quick_add_lesson_id %}
+        setTimeout(function() {
+          document.getElementById('assignment-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      {% endif %}
+    {% endif %}
+    
+    {% if quick_edit_quiz_id %}
+      // Fetch quiz data and populate form
+      const quizId = {{ quick_edit_quiz_id }};
+      // This will be handled by the existing editQuizTab function when quiz data is available
+      showQuizSection();
+    {% endif %}
+    
+    {% if quick_edit_assignment_id %}
+      // Fetch assignment data and populate form
+      const assignmentId = {{ quick_edit_assignment_id }};
+      showAssignmentSection();
+    {% endif %}
+  });
+</script>
+
+{% block extra_styles %}
+<style>
+  /* Ensure Feather icons are white on colored buttons */
+  button.bg-gradient-to-r i[data-feather],
+  button.bg-gradient-to-r svg,
+  #assignment-submit-btn i[data-feather],
+  #assignment-submit-btn svg,
+  #quiz-tab-submit-btn i[data-feather],
+  #quiz-tab-submit-btn svg,
+  button[onclick="addQuizTabQuestion()"] i[data-feather],
+  button[onclick="addQuizTabQuestion()"] svg,
+  button[onclick="addCodePhraseRow()"] i[data-feather],
+  button[onclick="addCodePhraseRow()"] svg,
+  button[onclick="assignOrGroupToSelected()"] i[data-feather],
+  button[onclick="assignOrGroupToSelected()"] svg,
+  button[onclick="clearSelectedOrGroup()"] i[data-feather],
+  button[onclick="clearSelectedOrGroup()"] svg,
+  #code-challenge-reset-btn i[data-feather],
+  #code-challenge-reset-btn svg,
+  #code-challenge-check-btn i[data-feather],
+  #code-challenge-check-btn svg,
+  button[type="submit"][onclick*="code-challenge-force-new"] i[data-feather],
+  button[type="submit"][onclick*="code-challenge-force-new"] svg {
+    color: white !important;
+    stroke: white !important;
+  }
+</style>
+{% endblock %}
+</div>
+{% endblock %}

@@ -14,144 +14,162 @@
 </div>
 
 <!-- Main Content Area -->
-<main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6">
+<main class="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 p-4 md:p-6">
     <!-- Welcome Section -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2" data-i18n="dashboard.welcome">Welcome back, {{request.user.username}}!</h2>
-                <p class="text-gray-600" data-i18n="dashboard.welcomeMessage">Continue your learning journey. You're making great progress!</p>
-            </div>
-            <div class="mt-4 md:mt-0">
-                <a href="{% url 'courses' %}" class="inline-flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition duration-300 ease-in-out">
-                    <i data-feather="plus" class="h-4 w-4 mr-2"></i>
-                    <span data-i18n="dashboard.exploreCourses">Explore Courses</span>
-                </a>
+    <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl shadow-2xl p-8 mb-6 text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <div class="relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div>
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="flex-shrink-0">
+                            <img src="{{request.user.userprofile.avatar_url}}" alt="{{request.user.username}}" class="h-16 w-16 rounded-full object-cover border-4 border-white/30 shadow-lg">
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-1" data-i18n="dashboard.welcome">Welcome back, {{request.user.username}}!</h2>
+                            <p class="text-blue-100 text-lg" data-i18n="dashboard.welcomeMessage">Continue your learning journey. You're making great progress!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <a href="{% url 'courses' %}" class="inline-flex items-center px-6 py-3 bg-white text-blue-600 hover:bg-blue-50 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <i data-feather="plus" class="h-5 w-5 mr-2"></i>
+                        <span data-i18n="dashboard.exploreCourses">Explore Courses</span>
+                    </a>
+                </div>
             </div>
         </div>
+        <!-- Decorative elements -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+        <div class="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
     </div>
     
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
         <!-- Enrolled Courses -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:scale-105 transition-all duration-300">
             <div class="flex items-center">
-                <div class="p-3 rounded-full bg-blue-100 text-blue-500 mr-4">
+                <div class="p-4 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white mr-4 shadow-md">
                     <i data-feather="book-open" class="h-6 w-6"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-600" data-i18n="dashboard.enrolledCourses">Enrolled Courses</p>
-                    <h3 class="text-xl font-bold text-gray-800">{{enrolled_courses.count}}</h3>
+                    <p class="text-sm font-medium text-gray-600 mb-1" data-i18n="dashboard.enrolledCourses">Enrolled Courses</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{enrolled_courses.count}}</h3>
                 </div>
             </div>
         </div>
         
         <!-- Completed Lessons -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:scale-105 transition-all duration-300">
             <div class="flex items-center">
-                <div class="p-3 rounded-full bg-green-100 text-green-500 mr-4">
+                <div class="p-4 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 text-white mr-4 shadow-md">
                     <i data-feather="check-circle" class="h-6 w-6"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-600" data-i18n="dashboard.completedLessons">Completed Lessons</p>
-                    <h3 class="text-xl font-bold text-gray-800">{{completed_lessons}}</h3>
+                    <p class="text-sm font-medium text-gray-600 mb-1" data-i18n="dashboard.completedLessons">Completed Lessons</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{completed_lessons}}</h3>
                 </div>
             </div>
         </div>
         
         <!-- Hours Spent -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:scale-105 transition-all duration-300">
             <div class="flex items-center">
-                <div class="p-3 rounded-full bg-purple-100 text-purple-500 mr-4">
+                <div class="p-4 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white mr-4 shadow-md">
                     <i data-feather="clock" class="h-6 w-6"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-600" data-i18n="dashboard.hoursSpent">Hours Spent</p>
-                    <h3 class="text-xl font-bold text-gray-800"> {{ hours_spent }}</h3>
+                    <p class="text-sm font-medium text-gray-600 mb-1" data-i18n="dashboard.hoursSpent">Hours Spent</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{ hours_spent }}</h3>
                 </div>
             </div>
         </div>
         
         <!-- Badges Earned -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:scale-105 transition-all duration-300">
             <div class="flex items-center">
-                <div class="p-3 rounded-full bg-yellow-100 text-yellow-500 mr-4">
+                <div class="p-4 rounded-xl bg-gradient-to-r from-yellow-500 to-orange-500 text-white mr-4 shadow-md">
                     <i data-feather="award" class="h-6 w-6"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-600" data-i18n="dashboard.badgesEarned">Badges Earned</p>
-                    <h3 class="text-xl font-bold text-gray-800">{{total_badges_earned}}</h3>
+                    <p class="text-sm font-medium text-gray-600 mb-1" data-i18n="dashboard.badgesEarned">Badges Earned</p>
+                    <h3 class="text-2xl font-bold text-gray-900">{{total_badges_earned}}</h3>
                 </div>
             </div>
         </div>
     </div>
     
     <!-- Badges Section -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <h2 class="text-xl font-semibold text-gray-800 mb-4" data-i18n="dashboard.achievements">Your Achievements</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-6 md:p-8 mb-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center">
+                <i data-feather="award" class="h-5 w-5 text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900" data-i18n="dashboard.achievements_title">Your Achievements</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
             <!-- First Lesson Badge -->
              {% if completed_lessons >= 1 %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-blue-50 border border-blue-100">
-                <div class="w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 hover:border-blue-400 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mb-3 shadow-lg">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">First Step</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Completed your first lesson</p>
+                <h3 class="text-sm font-bold text-gray-900 text-center" data-i18n="dashboard.achievements.first_step">First Step</h3>
+                <p class="text-xs text-gray-600 text-center mt-1" data-i18n="dashboard.achievements.completed_first_lesson">Completed your first lesson</p>
             </div>
             {% else %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-gray-100 border border-gray-200 opacity-60">
-                <div class="w-16 h-16 rounded-full bg-gray-400 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gray-50 border-2 border-gray-200 opacity-70">
+                <div class="w-20 h-20 rounded-full bg-gray-300 flex items-center justify-center mb-3">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">First Step</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Complete your first lesson</p>
+                <h3 class="text-sm font-bold text-gray-700 text-center" data-i18n="dashboard.achievements.first_step">First Step</h3>
+                <p class="text-xs text-gray-500 text-center mt-1" data-i18n="dashboard.achievements.complete_first_lesson">Complete your first lesson</p>
                 <div class="mt-2 w-full">
-                    <div class="text-xs text-center text-gray-600 mb-1">0 completed</div>
+                    <div class="text-xs text-center text-gray-600 mb-1 font-semibold">0 <span data-i18n="dashboard.achievements.completed">completed</span></div>
                 </div>
             </div>
             {% endif %}
 
             <!-- 5 Lessons Badge -->
             {% if completed_lessons >= 5 %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-green-50 border border-green-100">
-                <div class="w-16 h-16 rounded-full bg-green-500 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center mb-3 shadow-lg">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Fast Learner</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Completed 5 lessons</p>
+                <h3 class="text-sm font-bold text-gray-900 text-center" data-i18n="dashboard.achievements.fast_learner">Fast Learner</h3>
+                <p class="text-xs text-gray-600 text-center mt-1" data-i18n="dashboard.achievements.completed_5_lessons">Completed 5 lessons</p>
             </div>
             {% else %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-gray-100 border border-gray-200 opacity-60">
-                <div class="w-16 h-16 rounded-full bg-gray-400 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gray-50 border-2 border-gray-200 opacity-70">
+                <div class="w-20 h-20 rounded-full bg-gray-300 flex items-center justify-center mb-3">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Fast Learner</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Complete 5 lessons</p>
+                <h3 class="text-sm font-bold text-gray-700 text-center" data-i18n="dashboard.achievements.fast_learner">Fast Learner</h3>
+                <p class="text-xs text-gray-500 text-center mt-1" data-i18n="dashboard.achievements.complete_5_lessons">Complete 5 lessons</p>
                 <div class="mt-2 w-full">
-                    <div class="text-xs text-center text-gray-600 mb-1">{{completed_lessons}}/5 completed</div>
+                    <div class="text-xs text-center text-gray-600 mb-1 font-semibold">{{completed_lessons}}/5 <span data-i18n="dashboard.achievements.completed">completed</span></div>
                 </div>
             </div>
             {% endif %}
 
             <!-- 10 Lessons Badge -->
             {% if completed_lessons >= 10 %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-yellow-50 border border-yellow-100">
-                <div class="w-16 h-16 rounded-full bg-yellow-500 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-200 hover:border-yellow-400 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-yellow-500 to-amber-500 flex items-center justify-center mb-3 shadow-lg">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Knowledge Seeker</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Completed 10 lessons</p>
+                <h3 class="text-sm font-bold text-gray-900 text-center" data-i18n="dashboard.achievements.knowledge_seeker">Knowledge Seeker</h3>
+                <p class="text-xs text-gray-600 text-center mt-1" data-i18n="dashboard.achievements.completed_10_lessons">Completed 10 lessons</p>
             </div>
             {% else %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-gray-100 border border-gray-200 opacity-60">
-                <div class="w-16 h-16 rounded-full bg-gray-400 flex items-center justify-center mb-3">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gray-50 border-2 border-gray-200 opacity-70">
+                <div class="w-20 h-20 rounded-full bg-gray-300 flex items-center justify-center mb-3">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Knowledge Seeker</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Complete 10 lessons</p>
+                <h3 class="text-sm font-bold text-gray-700 text-center" data-i18n="dashboard.achievements.knowledge_seeker">Knowledge Seeker</h3>
+                <p class="text-xs text-gray-500 text-center mt-1" data-i18n="dashboard.achievements.complete_10_lessons">Complete 10 lessons</p>
                 <div class="mt-2 w-full">
-                    <div class="text-xs text-center text-gray-600 mb-1">{{completed_lessons}}/10 completed</div>
+                    <div class="text-xs text-center text-gray-600 mb-1 font-semibold">{{completed_lessons}}/10 <span data-i18n="dashboard.achievements.completed">completed</span></div>
                 </div>
             </div>
             {% endif %}
@@ -159,28 +177,22 @@
             
             <!-- 25 Lessons Badge -->
             {% if completed_lessons >= 25 %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-orange-50 border border-orange-100">
-                <div class="w-16 h-16 rounded-full bg-orange-500 flex items-center justify-center mb-3 relative">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i data-feather="lock" class="h-6 w-6 text-white"></i>
-                    </div>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-200 hover:border-orange-400 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-orange-500 to-red-500 flex items-center justify-center mb-3 shadow-lg">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Master Student</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Completed 25 lessons</p>
+                <h3 class="text-sm font-bold text-gray-900 text-center" data-i18n="dashboard.achievements.master_student">Master Student</h3>
+                <p class="text-xs text-gray-600 text-center mt-1" data-i18n="dashboard.achievements.completed_25_lessons">Completed 25 lessons</p>
             </div>
             {% else %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-gray-100 border border-gray-200 opacity-60">
-                <div class="w-16 h-16 rounded-full bg-gray-400 flex items-center justify-center mb-3 relative">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i data-feather="lock" class="h-6 w-6 text-white"></i>
-                    </div>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gray-50 border-2 border-gray-200 opacity-70">
+                <div class="w-20 h-20 rounded-full bg-gray-300 flex items-center justify-center mb-3">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Master Student</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Complete 25 lessons</p>
+                <h3 class="text-sm font-bold text-gray-700 text-center" data-i18n="dashboard.achievements.master_student">Master Student</h3>
+                <p class="text-xs text-gray-500 text-center mt-1" data-i18n="dashboard.achievements.complete_25_lessons">Complete 25 lessons</p>
                 <div class="mt-2 w-full">
-                    <div class="text-xs text-center text-gray-600 mb-1">{{completed_lessons}}/25 completed</div>
+                    <div class="text-xs text-center text-gray-600 mb-1 font-semibold">{{completed_lessons}}/25 <span data-i18n="dashboard.achievements.completed">completed</span></div>
                 </div>
             </div>
             {% endif %}
@@ -188,63 +200,91 @@
             
             <!-- 50 Lessons Badge -->
             {% if completed_lessons >= 50 %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-purple-50 border border-purple-100">
-                <div class="w-16 h-16 rounded-full bg-purple-500 flex items-center justify-center mb-3 relative">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i data-feather="lock" class="h-6 w-6 text-white"></i>
-                    </div>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 hover:border-purple-400 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center mb-3 shadow-lg">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Learning Champion</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Completed 50 lessons</p>
+                <h3 class="text-sm font-bold text-gray-900 text-center" data-i18n="dashboard.achievements.learning_champion">Learning Champion</h3>
+                <p class="text-xs text-gray-600 text-center mt-1" data-i18n="dashboard.achievements.completed_50_lessons">Completed 50 lessons</p>
             </div>
             {% else %}
-            <div class="badge-item flex flex-col items-center p-4 rounded-lg bg-gray-100 border border-gray-200 opacity-60">
-                <div class="w-16 h-16 rounded-full bg-gray-400 flex items-center justify-center mb-3 relative">
-                    <i data-feather="award" class="h-8 w-8 text-white"></i>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i data-feather="lock" class="h-6 w-6 text-white"></i>
-                    </div>
+            <div class="badge-item flex flex-col items-center p-5 rounded-xl bg-gray-50 border-2 border-gray-200 opacity-70">
+                <div class="w-20 h-20 rounded-full bg-gray-300 flex items-center justify-center mb-3">
+                    <i data-feather="award" class="h-10 w-10 text-white"></i>
                 </div>
-                <h3 class="text-sm font-medium text-gray-800 text-center">Learning Champion</h3>
-                <p class="text-xs text-gray-600 text-center mt-1">Complete 50 lessons</p>
+                <h3 class="text-sm font-bold text-gray-700 text-center" data-i18n="dashboard.achievements.learning_champion">Learning Champion</h3>
+                <p class="text-xs text-gray-500 text-center mt-1" data-i18n="dashboard.achievements.complete_50_lessons">Complete 50 lessons</p>
                 <div class="mt-2 w-full">
-                    <div class="text-xs text-center text-gray-600 mb-1">{{completed_lessons}}/50 completed</div>
+                    <div class="text-xs text-center text-gray-600 mb-1 font-semibold">{{completed_lessons}}/50 <span data-i18n="dashboard.achievements.completed">completed</span></div>
                 </div>
             </div>
             {% endif %}
         </div>
     </div>
+    
     <!-- My Courses Section -->
     <div class="mb-6">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-800" data-i18n="dashboard.myCourses">My Courses</h2>
-            <a href="{% url 'courses' %}" class="text-blue-500 hover:text-blue-700 text-sm font-medium flex items-center">
-                <span data-i18n="dashboard.viewAll">View All</span>
-                <i data-feather="chevron-right" class="h-4 w-4 ml-1"></i>
-            </a>
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                    <i data-feather="book-open" class="h-5 w-5 text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900" data-i18n="dashboard.myCourses">My Courses</h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'export-progress-report' %}" 
+                   class="text-sm text-gray-700 hover:text-blue-600 font-semibold flex items-center px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+                    <i data-feather="download" class="h-4 w-4 mr-1"></i>
+                    Export Progress Report
+                </a>
+                <a href="{% url 'courses' %}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold flex items-center px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+                    <span data-i18n="dashboard.viewAll">View All</span>
+                    <i data-feather="chevron-right" class="h-4 w-4 ml-1"></i>
+                </a>
+            </div>
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Course  -->
              {% for enrolled_course in enrolled_courses %}
-            <div class="dashboard-course-card bg-white rounded-lg shadow-sm overflow-hidden">
-                <div class="relative">
-                    <img src="{{enrolled_course.course.thumbnail_url}}" alt="{{enrolled_course.course.title}}" class="w-full h-40 object-cover">
+            <div class="dashboard-course-card bg-white rounded-xl shadow-lg border-2 border-gray-200 overflow-hidden hover:shadow-xl hover:scale-105 transition-all duration-300">
+                <div class="relative h-48 bg-gray-100 flex items-center justify-center overflow-hidden border-b-2 border-gray-200">
+                    <img src="{{enrolled_course.course.thumbnail_url}}" alt="{{enrolled_course.course.title}}" class="w-full h-full object-contain">
                     {% if enrolled_course.completed %}
-                    <div class="absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-2 py-1 m-2 rounded">Completed</div>
+                    <div class="absolute top-2 right-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-1">
+                        <i data-feather="check-circle" class="h-3 w-3"></i>
+                        Completed
+                    </div>
                     {% else %}
-                    <div class="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-2 py-1 m-2 rounded">In Progress</div>
+                    <div class="absolute top-2 right-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-1">
+                        <i data-feather="play-circle" class="h-3 w-3"></i>
+                        In Progress
+                    </div>
                     {% endif %}
                 </div>
-                <div class="p-4">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-2">{{enrolled_course.course.title}}</h3>
-                    <div class="flex items-center text-sm text-gray-600 mb-3">
+                <div class="p-5">
+                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2">{{enrolled_course.course.title}}</h3>
+                    <div class="flex items-center text-sm text-gray-600 mb-4">
                         <i data-feather="user" class="h-4 w-4 mr-1"></i>
-                        <span>@{{enrolled_course.course.instructor.username}}</span>
+                        <a href="{% url 'instructor-profile' enrolled_course.course.instructor.id %}" class="hover:text-blue-600 font-medium">
+                            @{{enrolled_course.course.instructor.username}}
+                        </a>
                     </div>
-                    <div class="flex items-center justify-end text-sm text-gray-600">
-                        <a href="{% url 'course' enrolled_course.course.title|slugify_filter enrolled_course.course.id %}" class="text-blue-500 hover:text-blue-700 font-medium">Continue</a>
+                    {# Progress bar #}
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between text-xs text-gray-700 mb-2 font-semibold">
+                            <span>Progress</span>
+                            <span>{{enrolled_course.progress|floatformat:0}}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+                            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full transition-all shadow-sm" style="width: {{enrolled_course.progress}}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end">
+                        <a href="{% url 'course' enrolled_course.course.title|slugify_filter enrolled_course.course.id %}" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-md hover:shadow-lg transition-all">
+                            <span>Continue</span>
+                            <i data-feather="arrow-right" class="h-4 w-4 ml-2"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -254,6 +294,34 @@
     </div>
     
 </main>
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Ensure Feather icons are white on colored buttons */
+    .bg-gradient-to-r i[data-feather],
+    button.bg-gradient-to-r i[data-feather],
+    a.bg-gradient-to-r i[data-feather] {
+        color: white !important;
+        stroke: white !important;
+    }
+    
+    /* Toast notification styles */
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s ease;
+    }
+    
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -295,9 +363,27 @@
                               completedLessons: "Completed Lessons",
                               hoursSpent: "Hours Spent",
                               badgesEarned: "Badges Earned",
-                              achievements: "Your Achievements",
+                              achievements_title: "Your Achievements",
                               myCourses: "My Courses",
-                              viewAll: "View All"
+                              viewAll: "View All",
+                              achievements: {
+                                  first_step: "First Step",
+                                  fast_learner: "Fast Learner",
+                                  knowledge_seeker: "Knowledge Seeker",
+                                  master_student: "Master Student",
+                                  learning_champion: "Learning Champion",
+                                  completed_first_lesson: "Completed your first lesson",
+                                  complete_first_lesson: "Complete your first lesson",
+                                  completed_5_lessons: "Completed 5 lessons",
+                                  complete_5_lessons: "Complete 5 lessons",
+                                  completed_10_lessons: "Completed 10 lessons",
+                                  complete_10_lessons: "Complete 10 lessons",
+                                  completed_25_lessons: "Completed 25 lessons",
+                                  complete_25_lessons: "Complete 25 lessons",
+                                  completed_50_lessons: "Completed 50 lessons",
+                                  complete_50_lessons: "Complete 50 lessons",
+                                  completed: "completed"
+                              }
                           }
                       }
                   },
@@ -327,9 +413,27 @@
                               completedLessons: "الدروس المكتملة",
                               hoursSpent: "الساعات المستغرقة",
                               badgesEarned: "الشارات المكتسبة",
-                              achievements: "إنجازاتك",
+                              achievements_title: "إنجازاتك",
                               myCourses: "دوراتي",
-                              viewAll: "عرض الكل"
+                              viewAll: "عرض الكل",
+                              achievements: {
+                                  first_step: "الخطوة الأولى",
+                                  fast_learner: "متعلم سريع",
+                                  knowledge_seeker: "باحث عن المعرفة",
+                                  master_student: "طالب متميز",
+                                  learning_champion: "بطل التعلم",
+                                  completed_first_lesson: "أكملت درسك الأول",
+                                  complete_first_lesson: "أكمل درسك الأول",
+                                  completed_5_lessons: "أكملت 5 دروس",
+                                  complete_5_lessons: "أكمل 5 دروس",
+                                  completed_10_lessons: "أكملت 10 دروس",
+                                  complete_10_lessons: "أكمل 10 دروس",
+                                  completed_25_lessons: "أكملت 25 درسًا",
+                                  complete_25_lessons: "أكمل 25 درسًا",
+                                  completed_50_lessons: "أكملت 50 درسًا",
+                                  complete_50_lessons: "أكمل 50 درسًا",
+                                  completed: "مكتمل"
+                              }
                           }
                       }
                   }
@@ -384,37 +488,8 @@
               }
           });
           
-          // Language Selection
-          const langOptions = document.querySelectorAll('.lang-option');
-          const currentLang = document.getElementById('current-lang');
-          const htmlElement = document.documentElement;
-          
-          langOptions.forEach(option => {
-              option.addEventListener('click', function(e) {
-                  e.preventDefault();
-                  const lang = this.getAttribute('data-lang');
-                  i18next.changeLanguage(lang, function() {
-                      updateContent();
-                      langDropdown.classList.add('hidden');
-                      
-                      // Update direction based on language
-                      if (lang === 'ar') {
-                          htmlElement.setAttribute('dir', 'rtl');
-                          document.body.classList.add('rtl');
-                          document.body.classList.remove('ltr');
-                      } else {
-                          htmlElement.setAttribute('dir', 'ltr');
-                          document.body.classList.add('ltr');
-                          document.body.classList.remove('rtl');
-                      }
-                      fetch(`/set-language/?lang=${lang}`)
-                        .then(response => response.json())
-                        .then(data => {
-                            console.log(data.message);
-                        });
-                  });
-              });
-          });
+          // Language selection is handled by base template
+          // The base template's language selection script will handle this
           
           // Update content with translations
           function updateContent() {

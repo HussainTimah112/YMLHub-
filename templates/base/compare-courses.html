@@ -1,0 +1,118 @@
+{% extends "base/base.html" %}
+{% block title %}Compare Courses{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-semibold">Compare Courses</h1>
+        <a href="{% url 'courses' %}" class="text-blue-600 hover:text-blue-700">
+            ← Back to Courses
+        </a>
+    </div>
+    
+    {% if courses %}
+    <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Feature</th>
+                    {% for course in courses %}
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 min-w-[250px]">
+                        <div class="flex flex-col items-center">
+                            <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" class="w-32 h-20 object-contain rounded mb-2 bg-gray-100">
+                            <h3 class="font-semibold text-gray-800 text-center">{{ course.title }}</h3>
+                        </div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Instructor</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">
+                        <a href="{% url 'instructor-profile' course.instructor.id %}" class="text-blue-600 hover:underline">
+                            @{{ course.instructor.username }}
+                        </a>
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Rating</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="stars">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= course.rating %}
+                                    <i data-feather="star" class="h-4 w-4 fill-current text-yellow-400"></i>
+                                    {% else %}
+                                    <i data-feather="star" class="h-4 w-4 text-gray-300"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span class="ml-2 text-sm text-gray-600">{{ course.rating|floatformat:1 }} ({{ course.review_count }})</span>
+                        </div>
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Level</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">{{ course.get_level_display }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Duration</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">{{ course.get_duration_display|default:"Not specified" }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Lessons</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">{{ course.lessons.count }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Students</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">{{ course.enrollment_set.count }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Language</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">{{ course.get_language_display }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="px-6 py-4 font-medium text-gray-700">Action</td>
+                    {% for course in courses %}
+                    <td class="px-6 py-4">
+                        <a href="{% url 'course' course.title|slugify course.id %}" 
+                           class="block w-full text-center bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition">
+                            View Course
+                        </a>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+        <p class="text-gray-600 mb-4">No courses selected for comparison.</p>
+        <a href="{% url 'courses' %}" class="inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md">
+            Select Courses to Compare
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+</script>
+{% endblock %}
+

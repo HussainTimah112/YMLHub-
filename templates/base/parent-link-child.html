@@ -1,0 +1,357 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+
+{% block title %}Link Child Account{% endblock %}
+
+
+{% block content %}
+
+<!-- Link Child Account Page -->
+<main class="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50 to-purple-50 p-4 md:p-6">
+    <!-- Welcome Section -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-100">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="parent_link.title">Link Child Account</h2>
+                <p class="text-gray-600 text-lg" data-i18n="parent_link.description">Link with your child's student account to monitor their learning progress.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link Child Account Form -->
+    <div class="mb-8 bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg p-3">
+                    <i data-feather="user-plus" class="h-6 w-6 text-white"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800" data-i18n="parent_link.request_title">Request to Link</h3>
+                    <p class="text-sm text-gray-600" data-i18n="parent_link.request_description">Enter your child's student username to send a link request</p>
+                </div>
+            </div>
+        </div>
+        
+        <form id="link-child-form" method="post" action="{% url 'request-student-link' %}" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label for="student_username" class="block text-sm font-medium text-gray-700 mb-2">
+                        <span data-i18n="parent_link.student_username">Student Username</span> <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" 
+                           id="student_username" 
+                           name="student_username" 
+                           required
+                           autocomplete="off"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           placeholder="Enter your child's student username" data-i18n-placeholder="parent_link.student_username_placeholder">
+                    <!-- Validation message area -->
+                    <div id="validation-message" class="mt-1 text-xs font-medium"></div>
+                    <p class="text-xs text-gray-500 mt-1" data-i18n="parent_link.ask_child">Ask your child for their student account username</p>
+                </div>
+                <div class="md:col-span-1 flex items-end">
+                    <button type="submit" id="send-request-btn" class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-3 rounded-lg hover:shadow-lg transition-all font-semibold flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-feather="send" class="h-5 w-5 mr-2"></i>
+                        <span id="send-btn-text" data-i18n="parent_link.send_request">Send Request</span>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <label for="message" class="block text-sm font-medium text-gray-700 mb-2">
+                    <span data-i18n="parent_link.message_label">Message (Optional)</span>
+                </label>
+                <textarea id="message" 
+                          name="message" 
+                          rows="2"
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Optional message for admin review..." data-i18n-placeholder="parent_link.message_placeholder"></textarea>
+            </div>
+        </form>
+        
+        <!-- Pending Link Requests Container -->
+        <div id="pending-requests-container" class="mt-6 pt-6 border-t border-gray-200 {% if not pending_requests %}hidden{% endif %}">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3" data-i18n="parent_link.pending_header">Pending Link Requests (Waiting for Admin Approval)</h4>
+            <div id="pending-requests-list" class="space-y-2">
+                {% if pending_requests %}
+                    {% for request in pending_requests %}
+                    <div class="pending-request-item flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200" data-request-id="{{ request.id }}">
+                        <div class="flex items-center space-x-3">
+                            {% if request.student.userprofile %}
+                            <img src="{{ request.student.userprofile.avatar_url }}" 
+                                 alt="{{ request.student.username }}" 
+                                 class="h-10 w-10 rounded-full">
+                            {% else %}
+                            <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                <span class="text-gray-600 font-semibold">{{ request.student.username|first|upper }}</span>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <p class="font-medium text-gray-800">{{ request.student.username }}</p>
+                                <p class="text-xs text-gray-500">
+                                  <span data-i18n="parent_link.request_sent">Request sent</span>
+                                  <span class="request-time" data-time="{{ request.requested_at|date:'c' }}">{{ request.requested_at|timesince }}</span>
+                                  <span data-i18n="parent_link.ago">ago</span>
+                                </p>
+                                <p class="text-xs text-yellow-700 mt-1" data-i18n="parent_link.waiting_admin">⏳ Waiting for admin approval</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">
+                            <i data-feather="clock" class="h-3 w-3 inline mr-1"></i>
+                            <span data-i18n="parent_link.status.pending">Pending</span>
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-sm text-gray-500 italic text-center py-4" data-i18n="parent_link.no_pending">No pending requests</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-6">
+        {% for message in messages %}
+        <div class="px-4 py-3 rounded-lg mb-3 flex items-center justify-between
+            {% if message.tags == 'error' or message.tags == 'danger' %}bg-red-50 border border-red-200 text-red-800
+            {% elif message.tags == 'warning' %}bg-yellow-50 border border-yellow-200 text-yellow-800
+            {% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800
+            {% elif message.tags == 'info' %}bg-blue-50 border border-blue-200 text-blue-800
+            {% else %}bg-gray-50 border border-gray-200 text-gray-800{% endif %}">
+            <span class="flex items-center">
+                {% if message.tags == 'error' or message.tags == 'danger' %}
+                    <i data-feather="alert-circle" class="h-5 w-5 mr-2"></i>
+                {% elif message.tags == 'warning' %}
+                    <i data-feather="alert-triangle" class="h-5 w-5 mr-2"></i>
+                {% elif message.tags == 'success' %}
+                    <i data-feather="check-circle" class="h-5 w-5 mr-2"></i>
+                {% elif message.tags == 'info' %}
+                    <i data-feather="info" class="h-5 w-5 mr-2"></i>
+                {% endif %}
+                {{ message }}
+            </span>
+            <button onclick="this.parentElement.remove()" class="ml-4 text-gray-500 hover:text-gray-700">
+                <i data-feather="x" class="h-4 w-4"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Rejected Requests -->
+    {% if rejected_requests %}
+    <div class="mb-8 bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+        <h4 class="text-sm font-semibold text-gray-700 mb-3" data-i18n="parent_link.rejected_header">Rejected Requests</h4>
+        <div class="space-y-2">
+            {% for request in rejected_requests %}
+            <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                <div class="flex items-center space-x-3">
+                    {% if request.student.userprofile %}
+                    <img src="{{ request.student.userprofile.avatar_url }}" 
+                         alt="{{ request.student.username }}" 
+                         class="h-10 w-10 rounded-full">
+                    {% else %}
+                    <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                        <span class="text-gray-600 font-semibold">{{ request.student.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="font-medium text-gray-800">{{ request.student.username }}</p>
+                        <p class="text-xs text-gray-500">
+                          <span data-i18n="parent_link.request_rejected_label">Request rejected on</span> {{ request.responded_at|date:"M d, Y" }}
+                        </p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">
+                    <i data-feather="x-circle" class="h-3 w-3 inline mr-1"></i>
+                    Rejected
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Already Linked Children -->
+    {% if linked_children %}
+    <div class="mb-8 bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+        <h4 class="text-sm font-semibold text-gray-700 mb-3" data-i18n="parent_link.already_linked">Already Linked Children</h4>
+        <div class="space-y-2">
+            {% for child in linked_children %}
+            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                <div class="flex items-center space-x-3">
+                    {% if child.userprofile %}
+                    <img src="{{ child.userprofile.avatar_url }}" 
+                         alt="{{ child.username }}" 
+                         class="h-10 w-10 rounded-full">
+                    {% else %}
+                    <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                        <span class="text-gray-600 font-semibold">{{ child.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="font-medium text-gray-800">{{ child.username }}</p>
+                        <p class="text-xs text-gray-500" data-i18n="parent_link.linked_success">Successfully linked</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="startChatWithChild({{ child.id }}, '{{ child.username }}', '{{ child.userprofile.avatar_url|default:"/images/default-avatar.jpg" }}')" 
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-200 border-2 border-blue-400">
+                        <i data-feather="message-circle" class="h-4 w-4"></i>
+                        <span data-i18n="parent_link.start_chat">Start Chat</span>
+                    </button>
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                        <i data-feather="check-circle" class="h-3 w-3 inline mr-1"></i>
+                        <span data-i18n="parent_link.status.linked">Linked</span>
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</main>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+        
+        const form = document.getElementById('link-child-form');
+        const usernameInput = document.getElementById('student_username');
+        const sendBtn = document.getElementById('send-request-btn');
+        const sendBtnText = document.getElementById('send-btn-text');
+        const validationMsg = document.getElementById('validation-message');
+        
+        if (!form || !usernameInput || !sendBtn) {
+            return;
+        }
+        
+        // Optional: Real-time username validation
+        if (validationMsg) {
+            let validationTimeout;
+            usernameInput.addEventListener('input', function() {
+                clearTimeout(validationTimeout);
+                const username = this.value.trim();
+                
+                if (!username) {
+                    validationMsg.textContent = '';
+                    usernameInput.classList.remove('border-red-500', 'border-green-500');
+                    return;
+                }
+                
+                validationTimeout = setTimeout(async function() {
+                    try {
+                        const response = await fetch(`/accounts/api/parent-link/validate/?username=${encodeURIComponent(username)}`, {
+                            method: 'GET',
+                            credentials: 'include',
+                            headers: {
+                                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.valid) {
+                                validationMsg.textContent = '✓ ' + (data.message || 'Username is valid');
+                                validationMsg.className = 'mt-1 text-xs font-medium text-green-600';
+                                usernameInput.classList.remove('border-red-500');
+                                usernameInput.classList.add('border-green-500');
+                            } else {
+                                validationMsg.textContent = '✗ ' + (data.message || 'Invalid username');
+                                validationMsg.className = 'mt-1 text-xs font-medium text-red-600';
+                                usernameInput.classList.remove('border-green-500');
+                                usernameInput.classList.add('border-red-500');
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Validation check failed (optional):', error);
+                    }
+                }, 500);
+            });
+        }
+        
+        // Form submission - just prevent double-clicks
+        form.addEventListener('submit', function(e) {
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                if (sendBtnText) {
+                    sendBtnText.textContent = 'Sending...';
+                }
+            }
+            // Don't preventDefault - let form submit normally via POST
+        });
+    });
+    
+    // Function to start chat with child
+    function startChatWithChild(childId, childName, childAvatar) {
+        // Check if chat sidebar exists
+        const chatSidebar = document.getElementById('chat-sidebar');
+        if (!chatSidebar) {
+            console.error('Chat sidebar not found');
+            return;
+        }
+        
+        // Open chat sidebar
+        chatSidebar.classList.remove('translate-x-full');
+        
+        // Create contact object for the child
+        const contact = {
+            id: childId,
+            course_id: '', // No specific course for parent-child chat
+            name: childName,
+            course_name: '',
+            avatar_url: childAvatar || '/images/default-avatar.jpg',
+            has_unread: false,
+            last_message: null,
+            last_message_time: null
+        };
+        
+        // Wait a bit for the sidebar to open, then open conversation
+        setTimeout(() => {
+            // Check if openConversation function exists (from base.html)
+            if (typeof openConversation === 'function') {
+                openConversation(contact);
+            } else {
+                // Fallback: manually set up the conversation
+                const chatRecipientId = document.getElementById('chat-recipient-id');
+                const chatCourseId = document.getElementById('chat-course-id');
+                const chatUserName = document.getElementById('chat-user-name');
+                const chatUserCourse = document.getElementById('chat-user-course');
+                const chatUserAvatar = document.getElementById('chat-user-avatar');
+                const chatContacts = document.getElementById('chat-contacts');
+                const chatConversation = document.getElementById('chat-conversation');
+                
+                if (chatRecipientId) chatRecipientId.value = contact.id;
+                if (chatCourseId) chatCourseId.value = contact.course_id || '';
+                if (chatUserName) chatUserName.textContent = contact.name;
+                if (chatUserCourse) chatUserCourse.textContent = contact.course_name || '';
+                if (chatUserAvatar) chatUserAvatar.src = contact.avatar_url;
+                
+                if (chatContacts) chatContacts.classList.add('hidden');
+                if (chatConversation) chatConversation.classList.remove('hidden');
+                
+                // Load messages if loadMessages function exists
+                if (typeof loadMessages === 'function') {
+                    loadMessages(contact.id, contact.course_id);
+                }
+            }
+            
+            // Re-initialize feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+        }, 100);
+    }
+</script>
+{% endblock %}
+
+

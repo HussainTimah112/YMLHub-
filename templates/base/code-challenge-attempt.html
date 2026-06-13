@@ -1,0 +1,232 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+
+{% block title %}{{ challenge.title }} - Code Challenge{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 py-8 text-white">
+  <style>
+    .code-challenge-card {
+      white-space: normal;
+      word-break: break-word;
+      min-height: 3.5rem;
+      width: 100%;
+    }
+    #phrase-board {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  </style>
+  <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Course · {{ course.title }}</p>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ challenge.title }}</h1>
+        </div>
+        {% if preview_mode %}
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-200">Instructor Preview</span>
+        {% endif %}
+      </div>
+      {% if challenge.instructions %}
+      <p class="text-sm text-gray-600 dark:text-gray-300">{{ challenge.instructions }}</p>
+      {% endif %}
+      <div class="flex flex-wrap gap-3 text-xs text-gray-500">
+        <span>{{ challenge.points }} pts available</span>
+        <span>Max attempts: {{ challenge.max_attempts }}</span>
+        <span>Phrases: {{ total_phrases }}</span>
+        {% if not preview_mode %}
+        <span>Attempts left: {{ attempts_left }}</span>
+        {% endif %}
+      </div>
+      {% if not preview_mode and challenge_solved and solved_attempt %}
+      <div class="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-4 py-3 text-sm flex items-center justify-between">
+        <div>
+          <p class="font-semibold">Challenge solved!</p>
+          <p>{{ solved_attempt.score }} pts earned on {{ solved_attempt.created_at|date:"M d, Y g:i A" }}</p>
+        </div>
+        <span class="text-xs uppercase tracking-wide">Locked</span>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if messages %}
+    <div class="space-y-2">
+      {% for message in messages %}
+      <div class="rounded-lg p-3 text-sm {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-100{% elif message.tags == 'warning' %}bg-yellow-50 text-yellow-800 border border-yellow-100{% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-100{% else %}bg-blue-50 text-blue-800 border border-blue-100{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+        <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white/5 border border-white/10 rounded-3xl shadow-2xl p-6 backdrop-blur">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-white">Arrange the phrases</h2>
+          <span class="text-xs text-white/70">Drag to reorder</span>
+        </div>
+        {% if preview_mode %}
+        <div id="phrase-board" class="space-y-3 cursor-not-allowed">
+          {% for phrase in display_phrases %}
+          <div class="code-challenge-card rounded-2xl px-5 py-3 shadow-2xl transition-transform transform hover:-translate-y-1" data-phrase-id="{{ phrase.id }}"
+               style="background-color: {{ phrase.color }}; color: #ffffff; border: 1px solid rgba(255,255,255,0.2);">
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-semibold leading-5 break-words">{{ phrase.text }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% elif challenge_solved %}
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-white/20 bg-white/5 p-4">
+            <p class="text-sm text-white/80">You've solved this challenge and the correct order is shown below.</p>
+            <p class="text-xs text-white/60">Score: {{ solved_attempt.score }} pts · Attempts recorded: {{ attempts_count }}</p>
+          </div>
+          <div id="phrase-board" class="space-y-3">
+            {% for phrase in challenge.phrases.all %}
+            <div class="code-challenge-card rounded-2xl px-5 py-3 bg-white border border-gray-200 shadow-md">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] bg-gradient-to-tr from-emerald-400 to-emerald-500 text-white">
+                  {{ forloop.counter }}
+                </span>
+                <p class="text-sm font-semibold leading-5 text-gray-900">{{ phrase.text }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="text-sm text-white font-semibold flex items-center justify-between bg-white/10 rounded-xl px-4 py-2 border border-white/20">
+            <span class="text-white">{{ attempts_count }} attempt{{ attempts_count|pluralize }}</span>
+            <span class="flex items-center gap-2 text-white">
+              <i data-feather="award" class="h-4 w-4 text-yellow-300"></i>
+              {{ solved_attempt.score }} pts locked
+            </span>
+          </div>
+          {% if lesson %}
+          <div class="mt-4">
+            <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" 
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium transition-colors shadow-md hover:shadow-lg">
+              <i data-feather="arrow-left" class="h-4 w-4"></i>
+              <span>Back to Lesson</span>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <form method="post" onsubmit="return submitCodeChallengeAttempt()">
+          {% csrf_token %}
+          {% if challenge.timer_required and challenge_timer_active %}
+          <div id="challenge-timer"
+               data-duration-minutes="{{ challenge.timer_minutes }}"
+               data-start-timestamp="{{ challenge_timer_start_unix|default:'' }}"
+               class="mb-4 flex items-center justify-between rounded-2xl border border-blue-300 bg-blue-50/60 px-4 py-3 text-sm font-semibold text-blue-800">
+            <span>Time remaining</span>
+            <span id="challenge-time-remaining">{{ challenge.timer_minutes }}:00</span>
+          </div>
+          <p id="challenge-timer-status" class="hidden text-xs font-semibold text-red-500 mb-4">Time is up. You can no longer submit this attempt.</p>
+          <input type="hidden" name="challenge_timer_token" id="challenge-timer-token" value="{{ challenge_timer_token|default:'' }}">
+          {% endif %}
+          <input type="hidden" name="ordered_phrases" id="ordered-phrases-input" value="">
+          <div class="relative">
+            {% if challenge.timer_required and not challenge_timer_active %}
+            <div class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 rounded-2xl bg-white/90 p-6 text-center text-sm font-semibold text-gray-700 shadow-lg">
+              <p class="text-base text-gray-900">Start inside the Code Challenge tab to begin the timer.</p>
+              <a href="{{ challenge_start_url }}" class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-indigo-700 hover:border-indigo-400">
+                <i data-feather="play" class="h-4 w-4"></i>
+                Enter challenge tab
+              </a>
+              <p class="text-xs text-gray-500">The countdown will only start once you enter this view.</p>
+            </div>
+            {% endif %}
+            <div id="phrase-board" class="space-y-3 {% if challenge.timer_required and not challenge_timer_active %}pointer-events-none opacity-60{% endif %}">
+          {% for phrase in display_phrases %}
+            <div class="code-challenge-card rounded-2xl px-5 py-3 shadow-2xl transition-transform transform hover:-translate-y-1 cursor-grab" data-phrase-id="{{ phrase.id }}"
+                 style="background-color: {{ phrase.color }}; color: #ffffff; border: 1px solid rgba(255,255,255,0.2);">
+              <div class="flex flex-col gap-1">
+                <p class="text-sm font-semibold leading-5 break-words">{{ phrase.text }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-6 flex flex-col gap-3">
+            <button type="submit"
+                    class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-600 text-white font-semibold text-sm shadow-xl hover:brightness-110 transition {% if attempts_left <= 0 %}opacity-60 cursor-not-allowed{% endif %}"
+                    {% if attempts_left <= 0 %}disabled{% endif %}>
+              {% if attempts_left <= 0 %}No attempts left{% else %}Submit order{% endif %}
+            </button>
+            <div class="text-xs text-white flex items-center justify-between">
+              <span class="text-white">{{ attempts_left }} of {{ challenge.max_attempts }} attempts remaining</span>
+              {% if recent_attempt %}
+              <span class="flex items-center gap-1 text-white">
+                <i data-feather="activity" class="h-4 w-4"></i>
+                {{ recent_attempt.score }} pts
+              </span>
+              {% else %}
+              <span class="text-white">0 pts</span>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+        
+        {% if lesson %}
+        <div class="mt-4">
+          <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" 
+             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium transition-colors shadow-md hover:shadow-lg">
+            <i data-feather="arrow-left" class="h-4 w-4"></i>
+            <span>Return to Lesson</span>
+          </a>
+        </div>
+        {% endif %}
+
+        {% if show_correct_answer %}
+        <div class="mt-6 rounded-2xl border border-white/20 bg-white/5 p-4 text-sm text-white/80 space-y-3">
+          <p class="text-white font-semibold">{{ correct_answer_message }}</p>
+          <div class="space-y-2">
+            {% for phrase in correct_answer_phrases %}
+            <div class="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 bg-white/10">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-xs font-semibold text-white">
+                {{ forloop.counter }}
+              </span>
+              <span class="text-white/80">{{ phrase.text }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+        {% if recent_attempt %}
+        <div class="mt-4 text-xs text-white/60">
+          Last attempt: {{ recent_attempt.score }} pts · {% if recent_attempt.is_correct %}<span class="text-emerald-300">Correct</span>{% else %}<span class="text-orange-300">Incorrect</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if preview_mode %}
+      <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Answer key</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Correct order of phrases</p>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-sm text-gray-700 dark:text-gray-200">
+          {% for phrase in challenge.phrases.all %}
+          <li class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center h-5 w-5 rounded-full text-white text-[10px]" style="background-color: {{ phrase.color }};">
+              {{ forloop.counter }}
+            </span>
+            <span>{{ phrase.text }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/code-challenges.js' %}"></script>
+{% endblock %}
+

@@ -1,9 +1,9 @@
 {% extends "base/base.html" %}
 {% load static %}
 {% load slugify_tags %}
+{% load dict_filters %}
 
 {% block title %}{{course.title}}{% endblock %}
-
 
 {% block content %}
 <!-- Toast Notification -->
@@ -15,270 +15,387 @@
 <!-- Main Content Area -->
 <main class="flex-1 overflow-y-auto bg-gray-50">
  <div class="max-w-7xl mx-auto px-4 py-6">
-     <!-- Course Header -->
-     <div class="bg-white rounded-lg shadow-sm overflow-hidden mb-6">
-         <div class="relative">
-             <img id="course-banner" src="{{course.thumbnail_url}}" alt="Course Banner" class="w-full h-64 object-cover">
-         </div>
+     <!-- Course Header with Logo and Title -->
+     <div class="bg-white rounded-lg shadow-sm mb-6">
          <div class="p-6">
-             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-                 <div>
-                     <div class="flex items-center mb-2">
-                         <h1 id="course-header-title" class="text-2xl font-bold text-gray-800 mr-3">{{course.title}}</h1>
-                         <span id="course-category" class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">{{course.category}}</span>
-                     </div>
-                     <div class="flex items-center text-gray-600 text-sm mb-4">
-                         <div class="flex items-center mr-4">
-                             <div class="stars mr-1">
-                                {% for i in "12345"|make_list %}
-                                    {% if forloop.counter <= course.rating %}
-                                    <i data-feather="star" class="h-4 w-4 fill-current"></i>
-                                    {% else %}
-                                    <i data-feather="star" class="h-4 w-4"></i>
-                                    {% endif %}
-                                {% endfor %}
-                             </div>
-                             <span id="course-rating">{{course.rating}} ({{course.review_count}})</span>
-                         </div>
-                         <div class="flex items-center">
-                             <i data-feather="users" class="h-4 w-4 mr-1"></i>
-                             <span id="course-students">{{course.enrollment.all.count}} students</span>
-                         </div>
-                     </div>
-                     <div class="flex items-center">
-                         <img id="instructor-image" src="{{course.instructor.userprofile.avatar_url}}" alt="Instructor" class="w-10 h-10 rounded-full">
-                         <div class="ml-3">
-                             <p id="instructor-name" class="text-sm font-medium text-gray-800">@{{course.instructor.username}}</p>
-                         </div>
-                     </div>
-                 </div>
-                 <div class="mt-6 md:mt-0">
-                    {% if enrollment %}
-                    <button class="w-full md:w-auto bg-gray-500 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium" disabled data-i18n="course.enroll">
-                        Enroll Now
-                    </button>
-                    {% else %}
-                    <button class="w-full md:w-auto bg-blue-500 hover:bg-blue-600 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium enroll-now" data-i18n="course.enroll">
-                        Enroll Now
-                    </button>
+            <div class="flex items-center mb-4">
+                <!-- Course Image -->
+                {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="h-12 w-12 rounded-lg object-cover mr-4 shadow-md border border-gray-200">
+                {% else %}
+                <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mr-4 shadow-md">
+                    <i data-feather="book-open" class="h-6 w-6 text-white"></i>
+                </div>
+                {% endif %}
+                <div>
+                    <h1 id="course-header-title" class="text-2xl font-bold text-gray-800">{{course.title}}</h1>
+                    {% if course.instructor %}
+                    <p class="text-sm text-gray-600 mt-1">by @{{course.instructor.username}}</p>
                     {% endif %}
-                 </div>
+                </div>
+            </div>
+             
+             <!-- Tab Navigation -->
+             <div class="border-b border-gray-200">
+                 <nav class="flex space-x-8" role="tablist">
+                     <button class="tab-button py-4 px-1 border-b-2 border-blue-500 font-medium text-sm text-blue-600" data-tab="about" data-i18n="course.about">
+                         About
+                     </button>
+                     <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="outcomes" data-i18n="course.outcomes">
+                         Outcomes
+                     </button>
+                     <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="courses" data-i18n="course.lessons">
+                         Lessons
+                     </button>
+                     <button class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="reviews" data-i18n="course.reviews">
+                         Reviews
+                     </button>
+                 </nav>
              </div>
          </div>
      </div>
      
-     <!-- Course Content -->
-     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-         <!-- Left Column - Course Details -->
-         <div class="lg:col-span-2 space-y-6">
-             <!-- Course Description -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <h2 class="text-xl font-semibold text-gray-800 mb-4" data-i18n="course.about">About This Course</h2>
-                 <p id="course-description" class="text-gray-700 mb-6">
+     <!-- Tab Content -->
+     <div class="bg-white rounded-lg shadow-sm">
+         <!-- About Tab -->
+         <div id="tab-about" class="tab-content p-6">
+             <div class="mb-6">
+                 <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4" data-i18n="course.aboutThisCourse">About This Course</h2>
+                 <p id="course-description" class="text-gray-700 dark:text-gray-300 leading-relaxed">
                     {{course.description}}
                 </p>
              </div>
              
-             <!-- Course Content/Curriculum -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <div class="flex items-center justify-between mb-4">
-                     <h2 class="text-xl font-semibold text-gray-800" data-i18n="course.curriculum">Course Curriculum</h2>
-                     <div class="text-sm text-gray-600">
-                         <span id="lesson-count">{{course.lessons.all.count}} lessons</span> • <span id="course-duration">{{course.get_duration_display}}</span>
+             <!-- Course Stats -->
+             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-gray-200">
+                 <div>
+                     <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="course.rating">Rating</p>
+                     <div class="flex items-center mt-1">
+                         <div class="stars mr-1">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= course.rating %}
+                                <i data-feather="star" class="h-4 w-4 fill-current text-yellow-400"></i>
+                                {% else %}
+                                <i data-feather="star" class="h-4 w-4 text-gray-300 dark:text-gray-500"></i>
+                                {% endif %}
+                            {% endfor %}
+                         </div>
+                         <span class="text-sm font-semibold text-gray-800 dark:text-gray-100 ml-1">{{course.rating|floatformat:1}}</span>
                      </div>
+                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">(<span id="review-count">{{course.review_count}}</span> <span data-i18n="course.ratings">ratings</span>)</p>
                  </div>
-                 
-                 <!-- Course Modules -->
-                 <div class="border border-gray-200 rounded-md mb-4 overflow-hidden">
-                     <div class="module-content">
-                        {% for lesson in course.lessons.all %}
-                        {% if enrollment %}
-                        <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" class="lesson-item flex items-center justify-between px-4 py-3 border-t border-gray-200 hover:bg-blue-50">
-                            <div class="flex items-center">
-                                <i data-feather="play-circle" class="h-5 w-5 text-blue-500 mr-2"></i>
-                                <span class="text-gray-800">{{lesson.title}}</span>
-                            </div>
-                            <div class="flex items-center">
-                                <span class="text-xs text-gray-600">{{lesson.get_duration_display}}</span>
-                            </div>
-                        </a>
-                        {% else %}
-                        <a href="#" class="lesson-item flex items-center justify-between px-4 py-3 border-t border-gray-200 hover:bg-blue-50">
-                            <div class="flex items-center">
-                                <i data-feather="lock" class="h-5 w-5 text-blue-500 mr-2"></i>
-                                <span class="text-gray-800">{{lesson.title}}</span>
-                            </div>
-                            <div class="flex items-center">
-                                <span class="text-xs text-gray-600">{{lesson.get_duration_display}}</span>
-                            </div>
-                        </a>
-                        {% endif %}
-                         {% endfor %}
-                     </div>
+                 <div>
+                     <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="course.students">Students</p>
+                     <p class="text-lg font-semibold text-gray-800 dark:text-gray-100 mt-1">{{course.enrollment.all.count}}</p>
                  </div>
-                 
+                 <div>
+                     <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="course.lessons">Lessons</p>
+                     <p class="text-lg font-semibold text-gray-800 dark:text-gray-100 mt-1">{{course.lessons.all.count}}</p>
+                 </div>
+                 <div>
+                     <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="course.level">Level</p>
+                     <p class="text-lg font-semibold text-gray-800 dark:text-gray-100 mt-1">{{course.get_level_display}}</p>
+                 </div>
              </div>
              
-             <!-- Reviews Section -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <div class="flex items-center justify-between mb-6">
-                     <h2 class="text-xl font-semibold text-gray-800" data-i18n="course.reviews">Student Reviews</h2>
-                     <div class="flex flex-col">
-                        <div class="flex items-center">
-                            <div class="stars mr-2">
-                                {% for i in "12345"|make_list %}
-                                {% if forloop.counter <= course.rating %}
-                                <i data-feather="star" class="h-4 w-4 fill-current"></i>
-                                {% else %}
-                                <i data-feather="star" class="h-4 w-4"></i>
-                                {% endif %}
-                                {% endfor %}
-                            </div>
-                            <span class="text-lg font-medium" id="average-rating">{{course.rating}}</span>
-                        </div>
-                        <p class="text-gray-700 mb-4">Based on <span id="review-count">{{course.review_count}}</span> reviews</p>
-                    </div>
+            <!-- Enroll Button -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                {% if request.user.is_authenticated and request.user == course.instructor %}
+                    <!-- Don't show enroll button for course instructor -->
+                {% elif request.user.role == 'parent' %}
+                <button class="bg-gray-400 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium cursor-not-allowed" disabled>
+                    Parents cannot enroll
+                </button>
+                {% elif enrollment %}
+                <button class="bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-semibold shadow-lg border-2 border-green-400 cursor-default" disabled data-i18n="course.alreadyEnrolled">
+                    <i data-feather="check-circle" class="h-5 w-5 inline mr-2"></i>
+                    Already Enrolled
+                </button>
+                {% else %}
+                <button class="bg-blue-500 hover:bg-blue-600 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium enroll-now" data-i18n="course.enrollNow">
+                    Enroll Now
+                </button>
+                {% endif %}
+            </div>
+         </div>
+         
+        <!-- Outcomes Tab -->
+        <div id="tab-outcomes" class="tab-content p-6 hidden">
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4" data-i18n="course.whatYoullLearn">What You'll Learn</h2>
+            {% if course.learning_points %}
+            <ul class="space-y-3 mb-6">
+                {% for point in course.learning_points|split_by_semicolon %}
+                <li class="flex items-start">
+                    <i data-feather="check" class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0"></i>
+                    <span class="text-gray-700">{{point}}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-gray-500 mb-6">No learning outcomes specified for this course.</p>
+            {% endif %}
+            
+            <!-- Learning Points Count -->
+            {% if course.learning_points_count %}
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Learning points</h3>
+                <div class="flex items-center">
+                    <span class="text-3xl font-bold text-blue-600">{{ course.learning_points_count }}</span>
+                    <span class="text-gray-600 ml-2">points</span>
                 </div>
-                 
-                 <!-- Review Stats -->
-                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                     <div>
-                         <button id="write-review-btn" class="bg-white border border-blue-500 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md transition duration-300 ease-in-out" data-i18n="course.writeReview">
-                             Write a Review
-                         </button>
+            </div>
+            {% endif %}
+        </div>
+         
+         <!-- Courses Tab (Lessons List) -->
+         <div id="tab-courses" class="tab-content p-6 hidden">
+             <h2 class="text-xl font-semibold text-gray-800 mb-4">Course Curriculum</h2>
+             
+             {% if enrollment %}
+             <!-- Progress Indicator -->
+             <div class="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-100">
+                 <div class="flex items-center justify-between mb-2">
+                     <div class="flex items-center">
+                         <i data-feather="trending-up" class="h-5 w-5 text-blue-600 mr-2"></i>
+                         <span class="text-sm font-semibold text-gray-800">Your Progress</span>
                      </div>
+                     <span class="text-sm font-bold text-blue-600">{{enrollment.progress|floatformat:0}}%</span>
                  </div>
-                 
-                 <!-- Review Form -->
-                 <div id="review-form" class="review-form mb-6 border border-gray-200 rounded-md p-4 bg-gray-50">
-                     <h3 class="text-lg font-semibold text-gray-800 mb-4" data-i18n="course.yourReview">Your Review</h3>
-                     <form id="submit-review-form">
-                         <div class="mb-4">
-                             <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="course.rating">Rating</label>
-                             <div class="star-rating">
-                                 <input type="radio" id="star5" name="rating" value="5" />
-                                 <label for="star5" title="5 stars">★</label>
-                                 <input type="radio" id="star4" name="rating" value="4" />
-                                 <label for="star4" title="4 stars">★</label>
-                                 <input type="radio" id="star3" name="rating" value="3" />
-                                 <label for="star3" title="3 stars">★</label>
-                                 <input type="radio" id="star2" name="rating" value="2" />
-                                 <label for="star2" title="2 stars">★</label>
-                                 <input type="radio" id="star1" name="rating" value="1" />
-                                 <label for="star1" title="1 star">★</label>
-                             </div>
-                         </div>
-                         <div class="mb-4">
-                             <label for="review-text" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="course.reviewText">Review</label>
-                             <textarea id="review-text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Share your experience with this course..."></textarea>
-                         </div>
-                         <div class="flex justify-end space-x-2">
-                             <button type="button" id="cancel-review" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50" data-i18n="course.cancel">Cancel</button>
-                             <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600" data-i18n="course.submit">Submit</button>
-                         </div>
-                     </form>
+                 <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                     <div class="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-500 ease-out" style="width: {{enrollment.progress}}%"></div>
                  </div>
-                 
-                 <!-- Individual Reviews -->
-                 <div id="reviews-container" class="space-y-6">
-                    {% for review in course_reviews %}
-                     <!-- Review  -->
-                     <div id="{% if review.user == request.user %}user-review-element{% endif %}" class="border-t border-gray-200 pt-6">
-                         <div class="flex items-start">
-                             <img src="{{review.user.userprofile.avatar_url}}" alt="Reviewer" class="h-10 w-10 rounded-full mr-4">
+                 <div class="flex items-center justify-between mt-2 text-xs text-gray-600">
+                     <span>{{lesson_completion_status|length}} of {{course.lessons.all.count}} lessons completed</span>
+                     {% if enrollment.completed %}
+                     <span class="flex items-center text-green-600 font-semibold">
+                         <i data-feather="award" class="h-3 w-3 mr-1"></i>
+                         Course Completed!
+                     </span>
+                     {% endif %}
+                 </div>
+             </div>
+             {% endif %}
+             
+             <!-- Lessons List -->
+             <div class="space-y-0 border border-gray-200 rounded-lg overflow-hidden">
+                 {% for lesson in course.lessons.all %}
+                 {% if enrollment %}
+                 {% with lesson_completion_status|get_item:lesson.id as is_completed %}
+                 <div class="lesson-row flex items-center justify-between px-6 py-4 border-b border-gray-200 hover:bg-gray-50 transition-colors {% if is_completed %}bg-green-50{% endif %}">
+                     <div class="flex items-center flex-1">
+                         <span class="text-sm font-medium text-gray-600 mr-6 w-16">Lesson {{forloop.counter}}</span>
+                         <div class="flex-1">
+                             {% if is_completed %}
+                             <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" class="text-blue-600 hover:text-blue-800 underline font-medium">
+                                 {{lesson.title}}
+                             </a>
+                             {% else %}
+                             <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" class="text-blue-600 hover:text-blue-800 underline font-medium">
+                                 {{lesson.title}}
+                             </a>
+                             {% endif %}
+                         </div>
+                     </div>
+                    <div class="flex items-center">
+                        {% if is_completed %}
+                        <span class="text-xs text-green-600 font-medium mr-4">Completed</span>
+                        {% endif %}
+                        <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                            Open Lesson
+                            <i data-feather="arrow-right" class="h-4 w-4 ml-1"></i>
+                        </a>
+                    </div>
+                 </div>
+                 {% endwith %}
+                 {% else %}
+                 <div class="lesson-row flex items-center justify-between px-6 py-4 border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                     <div class="flex items-center flex-1">
+                         <span class="text-sm font-medium text-gray-600 mr-6 w-16">Lesson {{forloop.counter}}</span>
+                         <div class="flex-1">
+                             <span class="text-gray-800 font-medium">{{lesson.title}}</span>
+                         </div>
+                     </div>
+                    <div class="flex items-center">
+                        <a href="{% url 'lesson' course.title|slugify_filter lesson.id %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                            Open Lesson
+                            <i data-feather="arrow-right" class="h-4 w-4 ml-1"></i>
+                        </a>
+                    </div>
+                 </div>
+                 {% endif %}
+                 {% empty %}
+                 <div class="px-6 py-8 text-center text-gray-500">
+                     <p>No lessons available yet.</p>
+                 </div>
+                 {% endfor %}
+             </div>
+         </div>
+         
+         <!-- Reviews Tab -->
+         <div id="tab-reviews" class="tab-content p-6 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">Student Reviews</h2>
+                {% if enrollment %}
+                <button type="button" id="add-review-btn" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-md hover:shadow-lg border-2 border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all flex items-center gap-2">
+                    <i data-feather="plus" class="h-5 w-5"></i>
+                    <span>Add Review</span>
+                </button>
+                {% endif %}
+            </div>
+             {% if course_reviews %}
+             <div class="space-y-4">
+                 {% for review in course_reviews %}
+                 <div class="border border-gray-200 rounded-lg p-4" id="review-{{review.id}}">
+                     <div class="flex items-start justify-between mb-2">
+                         <div class="flex items-center flex-1">
+                             <img src="{{review.user.userprofile.avatar_url}}" alt="{{review.user.username}}" class="h-10 w-10 rounded-full mr-3">
                              <div class="flex-1">
-                                 <div class="flex items-center justify-between mb-1">
-                                     <h4 class="font-medium text-gray-800">{{review.user.username}}</h4>
-                                     <span class="text-sm text-gray-500">{{review.created_at|timesince}} ago</span>
-                                 </div>
-                                 <div class="flex items-center mb-2">
-                                     <div class="stars mr-2">
-                                         {% for i in "12345"|make_list %}
+                                 <p class="font-medium text-gray-800">@{{review.user.username}}</p>
+                                 <div class="flex items-center">
+                                     <div class="stars mr-1">
+                                        {% for i in "12345"|make_list %}
                                             {% if forloop.counter <= review.rating %}
-                                            <i data-feather="star" class="h-4 w-4 fill-current"></i>
+                                            <i data-feather="star" class="h-3 w-3 fill-current text-yellow-400"></i>
                                             {% else %}
-                                            <i data-feather="star" class="h-4 w-4"></i>
+                                            <i data-feather="star" class="h-3 w-3 text-gray-300"></i>
                                             {% endif %}
                                         {% endfor %}
                                      </div>
+                                     <span class="text-xs text-gray-500 ml-1">{{review.created_at|date:"M d, Y"}}</span>
                                  </div>
-                                 <p class="text-gray-700">
-                                    {{review.comment}}
-                                 </p>
                              </div>
                          </div>
+                         {% if review.user == request.user %}
+                         <div class="ml-4 flex items-center space-x-2">
+                             <button type="button" class="text-blue-600 hover:text-blue-800 transition-colors edit-review-btn" data-review-id="{{review.id}}" data-rating="{{review.rating}}" data-comment="{{review.comment|escapejs}}" title="Edit Review">
+                                 <i data-feather="edit-2" class="h-4 w-4"></i>
+                             </button>
+                             <button type="button" class="text-red-600 hover:text-red-800 transition-colors delete-review-btn" data-review-id="{{review.id}}" title="Delete Review">
+                                 <i data-feather="trash-2" class="h-4 w-4"></i>
+                             </button>
+                         </div>
+                         {% endif %}
                      </div>
-                     {% endfor %}
+                     <p class="text-gray-700 mt-2 {% if not review.comment %}hidden{% endif %}" id="review-comment-{{review.id}}">{% if review.comment %}{{review.comment}}{% endif %}</p>
+                 </div>
+                 {% endfor %}
+             </div>
+             {% else %}
+             <p class="text-gray-500">No reviews yet. Be the first to review this course!</p>
+             {% endif %}
+         </div>
+         
+         <!-- Add Review Modal -->
+         <div id="add-review-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 hidden">
+             <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+                 <div class="mt-3">
+                     <div class="flex items-center justify-between mb-4">
+                         <h3 class="text-lg font-medium text-gray-900">Add Review</h3>
+                         <button type="button" class="text-gray-400 hover:text-gray-600" id="close-add-review-modal">
+                             <i data-feather="x" class="h-5 w-5"></i>
+                         </button>
+                     </div>
                      
+                     <div class="mt-4">
+                         <label class="block text-sm font-medium text-gray-700 mb-2">
+                             Rate this course:
+                         </label>
+                         <div class="flex items-center justify-center sm:justify-start mb-4">
+                             <div class="flex space-x-1 items-center" id="add-rating-stars">
+                                 <button type="button" class="add-star-rating-btn text-gray-300 hover:text-yellow-500 transition-colors" data-rating="1">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="add-star-rating-btn text-gray-300 hover:text-yellow-500 transition-colors" data-rating="2">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="add-star-rating-btn text-gray-300 hover:text-yellow-500 transition-colors" data-rating="3">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="add-star-rating-btn text-gray-300 hover:text-yellow-500 transition-colors" data-rating="4">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="add-star-rating-btn text-gray-300 hover:text-yellow-500 transition-colors" data-rating="5">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <span id="add-rating-text" class="ml-3 text-sm font-medium text-gray-700 hidden"></span>
+                             </div>
+                         </div>
+                         
+                         <div class="mt-4">
+                             <label class="block text-sm font-medium text-gray-700 mb-2">
+                                 Share your thoughts (optional):
+                             </label>
+                             <textarea id="add-review-comment" rows="4" class="w-full px-3 py-2 border-2 border-blue-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize" placeholder="What did you think of this course?"></textarea>
+                         </div>
+                         
+                         <input type="hidden" id="add-selected-rating" value="0">
+                         
+                        <div class="flex justify-between space-x-3 mt-6">
+                            <button type="button" id="cancel-add-review" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="button" id="submit-add-review" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-md font-semibold shadow-md hover:shadow-lg transition-all">
+                                Submit Review
+                            </button>
+                        </div>
+                     </div>
                  </div>
              </div>
          </div>
          
-         <!-- Right Column - Course Info -->
-         <div class="space-y-6">
-             <!-- Course Details Card -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <h2 class="text-xl font-semibold text-gray-800 mb-4" data-i18n="course.details">Course Details</h2>
-                 <ul class="space-y-4">
-                     <li class="flex items-center">
-                         <i data-feather="clock" class="h-5 w-5 text-gray-500 mr-3"></i>
-                         <div>
-                             <p class="text-sm font-medium text-gray-800" data-i18n="course.duration">Duration</p>
-                             <p id="details-duration" class="text-sm text-gray-600">{{course.get_duration_display}}</p>
+         <!-- Edit Review Modal -->
+         <div id="edit-review-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 hidden">
+             <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+                 <div class="mt-3">
+                     <div class="flex items-center justify-between mb-4">
+                         <h3 class="text-lg font-medium text-gray-900">Edit Review</h3>
+                         <button type="button" class="text-gray-400 hover:text-gray-600" id="close-edit-review-modal">
+                             <i data-feather="x" class="h-5 w-5"></i>
+                         </button>
+                     </div>
+                     
+                     <div class="mt-4">
+                         <label class="block text-sm font-medium text-gray-700 mb-2">
+                             Rate this course:
+                         </label>
+                         <div class="flex items-center justify-center sm:justify-start mb-4">
+                             <div class="flex space-x-1" id="edit-rating-stars">
+                                 <button type="button" class="edit-star-rating-btn text-gray-300 hover:text-yellow-400 transition-colors" data-rating="1">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="edit-star-rating-btn text-gray-300 hover:text-yellow-400 transition-colors" data-rating="2">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="edit-star-rating-btn text-gray-300 hover:text-yellow-400 transition-colors" data-rating="3">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="edit-star-rating-btn text-gray-300 hover:text-yellow-400 transition-colors" data-rating="4">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                                 <button type="button" class="edit-star-rating-btn text-gray-300 hover:text-yellow-400 transition-colors" data-rating="5">
+                                     <i data-feather="star" class="h-8 w-8"></i>
+                                 </button>
+                             </div>
                          </div>
-                     </li>
-                     <li class="flex items-center">
-                         <i data-feather="bar-chart-2" class="h-5 w-5 text-gray-500 mr-3"></i>
-                         <div>
-                             <p class="text-sm font-medium text-gray-800" data-i18n="course.level">Level</p>
-                             <p id="details-level" class="text-sm text-gray-600">{{course.get_level_display}}</p>
+                         
+                         <div class="mt-4">
+                             <label class="block text-sm font-medium text-gray-700 mb-2">
+                                 Share your thoughts (optional):
+                             </label>
+                             <textarea id="edit-review-comment" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="What did you think of this course?"></textarea>
                          </div>
-                     </li>
-                     <li class="flex items-center">
-                         <i data-feather="globe" class="h-5 w-5 text-gray-500 mr-3"></i>
-                         <div>
-                             <p class="text-sm font-medium text-gray-800" data-i18n="course.language">Language</p>
-                             <p id="details-language" class="text-sm text-gray-600">{{course.get_language_display}}</p>
+                         
+                         <input type="hidden" id="edit-selected-rating" value="0">
+                         <input type="hidden" id="edit-review-id" value="">
+                         
+                         <div class="flex justify-end space-x-3 mt-6">
+                             <button type="button" id="cancel-edit-review" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors">
+                                 Cancel
+                             </button>
+                             <button type="button" id="submit-edit-review" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                                 Update Review
+                             </button>
                          </div>
-                     </li>
-                 </ul>
-
-                 <div class="mt-6 pt-6 border-t border-gray-200">
-                    {% if enrollment %}
-                    <button class="w-full bg-gray-500 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium mb-3" disabled data-i18n="course.enroll">
-                        Enroll Now
-                    </button>
-                    {% else %}
-                    <button class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 px-6 rounded-md transition duration-300 ease-in-out font-medium mb-3 enroll-now" data-i18n="course.enroll">
-                        Enroll Now
-                    </button>
-                    {% endif %}
-                 </div>
-             </div>
-             
-             <!-- Share Card -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <h2 class="text-lg font-semibold text-gray-800 mb-4" data-i18n="course.share">Share This Course</h2>
-                 <div class="flex space-x-3">
-                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" class="bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition duration-200">
-                         <i data-feather="facebook" class="h-5 w-5"></i>
-                     </a>
-                     <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{course.title}}" class="bg-blue-400 text-white p-2 rounded-full hover:bg-blue-500 transition duration-200">
-                         <i data-feather="twitter" class="h-5 w-5"></i>
-                     </a>
-                     <a href="mailto:?subject={{course.title}}&body={{ request.build_absolute_uri }}" class="bg-green-500 text-white p-2 rounded-full hover:bg-green-600 transition duration-200">
-                         <i data-feather="mail" class="h-5 w-5"></i>
-                     </a>
-                 </div>
-             </div>
-             
-             <!-- Instructor Card -->
-             <div class="bg-white rounded-lg shadow-sm p-6">
-                 <h2 class="text-lg font-semibold text-gray-800 mb-4" data-i18n="course.instructor">Instructor</h2>
-                 <div class="flex items-center mb-4">
-                     <img id="instructor-detail-image" src="{{course.instructor.userprofile.avatar_url}}" alt="Instructor" class="h-16 w-16 rounded-full mr-4">
-                     <div>
-                         <h3 id="instructor-detail-name" class="font-medium text-gray-800">@{{course.instructor.username}}</h3>
                      </div>
                  </div>
              </div>
@@ -286,14 +403,15 @@
      </div>
  </div>
 </main>
+
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    // Initialize Feather Icons
     const htmlElement = document.documentElement;
     const pageLang = htmlElement.getAttribute('lang');
 
+    // Initialize Feather Icons
     document.addEventListener('DOMContentLoaded', function() {
         feather.replace();
 
@@ -304,87 +422,37 @@
             resources: {
                 en: {
                     translation: {
-                        brand: "YML Hub",
-                        language: "English",
-                        nav: {
-                            dashboard: "Dashboard",
-                            courses: "My Courses",
-                            quizzes: "Quizzes & Assignments",
-                            progress: "Progress Tracking",
-                            reviews: "Reviews & Feedback",
-                            student: "Student"
-                        },
-                        user: {
-                            profile: "Profile",
-                            settings: "Settings",
-                            logout: "Logout"
-                        },
                         course: {
-                            enroll: "Enroll Now",
-                            tryFree: "Try Free Preview",
-                            about: "About This Course",
-                            whatLearn: "What You'll Learn",
-                            requirements: "Requirements",
-                            curriculum: "Course Curriculum",
-                            reviews: "Student Reviews",
-                            viewMoreReviews: "View More Reviews",
-                            writeReview: "Write a Review",
-                            yourReview: "Your Review",
+                            about: "About",
+                            outcomes: "Outcomes",
+                            lessons: "Lessons",
+                            reviews: "Reviews",
+                            aboutThisCourse: "About This Course",
                             rating: "Rating",
-                            reviewText: "Review",
-                            cancel: "Cancel",
-                            submit: "Submit",
-                            details: "Course Details",
-                            duration: "Duration",
+                            ratings: "ratings",
+                            students: "Students",
                             level: "Level",
-                            lastUpdated: "Last Updated",
-                            language: "Language",
-                            certificate: "Certificate",
-                            share: "Share This Course",
-                            instructor: "Instructor"
+                            alreadyEnrolled: "Already Enrolled",
+                            enrollNow: "Enroll Now",
+                            whatYoullLearn: "What You'll Learn"
                         }
                     }
                 },
                 ar: {
                     translation: {
-                        brand: "مركز تعلم العقول الشابة",
-                        language: "العربية",
-                        nav: {
-                            dashboard: "لوحة التحكم",
-                            courses: "دوراتي",
-                            quizzes: "الاختبارات والواجبات",
-                            progress: "تتبع التقدم",
-                            reviews: "التقييمات والملاحظات",
-                            student: "طالب"
-                        },
-                        user: {
-                            profile: "الملف الشخصي",
-                            settings: "الإعدادات",
-                            logout: "تسجيل الخروج"
-                        },
                         course: {
-                            enroll: "سجل الآن",
-                            tryFree: "جرب المعاينة المجانية",
-                            about: "عن هذه الدورة",
-                            whatLearn: "ماذا ستتعلم",
-                            requirements: "المتطلبات",
-                            curriculum: "منهج الدورة",
-                            reviews: "آراء الطلاب",
-                            viewMoreReviews: "عرض المزيد من التقييمات",
-                            writeReview: "كتابة تقييم",
-                            yourReview: "تقييمك",
+                            about: "حول",
+                            outcomes: "النتائج",
+                            lessons: "الدروس",
+                            reviews: "التقييمات",
+                            aboutThisCourse: "حول هذه الدورة",
                             rating: "التقييم",
-                            reviewText: "التعليق",
-                            cancel: "إلغاء",
-                            submit: "إرسال",
-                            details: "تفاصيل الدورة",
-                            duration: "المدة",
+                            ratings: "تقييمات",
+                            students: "الطلاب",
                             level: "المستوى",
-                            lastUpdated: "آخر تحديث",
-                            language: "اللغة",
-                            certificate: "الشهادة",
-                            share: "مشاركة هذه الدورة",
-                            instructor: "المدرس"
+                            alreadyEnrolled: "مسجل بالفعل",
+                            enrollNow: "سجل الآن",
+                            whatYoullLearn: "ماذا ستتعلم"
                         }
                     }
                 }
@@ -393,316 +461,658 @@
             updateContent();
         });
 
-        // Sidebar toggle functions
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-        }
-        
-        function closeSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
-        }
-        
-        // Make these functions globally available
-        window.toggleSidebar = toggleSidebar;
-        window.closeSidebar = closeSidebar;
-        
-        // Language Dropdown Toggle
-        const langToggle = document.getElementById('language-toggle');
-        const langDropdown = document.getElementById('language-dropdown');
-        
-        langToggle.addEventListener('click', function() {
-            langDropdown.classList.toggle('hidden');
-        });
-        
-        // User Dropdown Toggle
-        const userMenuButton = document.getElementById('user-menu-button');
-        const userDropdown = document.getElementById('user-dropdown');
-        
-        userMenuButton.addEventListener('click', function() {
-            userDropdown.classList.toggle('hidden');
-        });
-        
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function(event) {
-            if (!langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
-                langDropdown.classList.add('hidden');
-            }
-            
-            if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
-                userDropdown.classList.add('hidden');
-            }
-        });
-        
-        // Language Selection
-        const langOptions = document.querySelectorAll('.lang-option');
-        const currentLang = document.getElementById('current-lang');
-        const htmlElement = document.documentElement;
-        
-        langOptions.forEach(option => {
-            option.addEventListener('click', function(e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                i18next.changeLanguage(lang, function() {
-                    updateContent();
-                    langDropdown.classList.add('hidden');
-                    
-                    // Update direction based on language
-                    if (lang === 'ar') {
-                        htmlElement.setAttribute('dir', 'rtl');
-                        document.body.classList.add('rtl');
-                        document.body.classList.remove('ltr');
-                    } else {
-                        htmlElement.setAttribute('dir', 'ltr');
-                        document.body.classList.add('ltr');
-                        document.body.classList.remove('rtl');
-                    }
-                    fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
-                });
-            });
-        });
-        
-        // Update content with translations
+        // Function to update content with translations
         function updateContent() {
             const elements = document.querySelectorAll('[data-i18n]');
             elements.forEach(element => {
                 const key = element.getAttribute('data-i18n');
-                element.textContent = i18next.t(key);
+                if (key) {
+                    element.textContent = i18next.t(key);
+                }
             });
         }
 
-        // Toggle module content
-        window.toggleModule = function(element) {
-            const moduleContent = element.nextElementSibling;
-            const icon = element.querySelector('i[data-feather="chevron-down"]');
-            
-            moduleContent.classList.toggle('hidden');
-            icon.classList.toggle('rotate-180');
-            
-            // Re-initialize feather icons
-            feather.replace();
-        };
-        
-        // Toast notification function
-        window.showToast = function(message) {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-            
-            toastMessage.textContent = message;
-            toast.classList.add('show');
-            
-            setTimeout(function() {
-                toast.classList.remove('show');
-            }, 3000);
-        };
-        
+        // Listen for language changes
+        document.addEventListener('languageChanged', function() {
+            const htmlElement = document.documentElement;
+            const newLang = htmlElement.getAttribute('lang') || 'en';
+            i18next.changeLanguage(newLang, function(err, t) {
+                if (!err) {
+                    updateContent();
+                }
+            });
+        });
 
-        // Load course data
-        // In a real application, this would be fetched from an API
-        const courseData = {
-            id: '{{course.id}}',
-        };
+        // Check if tab parameter is in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
         
-        // Review Form Functionality
-        const reviewForm = document.getElementById('review-form');
-        const writeReviewBtn = document.getElementById('write-review-btn');
-        const cancelReviewBtn = document.getElementById('cancel-review');
-        const submitReviewForm = document.getElementById('submit-review-form');
-        const reviewsContainer = document.getElementById('reviews-container');
+        // Tab switching functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
         
-        // Hide review form initially
-        reviewForm.style.maxHeight = '0';
-        
-        // Toggle review form visibility
-        writeReviewBtn.addEventListener('click', function() {
-            reviewForm.classList.toggle('open');
-            if (reviewForm.classList.contains('open')) {
-                reviewForm.style.maxHeight = reviewForm.scrollHeight + 'px';
-            } else {
-                reviewForm.style.maxHeight = '0';
+        // Function to switch tabs
+        function switchTab(targetTab) {
+            // Update buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            const activeButton = Array.from(tabButtons).find(btn => btn.getAttribute('data-tab') === targetTab);
+            if (activeButton) {
+                activeButton.classList.remove('border-transparent', 'text-gray-500');
+                activeButton.classList.add('border-blue-500', 'text-blue-600');
             }
+            
+            // Update content
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            const targetContent = document.getElementById(`tab-${targetTab}`);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+            
+            // Re-initialize feather icons for new content
+            feather.replace();
+            
+            // If Reviews tab is opened, ensure stars are properly rendered
+            if (targetTab === 'reviews') {
+                setTimeout(() => {
+                    feather.replace();
+                    setupEditReviewListeners();
+                }, 100);
+            }
+        }
+        
+        // If tab parameter exists, switch to that tab
+        if (tabParam) {
+            switchTab(tabParam);
+        }
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTab = this.getAttribute('data-tab');
+                switchTab(targetTab);
+                if (targetTab === 'reviews') {
+                    setTimeout(() => {
+                        setupEditReviewListeners();
+                    }, 100);
+                }
+            });
         });
         
-        // Cancel review
-        cancelReviewBtn.addEventListener('click', function() {
-            reviewForm.classList.remove('open');
-            reviewForm.style.maxHeight = '0';
-            // Reset form
-            submitReviewForm.reset();
-        });
+        // Edit Review functionality
+        let editSelectedRating = 0;
+        let currentEditReviewId = null;
         
-        // Submit review
-        submitReviewForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            // Get form data
-            const rating = document.querySelector('input[name="rating"]:checked');
-            const reviewText = document.getElementById('review-text').value;
-            const courseId = '{{course.id}}'
-
-            if (!rating || !reviewText.trim()) {
-                showToast('Please provide both a rating and review text');
+        function setupEditReviewListeners() {
+            // Setup edit button listeners
+            document.querySelectorAll('.edit-review-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const reviewId = this.getAttribute('data-review-id');
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    const comment = this.getAttribute('data-comment');
+                    
+                    showEditReviewModal(reviewId, rating, comment);
+                });
+            });
+        }
+        
+        function setupEditStarRating() {
+            const ratingContainer = document.getElementById('edit-rating-stars');
+            if (!ratingContainer) return;
+            
+            // Remove all existing event listeners by replacing buttons
+            const starButtons = ratingContainer.querySelectorAll('.edit-star-rating-btn');
+            const newButtons = [];
+            
+            starButtons.forEach((btn, index) => {
+                const newBtn = btn.cloneNode(true);
+                newButtons.push(newBtn);
+                btn.parentNode.replaceChild(newBtn, btn);
+            });
+            
+            // Add event listeners to new buttons
+            newButtons.forEach((btn, btnIndex) => {
+                const rating = parseInt(btn.getAttribute('data-rating'));
+                
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    editSelectedRating = rating;
+                    const ratingInput = document.getElementById('edit-selected-rating');
+                    if (ratingInput) {
+                        ratingInput.value = rating;
+                    }
+                    
+                    // Update all stars
+                    const allStarButtons = ratingContainer.querySelectorAll('.edit-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < rating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('fill-current', 'text-yellow-400');
+                            } else {
+                                icon.classList.remove('fill-current', 'text-yellow-400');
+                                icon.classList.add('text-gray-300');
+                            }
+                        }
+                    });
+                    feather.replace();
+                });
+                
+                btn.addEventListener('mouseenter', function() {
+                    const hoverRating = parseInt(this.getAttribute('data-rating'));
+                    const allStarButtons = ratingContainer.querySelectorAll('.edit-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < hoverRating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('text-yellow-400');
+                                if (index < editSelectedRating) {
+                                    icon.classList.add('fill-current');
+                                }
+                            } else {
+                                if (index >= editSelectedRating) {
+                                    icon.classList.remove('fill-current', 'text-yellow-400');
+                                    icon.classList.add('text-gray-300');
+                                }
+                            }
+                        }
+                    });
+                    feather.replace();
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    const allStarButtons = ratingContainer.querySelectorAll('.edit-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < editSelectedRating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('fill-current', 'text-yellow-400');
+                            } else {
+                                icon.classList.remove('fill-current', 'text-yellow-400');
+                                icon.classList.add('text-gray-300');
+                            }
+                        }
+                    });
+                    feather.replace();
+                });
+            });
+        }
+        
+        function showEditReviewModal(reviewId, rating, comment) {
+            currentEditReviewId = reviewId;
+            editSelectedRating = rating;
+            const modal = document.getElementById('edit-review-modal');
+            const ratingInput = document.getElementById('edit-selected-rating');
+            const reviewIdInput = document.getElementById('edit-review-id');
+            const commentTextarea = document.getElementById('edit-review-comment');
+            
+            if (modal && ratingInput && reviewIdInput && commentTextarea) {
+                reviewIdInput.value = reviewId;
+                ratingInput.value = rating;
+                commentTextarea.value = comment || '';
+                modal.classList.remove('hidden');
+                
+                // Reset and set stars - use index-based comparison
+                const ratingContainer = document.getElementById('edit-rating-stars');
+                if (ratingContainer) {
+                    const starButtons = ratingContainer.querySelectorAll('.edit-star-rating-btn');
+                    starButtons.forEach((btn, index) => {
+                        const icon = btn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            // Clear all classes first
+                            icon.classList.remove('text-gray-300', 'text-yellow-400', 'fill-current');
+                            if (index < rating) {
+                                icon.classList.add('fill-current', 'text-yellow-400');
+                            } else {
+                                icon.classList.add('text-gray-300');
+                            }
+                        }
+                    });
+                }
+                
+                feather.replace();
+                
+                // Setup event listeners after a short delay to ensure DOM is ready
+                setTimeout(() => {
+                    setupEditStarRating();
+                }, 150);
+            }
+        }
+        
+        function closeEditReviewModal() {
+            const modal = document.getElementById('edit-review-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                editSelectedRating = 0;
+                currentEditReviewId = null;
+            }
+        }
+        
+        // Close modal buttons
+        document.getElementById('close-edit-review-modal')?.addEventListener('click', closeEditReviewModal);
+        document.getElementById('cancel-edit-review')?.addEventListener('click', closeEditReviewModal);
+        
+        // Submit edit review
+        document.getElementById('submit-edit-review')?.addEventListener('click', async function() {
+            if (editSelectedRating === 0) {
+                alert('Please select a rating');
                 return;
             }
-
-            const response = await fetch("/courses/api/review/add", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": getCookie('csrftoken'),
-                },
-                body: JSON.stringify({
-                    course_id: courseId,
-                    rating: rating.value,
-                    comment: reviewText
-                }),
-            });
-            const reviewData = await response.json()
-            // Get the element by its ID
-            const userReview = document.getElementById('user-review-element');
-
-            // Check if the userReview exists
-            if (userReview) {
-                // Remove the userReview from the DOM
-                userReview.remove();
-            } 
-            // Create or update review
-            submitUserReview(parseInt(rating.value), reviewText.trim());
             
-            // Hide form
-            reviewForm.classList.remove('open');
-            reviewForm.style.maxHeight = '0';
+            const comment = document.getElementById('edit-review-comment').value;
+            const submitBtn = this;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Updating...';
             
-            // Reset form
-            submitReviewForm.reset();
-            
-            // Show success message
-            showToast('Your review has been submitted successfully!');
+            try {
+                const response = await fetch('{% url "add_review_api" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        course_id: {{course.id}},
+                        rating: editSelectedRating,
+                        comment: comment || ''
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    // Update the review display
+                    updateReviewDisplay(currentEditReviewId, editSelectedRating, comment);
+                    closeEditReviewModal();
+                    // Show success message
+                    if (typeof showToast === 'function') {
+                        showToast(data.message || 'Review updated successfully!', 'success');
+                    } else {
+                        alert(data.message || 'Review updated successfully!');
+                    }
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Failed to update review');
+                }
+            } catch (error) {
+                console.error('Error updating review:', error);
+                alert('An error occurred while updating the review');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Update Review';
+            }
         });
-
-        function submitUserReview(rating, text) {
-            
-            // Create review object
-            const review = {
-                id: 'user-review',
-                courseId: courseData.id,
-                rating: rating,
-                text: text,
-                date: new Date().toISOString(),
-                userName: '{{request.user.username}}', // Current user
-                userImage: '{{request.user.userprofile.avatar_url}}'
-            };
-            
-            
-            // Add new review to the DOM
-            addUserReviewToDOM(review);
-        }
         
-        function addUserReviewToDOM(review) {
-            // Create new review element
-            const reviewElement = document.createElement('div');
-            reviewElement.id = 'user-review-element';
-            reviewElement.className = 'border-t border-gray-200 pt-6';
-            reviewElement.innerHTML = `
-                <div class="flex items-start">
-                    <img src="${review.userImage}" alt="Your Avatar" class="h-10 w-10 rounded-full mr-4">
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between mb-1">
-                            <h4 class="font-medium text-gray-800">${review.userName} <span class="text-blue-500 text-sm">(You)</span></h4>
-                            <span class="text-sm text-gray-500">Just now</span>
-                        </div>
-                        <div class="flex items-center mb-2">
-                            <div class="stars mr-2">
-                                ${generateStarRating(review.rating)}
-                            </div>
-                        </div>
-                        <p class="text-gray-700">
-                            ${review.text}
-                        </p>
-                    </div>
-                </div>
-            `;
+        function updateReviewDisplay(reviewId, rating, comment) {
+            const reviewElement = document.getElementById(`review-${reviewId}`);
+            if (!reviewElement) return;
             
-            // Insert at the top of the reviews container
-            const firstReview = reviewsContainer.querySelector('.border-t');
-            reviewsContainer.insertBefore(reviewElement, firstReview);
-            
-            // Re-initialize feather icons
-            feather.replace();
-        }
-        
-        function updateUserReviewInDOM(review) {
-            const reviewElement = document.getElementById('user-review-element');
-            if (reviewElement) {
-                const starsContainer = reviewElement.querySelector('.stars');
-                const reviewText = reviewElement.querySelector('p.text-gray-700');
-                
-                starsContainer.innerHTML = generateStarRating(review.rating);
-                reviewText.textContent = review.text;
-                
-                // Re-initialize feather icons
+            // Update stars
+            const starsContainer = reviewElement.querySelector('.stars');
+            if (starsContainer) {
+                starsContainer.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.createElement('i');
+                    star.setAttribute('data-feather', 'star');
+                    star.className = `h-3 w-3 ${i <= rating ? 'fill-current text-yellow-400' : 'text-gray-300'}`;
+                    starsContainer.appendChild(star);
+                }
                 feather.replace();
             }
-        }
-        
-        function generateStarRating(rating) {
-            let stars = '';
-            for (let i = 1; i <= 5; i++) {
-                if (i <= rating) {
-                    stars += '<i data-feather="star" class="h-4 w-4 fill-current"></i>';
+            
+            // Update comment
+            const commentElement = document.getElementById(`review-comment-${reviewId}`);
+            if (commentElement) {
+                if (comment && comment.trim()) {
+                    commentElement.textContent = comment;
+                    commentElement.style.display = 'block';
                 } else {
-                    stars += '<i data-feather="star" class="h-4 w-4"></i>';
+                    commentElement.style.display = 'none';
                 }
             }
-            return stars;
+            
+            // Update edit button data attributes
+            const editBtn = reviewElement.querySelector('.edit-review-btn');
+            if (editBtn) {
+                editBtn.setAttribute('data-rating', rating);
+                editBtn.setAttribute('data-comment', comment || '');
+            }
+        }
+        
+        // Delete review functionality
+        function setupDeleteReviewListeners() {
+            document.querySelectorAll('.delete-review-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const reviewId = this.getAttribute('data-review-id');
+                    if (!confirm('Are you sure you want to delete this review? This action cannot be undone.')) {
+                        return;
+                    }
+                    
+                    try {
+                        const response = await fetch(`/courses/api/review/${reviewId}/delete`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken'),
+                            },
+                            credentials: 'include'
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            // Remove the review element from the page
+                            const reviewElement = document.getElementById(`review-${reviewId}`);
+                            if (reviewElement) {
+                                reviewElement.remove();
+                            }
+                            
+                            // Show success message
+                            if (typeof showToast === 'function') {
+                                showToast(data.message || 'Review deleted successfully!', 'success');
+                            } else {
+                                alert(data.message || 'Review deleted successfully!');
+                            }
+                            
+                            // If no reviews left, show empty state
+                            const reviewsContainer = document.querySelector('#tab-reviews .space-y-4');
+                            if (reviewsContainer && reviewsContainer.children.length === 0) {
+                                reviewsContainer.innerHTML = '<p class="text-gray-500">No reviews yet. Be the first to review this course!</p>';
+                            }
+                        } else {
+                            const data = await response.json();
+                            alert(data.error || 'Failed to delete review');
+                        }
+                    } catch (error) {
+                        console.error('Error deleting review:', error);
+                        alert('An error occurred while deleting the review');
+                    }
+                });
+            });
+        }
+        
+        // Add Review functionality
+        let addSelectedRating = 0;
+        
+        function setupAddStarRating() {
+            const ratingContainer = document.getElementById('add-rating-stars');
+            if (!ratingContainer) return;
+            
+            const starButtons = ratingContainer.querySelectorAll('.add-star-rating-btn');
+            const newButtons = [];
+            
+            starButtons.forEach((btn, index) => {
+                const newBtn = btn.cloneNode(true);
+                newButtons.push(newBtn);
+                btn.parentNode.replaceChild(newBtn, btn);
+            });
+            
+            feather.replace();
+            
+            newButtons.forEach((newBtn, btnIndex) => {
+                const rating = parseInt(newBtn.getAttribute('data-rating'));
+                
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    addSelectedRating = rating;
+                    const ratingInput = document.getElementById('add-selected-rating');
+                    if (ratingInput) {
+                        ratingInput.value = rating;
+                    }
+                    
+                    const allStarButtons = ratingContainer.querySelectorAll('.add-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < rating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('fill-current', 'text-yellow-500');
+                            } else {
+                                icon.classList.remove('fill-current', 'text-yellow-500');
+                                icon.classList.add('text-gray-300');
+                            }
+                        }
+                    });
+                    
+                    // Update rating text
+                    const ratingText = document.getElementById('add-rating-text');
+                    if (ratingText) {
+                        ratingText.textContent = `( ${rating} Star${rating !== 1 ? 's' : ''} )`;
+                        ratingText.classList.remove('hidden');
+                    }
+                    
+                    feather.replace();
+                });
+                
+                newBtn.addEventListener('mouseenter', function() {
+                    const hoverRating = parseInt(this.getAttribute('data-rating'));
+                    const allStarButtons = ratingContainer.querySelectorAll('.add-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < hoverRating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('text-yellow-500');
+                                if (index < addSelectedRating) {
+                                    icon.classList.add('fill-current');
+                                }
+                            } else {
+                                if (index >= addSelectedRating) {
+                                    icon.classList.remove('fill-current', 'text-yellow-500');
+                                    icon.classList.add('text-gray-300');
+                                }
+                            }
+                        }
+                    });
+                    feather.replace();
+                });
+                
+                newBtn.addEventListener('mouseleave', function() {
+                    const allStarButtons = ratingContainer.querySelectorAll('.add-star-rating-btn');
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]');
+                        if (icon) {
+                            if (index < addSelectedRating) {
+                                icon.classList.remove('text-gray-300');
+                                icon.classList.add('fill-current', 'text-yellow-500');
+                            } else {
+                                icon.classList.remove('fill-current', 'text-yellow-500');
+                                icon.classList.add('text-gray-300');
+                            }
+                        }
+                    });
+                    
+                    // Update rating text based on selected rating
+                    const ratingText = document.getElementById('add-rating-text');
+                    if (ratingText && addSelectedRating > 0) {
+                        ratingText.textContent = `( ${addSelectedRating} Star${addSelectedRating !== 1 ? 's' : ''} )`;
+                        ratingText.classList.remove('hidden');
+                    } else if (ratingText && addSelectedRating === 0) {
+                        ratingText.classList.add('hidden');
+                    }
+                    
+                    feather.replace();
+                });
+            });
+        }
+        
+        function showAddReviewModal() {
+            // Check if course is completed
+            {% if enrollment %}
+            {% if not enrollment.completed %}
+            alert('You must complete all lessons before you can add a review. Please complete all lessons in this course first.');
+            return;
+            {% endif %}
+            {% else %}
+            alert('You must be enrolled and complete all lessons before you can add a review.');
+            return;
+            {% endif %}
+            
+            addSelectedRating = 0;
+            const modal = document.getElementById('add-review-modal');
+            const ratingInput = document.getElementById('add-selected-rating');
+            const commentTextarea = document.getElementById('add-review-comment');
+            const ratingText = document.getElementById('add-rating-text');
+            
+            if (modal && ratingInput && commentTextarea) {
+                ratingInput.value = '0';
+                commentTextarea.value = '';
+                modal.classList.remove('hidden');
+                
+                // Reset stars
+                const starButtons = modal.querySelectorAll('.add-star-rating-btn');
+                starButtons.forEach(btn => {
+                    const icon = btn.querySelector('i[data-feather="star"]');
+                    if (icon) {
+                        icon.classList.remove('fill-current', 'text-yellow-500');
+                        icon.classList.add('text-gray-300');
+                    }
+                });
+                
+                // Hide rating text
+                if (ratingText) {
+                    ratingText.classList.add('hidden');
+                    ratingText.textContent = '';
+                }
+                
+                feather.replace();
+                
+                setTimeout(() => {
+                    setupAddStarRating();
+                }, 100);
+            }
+        }
+        
+        function closeAddReviewModal() {
+            const modal = document.getElementById('add-review-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                addSelectedRating = 0;
+            }
+        }
+        
+        // Add Review button
+        document.getElementById('add-review-btn')?.addEventListener('click', showAddReviewModal);
+        document.getElementById('close-add-review-modal')?.addEventListener('click', closeAddReviewModal);
+        document.getElementById('cancel-add-review')?.addEventListener('click', closeAddReviewModal);
+        
+        // Submit add review
+        document.getElementById('submit-add-review')?.addEventListener('click', async function() {
+            if (addSelectedRating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+            
+            const comment = document.getElementById('add-review-comment').value;
+            const submitBtn = this;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            
+            try {
+                const response = await fetch('{% url "add_review_api" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        course_id: {{course.id}},
+                        rating: addSelectedRating,
+                        comment: comment || ''
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    closeAddReviewModal();
+                    // Reload page to show the new review
+                    location.reload();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Failed to submit review');
+                }
+            } catch (error) {
+                console.error('Error submitting review:', error);
+                alert('An error occurred while submitting the review');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Review';
+            }
+        });
+        
+        // Initialize edit review listeners on page load
+        if (document.getElementById('tab-reviews') && !document.getElementById('tab-reviews').classList.contains('hidden')) {
+            setupEditReviewListeners();
+            setupDeleteReviewListeners();
+        }
+        
+        // Setup delete review listeners when Reviews tab is opened
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTab = this.getAttribute('data-tab');
+                if (targetTab === 'reviews') {
+                    setTimeout(() => {
+                        setupDeleteReviewListeners();
+                    }, 100);
+                }
+            });
+        });
+        
+        
+        // Enrollment functionality
+        const enrollBtn = document.querySelector('.enroll-now');
+        if (enrollBtn) {
+            enrollBtn.addEventListener('click', async function() {
+                const courseId = {{course.id}};
+                try {
+                    const response = await fetch(`/courses/api/enroll/${courseId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                        credentials: 'include'
+                    });
+                    
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else if (response.ok) {
+                        const data = await response.json();
+                        alert(data.detail || "Enrolled successfully!");
+                        location.reload();
+                    } else {
+                        const errorData = await response.json();
+                        alert(errorData.detail || "Something went wrong.");
+                    }
+                } catch (err) {
+                    console.error("Enrollment error:", err);
+                    alert("An unexpected error occurred.");
+                }
+            });
         }
     });
-</script>
-
-<script>
-    document.querySelectorAll('.enroll-now').forEach(enrollNowBtn=>{
-        enrollNowBtn.addEventListener('click',async function (event) {
-            await enrollInCourse('{{course.id}}')
-            showToast('Successfully enrolled in the course!')
-            enrollNowBtn.disabled=true
-        });
-    })
-    async function enrollInCourse(courseId) {
-        try {
-            const response = await fetch(`/courses/api/enroll/${courseId}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'), // Required for session-based POST
-                },
-                credentials: 'include'  // Include cookies/session
-            });
-
-            // If Django redirects, manually handle it from `response.url`
-            if (response.redirected) {
-                window.location.href = response.url;
-            } else if (response.ok) {
-                const data = await response.json();
-                alert(data.detail || "Enrolled successfully, but no lessons found.");
-            } else {
-                const errorData = await response.json();
-                alert(errorData.detail || "Something went wrong.");
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
             }
-        } catch (err) {
-            console.error("Enrollment error:", err);
-            alert("An unexpected error occurred.");
         }
+        return cookieValue;
     }
-
 </script>
-
 {% endblock %}

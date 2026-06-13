@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Parent Progress{% endblock %}
+
+{% block content %}
+<main class="flex-1 overflow-y-auto bg-gradient-to-b from-gray-50 via-blue-50/30 to-purple-50/30 p-4 md:p-6">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <section class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Family Learning Progress</h1>
+          <p class="text-sm text-gray-500 mt-1">Monitor your children’s courses, quizzes, assignments, and code challenges from one place.</p>
+        </div>
+        <div class="flex flex-col items-start text-xs text-gray-500 space-y-1">
+          <a href="{% url 'parent-dashboard' %}" class="inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold hover:border-indigo-500">
+            <i data-feather="home" class="h-4 w-4"></i>
+            Parent dashboard
+          </a>
+          <a href="{% url 'parent-link-child' %}" class="inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold hover:border-indigo-500">
+            <i data-feather="user-plus" class="h-4 w-4"></i>
+            Link a child
+          </a>
+        </div>
+      </div>
+      {% if not children_data %}
+      <div class="bg-gradient-to-br from-blue-50 to-white rounded-2xl border border-blue-100 p-6 text-center text-gray-600">
+        <p class="text-lg font-semibold text-gray-800 mb-2">No children linked yet</p>
+        <p class="text-sm mb-4">Link your child’s account to begin tracking quizzes, assignments, and code challenges.</p>
+        <a href="{% url 'parent-link-child' %}" class="inline-flex items-center px-5 py-2 rounded-full bg-indigo-600 text-white text-sm font-semibold shadow-lg hover:opacity-90">
+          <i data-feather="link" class="h-4 w-4 mr-2"></i>
+          Link child account
+        </a>
+      </div>
+      {% endif %}
+    </section>
+    <div class="space-y-6">
+      {% for child in children_data %}
+      <article class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-5">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold text-gray-900">{{ child.student.get_full_name|default:child.student.username }}</h2>
+            <p class="text-xs tracking-wide text-gray-500">@{{ child.student.username }} · Student account</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <a href="{% url 'export-progress-report-student' child.student.id %}" class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-indigo-700 font-semibold hover:border-indigo-400">
+              <i data-feather="download" class="h-4 w-4"></i>
+              Download report
+            </a>
+          </div>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-sm text-gray-500">
+              <p class="font-semibold text-gray-700">Courses</p>
+              <span>{{ child.enrollments.count }} enrolled</span>
+            </div>
+            <div class="space-y-3">
+              {% for enrollment in child.enrollments|slice:":3" %}
+              <div class="rounded-2xl border border-gray-200 bg-slate-50 p-3">
+                <div class="flex items-center justify-between text-[12px] text-gray-500">
+                  <span>{{ enrollment.course.title }}</span>
+                  <span>{{ enrollment.progress|floatformat:0 }}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500" style="width: {{ enrollment.progress }}%"></div>
+                </div>
+              </div>
+              {% empty %}
+              <p class="text-xs text-gray-400">No enrollments yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="rounded-2xl border border-gray-100 p-4">
+            <div class="flex items-center justify-between text-sm text-gray-500 mb-3">
+              <p class="font-semibold text-gray-700">Assignments</p>
+              <span>{{ child.assignments.count|default:"0" }} submitted</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-2">Average score: {{ child.assignments.average }}%</p>
+            {% if child.assignments.latest %}
+            <div class="rounded-2xl bg-gray-50 p-3 text-xs text-gray-600">
+              <p class="font-semibold text-gray-800">{{ child.assignments.latest.assignment.title }}</p>
+              <p>
+                Score: <span class="font-semibold">{{ child.assignments.latest.score|default:"-" }}</span>
+                · {{ child.assignments.latest.submitted_at|date:"M d, Y" }}
+              </p>
+            </div>
+            {% else %}
+            <p class="text-xs text-gray-400">No submissions yet.</p>
+            {% endif %}
+          </div>
+          <div class="rounded-2xl border border-gray-100 p-4 space-y-3">
+            <div class="flex items-center justify-between text-sm text-gray-500">
+              <p class="font-semibold text-gray-700">Quizzes</p>
+              <span>{{ child.quizzes.attempts|default:"0" }} attempts</span>
+            </div>
+            <p class="text-xs text-gray-500">Points earned: {{ child.quizzes.points|default:"0" }}</p>
+            {% if child.quizzes.latest %}
+            <div class="rounded-2xl bg-gray-50 p-3 text-xs text-gray-600">
+              <p class="font-semibold text-gray-800">
+                {% if child.quizzes.latest.quiz.title %}{{ child.quizzes.latest.quiz.title }}{% else %}Quiz attempt{% endif %}
+              </p>
+              <p>
+                {{ child.quizzes.latest.points_earned }} pts · {{ child.quizzes.latest.submitted_at|date:"M d, Y" }}
+              </p>
+            </div>
+            {% endif %}
+            <div class="pt-3 border-t border-gray-200">
+              <p class="text-xs font-semibold text-gray-700">Code challenges</p>
+              <p class="text-xs text-gray-500">
+                {{ child.code.attempts|default:"0" }} attempts · {{ child.code.solved|default:"0" }} solved
+              </p>
+              <p class="text-xs text-gray-500">Best score: {{ child.code.best_score|default:"0" }} pts</p>
+              {% if child.code.latest %}
+              <p class="text-xs text-gray-500">Latest: {{ child.code.latest.challenge.title }} · {{ child.code.latest.score }} pts</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}
+

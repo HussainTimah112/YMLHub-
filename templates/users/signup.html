@@ -1,54 +1,21 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ request.current_lang }}" dir="ltr">
+<html lang="{{ request.current_lang }}" dir="{% if request.current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <title>Sign Up - Young Minds Learners Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/i18next/i18next.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        
-        body {
-            font-family: 'Poppins', sans-serif;
-        }
-        
-        .rtl {
-            direction: rtl;
-            text-align: right;
-        }
-        
-        .ltr {
-            direction: ltr;
-            text-align: left;
-        }
+        body { font-family: 'Poppins', sans-serif; }
+        .rtl { direction: rtl; text-align: right; }
+        .ltr { direction: ltr; text-align: left; }
     </style>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        blue: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                            950: '#172554',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
 </head>
+
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
     <header class="bg-white shadow-md sticky top-0 z-50">
@@ -75,7 +42,6 @@
         </div>
     </header>
 
-
     <!-- Main Content -->
     <main class="container mx-auto px-4 py-8 min-h-screen">
         <div class="max-w-md mx-auto">
@@ -84,65 +50,115 @@
                     <h1 class="text-2xl font-bold text-gray-800" data-i18n="signup.title">Create an Account</h1>
                     <p class="text-gray-600 mt-2" data-i18n="signup.subtitle">Join our learning community</p>
                 </div>
-                
-                <form  method="POST" class="space-y-4">
-                    {% csrf_token %} 
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-4" id="signupForm">
+                    {% csrf_token %}
+
+                    <!-- Non-field errors (e.g. passwords don't match) -->
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-50 text-red-600 text-sm p-3 rounded-md">
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
                     <!-- Username -->
                     <div>
                         <label for="username" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.username">Username</label>
-                        <input type="text" id="username" name="username" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <input type="text" id="username" name="username" value="{{ form.username.value|default_if_none:'' }}" required class="w-full px-3 py-2 border {% if form.username.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1" id="username-requirements">
+                            Username must be at least 6 characters long.
+                        </p>
+                        {% if form.username.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                        {% endif %}
                     </div>
-                    
+
                     <!-- Email -->
                     <div>
                         <label for="email" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.email">Email</label>
-                        <input type="email" id="email" name="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <input type="email" id="email" name="email" value="{{ form.email.value|default_if_none:'' }}" required class="w-full px-3 py-2 border {% if form.email.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        {% if form.email.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                        {% endif %}
                     </div>
-                    
+
                     <!-- Password -->
                     <div>
                         <label for="password" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.password">Password</label>
-                        <input type="password" id="password" name="password" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <input type="password" id="password" name="password" required class="w-full px-3 py-2 border {% if form.password.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1" id="password-requirements">
+                            Password must be at least 8 characters long, contain a capital letter, and a special character.
+                        </p>
+                        {% if form.password.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.password.errors.0 }}</p>
+                        {% endif %}
                     </div>
-                    
-                    <!-- Password Confirmation -->
+
+                    <!-- Confirm Password -->
                     <div>
                         <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.passwordConfirmation">Password Confirmation</label>
-                        <input type="password" id="password_confirmation" name="confirm_password" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <input type="password" id="password_confirmation" name="confirm_password" required class="w-full px-3 py-2 border {% if form.confirm_password.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        {% if form.confirm_password.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.confirm_password.errors.0 }}</p>
+                        {% endif %}
                     </div>
-                    
-                    <!-- Role Selection -->
+
+                    <!-- Role -->
                     <div>
                         <label for="role" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="signup.role">Role</label>
-                        <select id="role" name="role" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="" disabled selected data-i18n="signup.selectRole">Select your role</option>
-                            <option value="instructor" data-i18n="signup.instructor">Instructor</option>
-                            <option value="student" data-i18n="signup.student">Student</option>
-                            <option value="parent" data-i18n="signup.parent">Parent</option>
-                        </select>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.role.errors.0 }}</p>
+                        {% endif %}
                     </div>
-                    
-                    <!-- Terms and Conditions -->
+
+                    <!-- CV Upload (Instructor Only) -->
+                    <div id="cv-upload-section" style="display: none;">
+                        <label for="cv_file" class="block text-sm font-medium text-gray-700 mb-1">CV/Resume (PDF or Word) <span class="text-red-500">*</span></label>
+                        <input type="file" id="cv_file" name="cv_file" accept=".pdf,.doc,.docx" class="w-full px-3 py-2 border {% if form.cv_file.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Upload your CV in PDF or Word format. Maximum file size: 10MB.
+                        </p>
+                        {% if form.cv_file.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.cv_file.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Phone Number (Instructor Only) -->
+                    <div id="phone-number-section" style="display: none;">
+                        <label for="phone_number" class="block text-sm font-medium text-gray-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
+                        <input type="text" id="phone_number" name="phone_number" value="{{ form.phone_number.value|default_if_none:'' }}" placeholder="05XXXXXXXX" maxlength="15" class="w-full px-3 py-2 border {% if form.phone_number.errors %}border-red-500{% else %}border-gray-300{% endif %} rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1" id="phone-requirements">
+                            Phone number must start with 05 and be at least 10 characters.
+                        </p>
+                        {% if form.phone_number.errors %}
+                            <p class="text-red-600 text-sm mt-1">{{ form.phone_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Terms -->
                     <div class="flex items-start">
                         <div class="flex items-center h-5">
                             <input id="terms" name="terms" type="checkbox" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                         </div>
                         <div class="ml-3 text-sm">
                             <label for="terms" class="font-medium text-gray-700">
-                                <span data-i18n="signup.agreeTerms">I agree to the</span> 
+                                <span data-i18n="signup.agreeTerms">I agree to the</span>
                                 <a href="#" class="text-blue-600 hover:text-blue-500" data-i18n="signup.termsLink">Terms and Conditions</a>
                             </label>
                         </div>
                     </div>
-                    
-                    <!-- Submit Button -->
+
+                    <!-- Submit -->
                     <div>
                         <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" data-i18n="signup.createAccount">
                             Create Account
                         </button>
                     </div>
                 </form>
-                
+
                 <!-- Login Link -->
                 <div class="text-center mt-6">
                     <p class="text-sm text-gray-600">
@@ -158,33 +174,31 @@
     <footer class="bg-gray-800 text-white py-8">
         <div class="container mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center">
-                <p class="text-gray-400" data-i18n="footer.copyright">© 2024 Young Minds Learners Hub. All rights reserved.</p>
+                <p class="text-gray-400" data-i18n="footer.copyright">© 2025 Young Minds Learners Hub. All rights reserved.</p>
                 <div class="flex space-x-4 mt-4 md:mt-0">
-                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
-                        <i data-feather="facebook"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
-                        <i data-feather="twitter"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
-                        <i data-feather="instagram"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">
-                        <i data-feather="linkedin"></i>
-                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i data-feather="facebook"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i data-feather="twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i data-feather="instagram"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i data-feather="linkedin"></i></a>
                 </div>
             </div>
         </div>
     </footer>
 
+    <!-- JavaScript -->
     <script>
         const htmlElement = document.documentElement;
         const pageLang = htmlElement.getAttribute('lang');
 
-        // Initialize Feather Icons
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             feather.replace();
             
+            // Language Selection
+            const langOptions = document.querySelectorAll('.lang-option');
+            const currentLang = document.getElementById('current-lang');
+            const langToggle = document.getElementById('language-toggle');
+            const langDropdown = document.getElementById('language-dropdown');
+
             // Initialize i18next
             i18next.init({
                 lng: pageLang,
@@ -192,7 +206,7 @@
                 resources: {
                     en: {
                         translation: {
-                            brand: "YML Hub",
+                            brand: "Young Minds Learners Hub",
                             language: "English",
                             signup: {
                                 title: "Create an Account",
@@ -202,10 +216,6 @@
                                 password: "Password",
                                 passwordConfirmation: "Password Confirmation",
                                 role: "Role",
-                                selectRole: "Select your role",
-                                instructor: "Instructor",
-                                student: "Student",
-                                parent: "Parent",
                                 agreeTerms: "I agree to the",
                                 termsLink: "Terms and Conditions",
                                 createAccount: "Create Account",
@@ -213,7 +223,7 @@
                                 login: "Log in"
                             },
                             footer: {
-                                copyright: "© 2023 Young Minds Learners Hub. All rights reserved."
+                                copyright: "© 2025 Young Minds Learners Hub. All rights reserved."
                             }
                         }
                     },
@@ -223,24 +233,20 @@
                             language: "العربية",
                             signup: {
                                 title: "إنشاء حساب",
-                                subtitle: "انضم إلى مجتمع التعلم لدينا",
+                                subtitle: "انضم إلى مجتمعنا التعليمي",
                                 username: "اسم المستخدم",
                                 email: "البريد الإلكتروني",
                                 password: "كلمة المرور",
                                 passwordConfirmation: "تأكيد كلمة المرور",
                                 role: "الدور",
-                                selectRole: "اختر دورك",
-                                instructor: "مدرس",
-                                student: "طالب",
-                                parent: "ولي أمر",
                                 agreeTerms: "أوافق على",
                                 termsLink: "الشروط والأحكام",
                                 createAccount: "إنشاء حساب",
-                                alreadyHaveAccount: "هل لديك حساب بالفعل؟",
+                                alreadyHaveAccount: "لديك حساب بالفعل؟",
                                 login: "تسجيل الدخول"
                             },
                             footer: {
-                                copyright: "© 2023 مركز تعلم العقول الشابة. جميع الحقوق محفوظة."
+                                copyright: "© 2025 مركز تعلم العقول الشابة. جميع الحقوق محفوظة."
                             }
                         }
                     }
@@ -250,43 +256,49 @@
             });
             
             // Language Dropdown Toggle
-            const langToggle = document.getElementById('language-toggle');
-            const langDropdown = document.getElementById('language-dropdown');
-            
-            langToggle.addEventListener('click', function() {
-                langDropdown.classList.toggle('hidden');
-            });
+            if (langToggle) {
+                langToggle.addEventListener('click', function() {
+                    langDropdown.classList.toggle('hidden');
+                });
+            }
             
             // Close dropdown when clicking outside
             document.addEventListener('click', function(event) {
-                if (!langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
+                if (langToggle && langDropdown && !langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
                     langDropdown.classList.add('hidden');
                 }
             });
             
             // Language Selection
-            const langOptions = document.querySelectorAll('.lang-option');
-            const currentLang = document.getElementById('current-lang');
-            const htmlElement = document.documentElement;
-            
             langOptions.forEach(option => {
                 option.addEventListener('click', function(e) {
                     e.preventDefault();
                     const lang = this.getAttribute('data-lang');
                     i18next.changeLanguage(lang, function() {
                         updateContent();
-                        langDropdown.classList.add('hidden');
+                        if (langDropdown) {
+                            langDropdown.classList.add('hidden');
+                        }
                         
                         // Update direction based on language
                         if (lang === 'ar') {
                             htmlElement.setAttribute('dir', 'rtl');
+                            htmlElement.setAttribute('lang', 'ar');
                             document.body.classList.add('rtl');
                             document.body.classList.remove('ltr');
                         } else {
                             htmlElement.setAttribute('dir', 'ltr');
+                            htmlElement.setAttribute('lang', 'en');
                             document.body.classList.add('ltr');
                             document.body.classList.remove('rtl');
                         }
+                        fetch(`/set-language/?lang=${lang}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                console.log(data.message);
+                                // Reload page to apply RTL changes
+                                window.location.reload();
+                            });
                     });
                 });
             });
@@ -296,25 +308,206 @@
                 const elements = document.querySelectorAll('[data-i18n]');
                 elements.forEach(element => {
                     const key = element.getAttribute('data-i18n');
-                    element.textContent = i18next.t(key);
+                    const translation = i18next.t(key);
+                    if (translation && translation !== key) {
+                        element.textContent = translation;
+                    }
                 });
-            }
-            
-            // Form validation
-            const form = document.querySelector('form');
-            const password = document.getElementById('password');
-            const passwordConfirmation = document.getElementById('password_confirmation');
-            
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
                 
-                // Check if passwords match
-                if (password.value !== passwordConfirmation.value) {
+                // Update placeholders
+                const inputElements = document.querySelectorAll('[data-i18n-placeholder]');
+                inputElements.forEach(element => {
+                    const key = element.getAttribute('data-i18n-placeholder');
+                    element.placeholder = i18next.t(key);
+                });
+                
+                // Update current language display
+                if (currentLang) {
+                    currentLang.textContent = i18next.t('language');
+                }
+            }
+
+            // Basic front-end length validation
+            const form = document.getElementById('signupForm');
+            const username = document.getElementById('username');
+            const password = document.getElementById('password');
+            const confirm = document.getElementById('password_confirmation');
+            const roleSelect = document.getElementById('role-select');
+            const cvSection = document.getElementById('cv-upload-section');
+            const phoneSection = document.getElementById('phone-number-section');
+            const cvFile = document.getElementById('cv_file');
+            const phoneNumber = document.getElementById('phone_number');
+            const phoneRequirements = document.getElementById('phone-requirements');
+
+            // Show/hide instructor-specific fields based on role
+            function toggleInstructorFields() {
+                const role = roleSelect.value;
+                if (role === 'instructor') {
+                    cvSection.style.display = 'block';
+                    phoneSection.style.display = 'block';
+                    cvFile.setAttribute('required', 'required');
+                    phoneNumber.setAttribute('required', 'required');
+                } else {
+                    cvSection.style.display = 'none';
+                    phoneSection.style.display = 'none';
+                    cvFile.removeAttribute('required');
+                    phoneNumber.removeAttribute('required');
+                }
+            }
+
+            // Initial toggle
+            toggleInstructorFields();
+            
+            // Toggle on role change
+            roleSelect.addEventListener('change', toggleInstructorFields);
+
+            // Real-time username validation feedback
+            const usernameRequirements = document.getElementById('username-requirements');
+            
+            username.addEventListener('input', function() {
+                const user = username.value;
+                
+                if (user.length < 6) {
+                    usernameRequirements.textContent = 'Username must be at least 6 characters long. (' + user.length + '/6)';
+                    usernameRequirements.className = 'text-gray-500 text-xs mt-1';
+                } else {
+                    usernameRequirements.textContent = 'Username meets the requirement.';
+                    usernameRequirements.className = 'text-green-600 text-xs mt-1';
+                }
+            });
+
+            // Real-time password validation feedback
+            const passwordRequirements = document.getElementById('password-requirements');
+            
+            password.addEventListener('input', function() {
+                const pwd = password.value;
+                const requirements = [];
+                
+                if (pwd.length < 8) {
+                    requirements.push('At least 8 characters');
+                }
+                if (!/[A-Z]/.test(pwd)) {
+                    requirements.push('One capital letter');
+                }
+                if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) {
+                    requirements.push('One special character');
+                }
+                
+                if (requirements.length > 0) {
+                    passwordRequirements.textContent = 'Password must contain: ' + requirements.join(', ') + '.';
+                    passwordRequirements.className = 'text-gray-500 text-xs mt-1';
+                } else {
+                    passwordRequirements.textContent = 'Password meets all requirements.';
+                    passwordRequirements.className = 'text-green-600 text-xs mt-1';
+                }
+            });
+
+            // Real-time phone number validation feedback
+            phoneNumber.addEventListener('input', function() {
+                const phone = phoneNumber.value.trim();
+                
+                if (phone.length === 0) {
+                    phoneRequirements.textContent = 'Phone number must start with 05 and be at least 10 characters.';
+                    phoneRequirements.className = 'text-gray-500 text-xs mt-1';
+                } else if (!phone.startsWith('05')) {
+                    phoneRequirements.textContent = 'Phone number must start with 05.';
+                    phoneRequirements.className = 'text-red-600 text-xs mt-1';
+                } else if (phone.length < 10) {
+                    phoneRequirements.textContent = 'Phone number must be at least 10 characters. (' + phone.length + '/10)';
+                    phoneRequirements.className = 'text-orange-600 text-xs mt-1';
+                } else if (!/^05\d{8,}$/.test(phone)) {
+                    phoneRequirements.textContent = 'Phone number must contain only digits after 05.';
+                    phoneRequirements.className = 'text-red-600 text-xs mt-1';
+                } else {
+                    phoneRequirements.textContent = 'Phone number meets the requirements.';
+                    phoneRequirements.className = 'text-green-600 text-xs mt-1';
+                }
+            });
+
+            // CV file validation
+            cvFile.addEventListener('change', function() {
+                const file = cvFile.files[0];
+                if (file) {
+                    const fileExt = file.name.split('.').pop().toLowerCase();
+                    const validExtensions = ['pdf', 'doc', 'docx'];
+                    const maxSize = 10 * 1024 * 1024; // 10MB
+                    
+                    if (!validExtensions.includes(fileExt)) {
+                        alert('Invalid file type. Please upload a PDF or Word document (.pdf, .doc, .docx).');
+                        cvFile.value = '';
+                        return;
+                    }
+                    
+                    if (file.size > maxSize) {
+                        alert('File size exceeds 10MB. Please upload a smaller file.');
+                        cvFile.value = '';
+                        return;
+                    }
+                }
+            });
+
+            form.addEventListener('submit', function (e) {
+                if (username.value.length < 6) {
+                    e.preventDefault();
+                    alert('Username must be at least 6 characters long.');
+                    return;
+                }
+                if (password.value.length < 8) {
+                    e.preventDefault();
+                    alert('Password must be at least 8 characters long.');
+                    return;
+                }
+                if (!/[A-Z]/.test(password.value)) {
+                    e.preventDefault();
+                    alert('Password must contain at least one capital letter.');
+                    return;
+                }
+                if (!/[!@#$%^&*(),.?":{}|<>]/.test(password.value)) {
+                    e.preventDefault();
+                    alert('Password must contain at least one special character.');
+                    return;
+                }
+                if (password.value !== confirm.value) {
+                    e.preventDefault();
                     alert('Passwords do not match!');
                     return;
                 }
-                
-                form.submit();
+
+                // Validate instructor-specific fields
+                if (roleSelect.value === 'instructor') {
+                    const phone = phoneNumber.value.trim();
+                    if (!phone) {
+                        e.preventDefault();
+                        alert('Phone number is required for instructors.');
+                        phoneNumber.focus();
+                        return;
+                    }
+                    if (!phone.startsWith('05')) {
+                        e.preventDefault();
+                        alert('Phone number must start with 05.');
+                        phoneNumber.focus();
+                        return;
+                    }
+                    if (phone.length < 10) {
+                        e.preventDefault();
+                        alert('Phone number must be at least 10 characters.');
+                        phoneNumber.focus();
+                        return;
+                    }
+                    if (!/^05\d{8,}$/.test(phone)) {
+                        e.preventDefault();
+                        alert('Phone number must contain only digits after 05.');
+                        phoneNumber.focus();
+                        return;
+                    }
+                    
+                    if (!cvFile.files || cvFile.files.length === 0) {
+                        e.preventDefault();
+                        alert('CV file is required for instructors.');
+                        cvFile.focus();
+                        return;
+                    }
+                }
             });
         });
     </script>

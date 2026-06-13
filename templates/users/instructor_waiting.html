@@ -1,0 +1,107 @@
+{% extends "base/base.html" %}
+{% block title %}Waiting for Approval{% endblock %}
+{% block content %}
+<div class="fixed inset-0 bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center z-50">
+    <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Header Section with Gradient -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-12 text-center">
+                <div class="mx-auto flex items-center justify-center h-24 w-24 rounded-full bg-white/20 backdrop-blur-sm mb-6">
+                    <svg class="h-14 w-14 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-3">
+                    Please Wait for Approval
+                </h2>
+                <p class="text-xl text-blue-100">
+                    Your instructor account is pending admin review
+                </p>
+            </div>
+            
+            <!-- Content Section -->
+            <div class="px-8 py-10 space-y-8">
+                <!-- Welcome Message -->
+                <div class="text-center">
+                    <p class="text-2xl text-gray-800 mb-2">
+                        Hello <span class="font-bold text-blue-600">{{ instructor.username }}</span>!
+                    </p>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Your instructor account has been created successfully. 
+                        The administrator has been notified and will review your account soon.
+                    </p>
+                </div>
+                
+                <!-- Info Card -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 rounded-lg p-6 shadow-md">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-full bg-blue-500">
+                                <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">What happens next?</h3>
+                            <p class="text-base text-gray-700 leading-relaxed">
+                                Once the administrator approves your account, you'll be able to create and manage courses. 
+                                You'll be automatically redirected when your account is approved.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Indicator -->
+                <div class="flex items-center justify-center space-x-2 text-gray-600">
+                    <div class="flex space-x-1">
+                        <div class="h-2 w-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                        <div class="h-2 w-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        <div class="h-2 w-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                    </div>
+                    <span class="text-sm font-medium">Waiting for admin approval...</span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                    <button onclick="location.reload()" class="flex-1 flex items-center justify-center py-4 px-6 border border-transparent rounded-xl shadow-lg text-base font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Check Status
+                    </button>
+                    <a href="{% url 'logout' %}" class="flex-1 flex items-center justify-center py-4 px-6 border-2 border-gray-300 rounded-xl shadow-md text-base font-semibold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+    .animate-bounce {
+        animation: bounce 1.4s infinite;
+    }
+</style>
+
+<script>
+    // Auto-refresh every 10 seconds to check if permission was granted
+    setInterval(function() {
+        location.reload();
+    }, 10000); // Check every 10 seconds
+</script>
+{% endblock %}
+
+

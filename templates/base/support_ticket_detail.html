@@ -1,0 +1,112 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Ticket #{{ ticket.ticket_number }} - YML Hub{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="mb-6">
+        <a href="{% url 'support_ticket_list' %}" class="text-indigo-600 hover:text-indigo-800 font-medium mb-4 inline-flex items-center">
+            <i data-feather="arrow-left" class="h-4 w-4 mr-2"></i>
+            Back to Tickets
+        </a>
+        <div class="flex items-center justify-between mt-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ ticket.subject }}</h1>
+                <div class="flex items-center space-x-3">
+                    <span class="px-3 py-1 text-sm font-medium rounded-full {% if ticket.status == 'open' %}bg-yellow-100 text-yellow-700{% elif ticket.status == 'in_progress' %}bg-blue-100 text-blue-700{% elif ticket.status == 'resolved' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ ticket.get_status_display }}
+                    </span>
+                    <span class="px-3 py-1 text-sm font-medium rounded-full {% if ticket.priority == 'urgent' %}bg-red-100 text-red-700{% elif ticket.priority == 'high' %}bg-orange-100 text-orange-700{% elif ticket.priority == 'medium' %}bg-yellow-100 text-yellow-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ ticket.get_priority_display }}
+                    </span>
+                    <span class="text-sm text-gray-600">#{{ ticket.ticket_number }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Details -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b border-gray-200">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">Issue Type</p>
+                <p class="font-medium text-gray-800">{{ ticket.get_ticket_type_display }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 mb-1">Created</p>
+                <p class="font-medium text-gray-800">{{ ticket.created_at|date:"F d, Y g:i A" }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 mb-1">Last Updated</p>
+                <p class="font-medium text-gray-800">{{ ticket.updated_at|date:"F d, Y g:i A" }}</p>
+            </div>
+            {% if ticket.resolved_at %}
+            <div>
+                <p class="text-sm text-gray-500 mb-1">Resolved</p>
+                <p class="font-medium text-gray-800">{{ ticket.resolved_at|date:"F d, Y g:i A" }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Description</h3>
+            <div class="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-wrap">{{ ticket.description }}</div>
+        </div>
+
+        <!-- Attachments -->
+        {% if attachments %}
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Attachments</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for attachment in attachments %}
+                <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                    <div class="flex items-center space-x-3">
+                        {% if attachment.file_name|lower|slice:"-4:" == '.jpg' or attachment.file_name|lower|slice:"-4:" == '.png' or attachment.file_name|lower|slice:"-5:" == '.jpeg' or attachment.file_name|lower|slice:"-4:" == '.gif' %}
+                        <i data-feather="image" class="h-8 w-8 text-indigo-600"></i>
+                        {% elif attachment.file_name|lower|slice:"-4:" == '.pdf' %}
+                        <i data-feather="file-text" class="h-8 w-8 text-red-600"></i>
+                        {% else %}
+                        <i data-feather="file" class="h-8 w-8 text-gray-600"></i>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ attachment.file_name }}</p>
+                            <p class="text-xs text-gray-500">{{ attachment.file_size|filesizeformat }}</p>
+                        </div>
+                        <a href="{{ attachment.file.url }}" target="_blank" class="px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-200 transition-colors">
+                            View
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Admin Response -->
+        {% if ticket.admin_response %}
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 rounded-lg p-4">
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Admin Response</h3>
+            <div class="text-gray-700 whitespace-pre-wrap">{{ ticket.admin_response }}</div>
+            {% if ticket.resolved_by %}
+            <p class="text-sm text-gray-600 mt-3">
+                Resolved by: <span class="font-medium">{{ ticket.resolved_by.get_full_name|default:ticket.resolved_by.username }}</span>
+            </p>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-4">
+            <p class="text-yellow-800">This ticket is awaiting admin response. We'll get back to you soon!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+</script>
+{% endblock %}
+

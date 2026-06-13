@@ -1,0 +1,236 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Connected Parents{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-purple-50 py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header Section -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-12 w-12 rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center shadow-lg">
+          <i data-feather="users" class="h-6 w-6 text-white"></i>
+        </div>
+        <div>
+          <p class="text-sm text-purple-600 dark:text-purple-400 font-semibold uppercase tracking-wide" data-i18n="student_link.my_courses">My Courses</p>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mt-1" data-i18n="student_link.title">Connected Parents</h1>
+        </div>
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mt-2 max-w-2xl" data-i18n="student_link.subtitle">View the parents who are connected to monitor your learning progress.</p>
+    </div>
+
+
+    <div class="max-w-4xl mx-auto">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-6 md:p-8 backdrop-blur-sm">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div class="h-8 w-8 rounded-lg bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
+              <i data-feather="users" class="h-4 w-4 text-white"></i>
+            </div>
+            <span data-i18n="student_link.connected_parents">Connected Parents</span>
+          </h3>
+          {% if linked_parents %}
+          <span class="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-gray-900 dark:text-purple-100 text-sm font-bold shadow-sm">
+            {{ linked_parents|length }} {% if linked_parents|length == 1 %}Parent{% else %}Parents{% endif %}
+          </span>
+          {% endif %}
+        </div>
+        
+        {% if linked_parents %}
+        <div class="space-y-3">
+          {% for link in linked_parents %}
+          {% if forloop.counter0|divisibleby:"4" %}
+            {% comment %}Blue/Cyan theme{% endcomment %}
+            <div class="flex items-center p-5 rounded-xl border border-blue-200 dark:border-blue-700 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group cursor-pointer">
+              {% if link.parent.userprofile %}
+                <div class="relative flex-shrink-0">
+                  <img src="{{ link.parent.userprofile.avatar_url }}" alt="{{ link.parent.username }}" class="h-16 w-16 rounded-full object-cover border-3 border-blue-300 dark:border-blue-600 group-hover:border-blue-500 dark:group-hover:border-blue-400 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% else %}
+                <div class="relative flex-shrink-0">
+                  <div class="h-16 w-16 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
+                    {{ link.parent.username|first|upper }}
+                  </div>
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% endif %}
+              <div class="ml-5 flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-bold text-gray-900 dark:text-white text-lg group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{{ link.parent.username }}</p>
+                  <span class="px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <i data-feather="check-circle" class="h-3.5 w-3.5"></i>
+                    Connected
+                  </span>
+                </div>
+                <div class="flex items-center gap-4 mt-2 flex-wrap">
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="clock" class="h-3.5 w-3.5"></i>
+                    <span>Linked {{ link.created_at|timesince }} ago</span>
+                  </p>
+                  {% if link.parent.email %}
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="mail" class="h-3.5 w-3.5"></i>
+                    <span class="truncate">{{ link.parent.email }}</span>
+                  </p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% elif forloop.counter0|add:"-1"|divisibleby:"4" %}
+            {% comment %}Purple/Pink theme{% endcomment %}
+            <div class="flex items-center p-5 rounded-xl border border-purple-200 dark:border-purple-700 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 hover:border-purple-400 dark:hover:border-purple-500 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group cursor-pointer">
+              {% if link.parent.userprofile %}
+                <div class="relative flex-shrink-0">
+                  <img src="{{ link.parent.userprofile.avatar_url }}" alt="{{ link.parent.username }}" class="h-16 w-16 rounded-full object-cover border-3 border-purple-300 dark:border-purple-600 group-hover:border-purple-500 dark:group-hover:border-purple-400 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% else %}
+                <div class="relative flex-shrink-0">
+                  <div class="h-16 w-16 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
+                    {{ link.parent.username|first|upper }}
+                  </div>
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% endif %}
+              <div class="ml-5 flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-bold text-gray-900 dark:text-white text-lg group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{{ link.parent.username }}</p>
+                  <span class="px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <i data-feather="check-circle" class="h-3.5 w-3.5"></i>
+                    Connected
+                  </span>
+                </div>
+                <div class="flex items-center gap-4 mt-2 flex-wrap">
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="clock" class="h-3.5 w-3.5"></i>
+                    <span>Linked {{ link.created_at|timesince }} ago</span>
+                  </p>
+                  {% if link.parent.email %}
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="mail" class="h-3.5 w-3.5"></i>
+                    <span class="truncate">{{ link.parent.email }}</span>
+                  </p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% elif forloop.counter0|add:"-2"|divisibleby:"4" %}
+            {% comment %}Emerald/Teal theme{% endcomment %}
+            <div class="flex items-center p-5 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group cursor-pointer">
+              {% if link.parent.userprofile %}
+                <div class="relative flex-shrink-0">
+                  <img src="{{ link.parent.userprofile.avatar_url }}" alt="{{ link.parent.username }}" class="h-16 w-16 rounded-full object-cover border-3 border-emerald-300 dark:border-emerald-600 group-hover:border-emerald-500 dark:group-hover:border-emerald-400 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% else %}
+                <div class="relative flex-shrink-0">
+                  <div class="h-16 w-16 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
+                    {{ link.parent.username|first|upper }}
+                  </div>
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% endif %}
+              <div class="ml-5 flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-bold text-gray-900 dark:text-white text-lg group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{{ link.parent.username }}</p>
+                  <span class="px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <i data-feather="check-circle" class="h-3.5 w-3.5"></i>
+                    Connected
+                  </span>
+                </div>
+                <div class="flex items-center gap-4 mt-2 flex-wrap">
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="clock" class="h-3.5 w-3.5"></i>
+                    <span>Linked {{ link.created_at|timesince }} ago</span>
+                  </p>
+                  {% if link.parent.email %}
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="mail" class="h-3.5 w-3.5"></i>
+                    <span class="truncate">{{ link.parent.email }}</span>
+                  </p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% else %}
+            {% comment %}Orange/Amber theme{% endcomment %}
+            <div class="flex items-center p-5 rounded-xl border border-orange-200 dark:border-orange-700 bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 hover:border-orange-400 dark:hover:border-orange-500 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 group cursor-pointer">
+              {% if link.parent.userprofile %}
+                <div class="relative flex-shrink-0">
+                  <img src="{{ link.parent.userprofile.avatar_url }}" alt="{{ link.parent.username }}" class="h-16 w-16 rounded-full object-cover border-3 border-orange-300 dark:border-orange-600 group-hover:border-orange-500 dark:group-hover:border-orange-400 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% else %}
+                <div class="relative flex-shrink-0">
+                  <div class="h-16 w-16 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
+                    {{ link.parent.username|first|upper }}
+                  </div>
+                  <div class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-green-500 border-3 border-white dark:border-gray-800 flex items-center justify-center shadow-md">
+                    <i data-feather="check" class="h-3.5 w-3.5 text-white"></i>
+                  </div>
+                </div>
+              {% endif %}
+              <div class="ml-5 flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-bold text-gray-900 dark:text-white text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">{{ link.parent.username }}</p>
+                  <span class="px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <i data-feather="check-circle" class="h-3.5 w-3.5"></i>
+                    Connected
+                  </span>
+                </div>
+                <div class="flex items-center gap-4 mt-2 flex-wrap">
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="clock" class="h-3.5 w-3.5"></i>
+                    <span>Linked {{ link.created_at|timesince }} ago</span>
+                  </p>
+                  {% if link.parent.email %}
+                  <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
+                    <i data-feather="mail" class="h-3.5 w-3.5"></i>
+                    <span class="truncate">{{ link.parent.email }}</span>
+                  </p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+          <div class="text-center py-16">
+            <div class="mx-auto h-20 w-20 rounded-2xl bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/30 dark:to-blue-900/30 flex items-center justify-center mb-6 shadow-lg">
+              <i data-feather="users" class="h-10 w-10 text-purple-500 dark:text-purple-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2" data-i18n="student_link.no_parents">No connected parents</h3>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 max-w-md mx-auto" data-i18n="student_link.no_parents_description">When a parent is approved and connected to your account, they will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  });
+</script>
+{% endblock %}
+

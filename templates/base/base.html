@@ -1,21 +1,1923 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ request.current_lang }}" dir="ltr">
+<html lang="{{ request.current_lang }}" dir="{% if request.current_lang == 'ar' %}rtl{% else %}ltr{% endif %}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %} - Young Minds Learners Hub</title>
+    <title{% block title_attrs %}{% endblock %}>{% block title %}{% endblock %} - Young Minds Learners Hub</title>
     <link href="{% static '/css/style.css' %}" rel="stylesheet">
+    <script>
+        // Configure Tailwind for dark mode and RTL support
+        tailwind.config = {
+            darkMode: 'class',
+        }
+        
+        // RTL utility function
+        function getRTLValue(ltrValue, rtlValue) {
+            return document.documentElement.dir === 'rtl' ? rtlValue : ltrValue;
+        }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/i18next/i18next.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script>
+        document.documentElement.classList.remove('dark');
+        localStorage.removeItem('theme');
+    </script>
+    
+    <!-- Early Translation Script - Runs immediately to prevent flash -->
+    <script>
+        (function() {
+            // Translation resources
+            const translations = {
+                en: {
+                    brand: "YML Hub",
+                    language: "English",
+                    nav: {
+                        dashboard: "Dashboard",
+                        courses: "Courses",
+                        wishlist: "Wishlist",
+                        support: "Support",
+                        assignments: "Assignments",
+                        quizzes: "Quizzes",
+                        link_requests: "Connected Parents",
+                        my_courses: "My Courses",
+                        code_challenges: "Code Challenges",
+                        create_course: "Create Course",
+                        course_manager: "Course Manager",
+                        student_progress: "Student Progress",
+                        student_results: "Student Results"
+                    },
+                    search: {
+                        placeholder: "Search for courses..."
+                    },
+                    user: {
+                        profile: "Profile",
+                        logout: "Logout"
+                    },
+                    chat: {
+                        title: "Chat"
+                    },
+                    dashboard: {
+                        achievements_title: "Your Achievements",
+                        badgesEarned: "Badges Earned",
+                        achievements: {
+                            first_step: "First Step",
+                            fast_learner: "Fast Learner",
+                            knowledge_seeker: "Knowledge Seeker",
+                            master_student: "Master Student",
+                            learning_champion: "Learning Champion",
+                            completed_first_lesson: "Completed your first lesson",
+                            complete_first_lesson: "Complete your first lesson",
+                            completed_5_lessons: "Completed 5 lessons",
+                            complete_5_lessons: "Complete 5 lessons",
+                            completed_10_lessons: "Completed 10 lessons",
+                            complete_10_lessons: "Complete 10 lessons",
+                            completed_25_lessons: "Completed 25 lessons",
+                            complete_25_lessons: "Complete 25 lessons",
+                            completed_50_lessons: "Completed 50 lessons",
+                            complete_50_lessons: "Complete 50 lessons",
+                            completed: "completed"
+                        }
+                    },
+                    course: {
+                        preview: "Preview",
+                        published: "Published",
+                        unpublished: "Unpublished",
+                        add_lesson_first: "Add at least one lesson first",
+                        complete_general_first: "Complete General section first",
+                        fix_errors: "Please fix the following errors:",
+                        general_section_required: "General Section Required",
+                        fill_general_fields: "Please fill in the Course title and Course description fields in the General section before accessing other sections.",
+                        course_image: "Course image",
+                        current_image: "Current image:",
+                        course_title: "Course title",
+                        course_description: "Course description",
+                        language: "Language",
+                        status: "Status",
+                        level: "Level",
+                        learning_points: "Learning points",
+                        save_changes: "Save Changes",
+                        create_course: "Create Course",
+                        preview_course: "Preview Course",
+                        course_lessons: "Course Lessons",
+                        manage_lessons: "Manage your course lessons. Each lesson should have a title, content paragraph, video, and optional PDF.",
+                        add_lesson: "Add Lesson",
+                        add_new_lesson: "Add New Lesson",
+                        lesson_title: "Lesson Title *",
+                        lesson_content: "Lesson Content (One Paragraph) *",
+                        code_snippets: "Code Snippets (Optional)",
+                        code_functionality: "Code Functionality/Explanation (Optional)",
+                        video: "Video (Optional)",
+                        video_instruction: "Choose either a video URL (YouTube) or upload a video file (optional)",
+                        video_url: "Video URL (YouTube link)",
+                        or: "OR",
+                        upload_video_file: "Upload Video File",
+                        pdf_download: "PDF Download (Optional)",
+                        cancel: "Cancel",
+                        lessons: "Lessons",
+                        lesson: "Lesson",
+                        no_lessons_yet: "No lessons yet.",
+                        add_first_lesson: "Add your first lesson using the form above.",
+                        save_course_first: "Please save the course first before adding lessons.",
+                        go_to_general: "Go to General tab to create the course",
+                        assignments_quizzes: "Assignments & Quizzes",
+                        create_assignments_quizzes: "Create assignments and quizzes for your lessons.",
+                        add_assignment: "Add Assignment",
+                        add_quiz: "Add Quiz",
+                        create_assignments_desc: "Create assignments for your lessons. Assignments can be file uploads or multiple choice quizzes.",
+                        add_new_assignment: "Add New Assignment",
+                        select_lesson: "Select Lesson *",
+                        select_lesson_option: "-- Select a lesson --",
+                        assignment_title: "Assignment Title *",
+                        assignment_type: "Assignment Type *",
+                        file_upload: "File Upload (Students upload PDF)",
+                        multiple_choice_quiz: "Multiple Choice Quiz",
+                        instructions: "Instructions",
+                        instructor_pdf: "Instructor PDF (Optional)",
+                        upload_pdf_reference: "Upload a PDF file that students can reference",
+                        select_quiz: "Select Quiz",
+                        select_quiz_option: "-- Select a quiz --",
+                        select_quiz_from_lesson: "Select a quiz from the selected lesson",
+                        due_date: "Due Date *",
+                        max_score: "Max Score",
+                        existing_assignments: "Existing Assignments",
+                        lesson_label: "Lesson:",
+                        type_label: "Type:",
+                        due_label: "Due:",
+                        assignment: "Assignment",
+                        no_assignments_yet: "No assignments yet.",
+                        add_first_assignment: "Add your first assignment using the form above.",
+                        create_quizzes_desc: "Create quizzes for your lessons with time limits and multiple choice questions.",
+                        add_new_quiz: "Add New Quiz",
+                        quiz_title: "Quiz Title *",
+                        quiz_description: "Quiz Description (Optional)",
+                        time_limit: "Time Limit (minutes) *",
+                        quiz_status: "Quiz Status",
+                        active: "Active",
+                        inactive: "Inactive",
+                        questions: "Questions",
+                        add_question: "Add Question",
+                        existing_quizzes: "Existing Quizzes",
+                        time_limit_label: "Time Limit:",
+                        minutes: "minutes",
+                        status_label: "Status:",
+                        quiz: "Quiz",
+                        no_quizzes_yet: "No quizzes yet.",
+                        add_first_quiz: "Add your first quiz using the form above.",
+                        add_lesson_before_assignments: "Please add at least one lesson before creating assignments or quizzes.",
+                        go_to_lessons: "Go to Lessons tab to add a lesson",
+                        content: "Content:",
+                        code_snippets_label: "Code Snippets:",
+                        functionality: "Functionality:",
+                        video_label: "Video:",
+                        video_file: "Video File:",
+                        pdf_label: "PDF:",
+                        download_pdf: "Download PDF",
+                        save_quiz: "Save Quiz",
+                        save_assignment: "Save Assignment",
+                        general: "General",
+                        lessons: "Lessons",
+                        add_assignment: "Add Assignment",
+                        quizzes: "Quizzes",
+                        course_name: "Course Name",
+                        edit_description: "Edit your course details and content",
+                        create_description: "Create a new course for your students",
+                        new_course_label: "New Course",
+                        outcomes_title: "Outcomes",
+                        outcomes_subtitle: "What You'll Learn",
+                        outcomes_instruction: "Enter key learning points separated by semicolons (;). These will appear in the course outcomes.",
+                        outcomes_label: "Learning points",
+                        choose_file: "Choose File",
+                        no_file_chosen: "No file chosen",
+                        challenges: "Challenges",
+                        edit_assignment: "Edit Assignment",
+                        update_assignment: "Update Assignment"
+                    },
+                    student_progress: {
+                        title: "Student Progress Dashboard",
+                        subtitle: "Track and monitor student progress across all courses",
+                        total_students: "Total Students",
+                        active_learners: "Active learners",
+                        total_enrollments: "Total Enrollments",
+                        course_enrollments: "Course enrollments",
+                        completed_courses: "Completed Courses",
+                        successfully_finished: "Successfully finished",
+                        in_progress: "In Progress",
+                        currently_learning: "Currently learning",
+                        filter_search: "Filter & Search",
+                        course_label: "Course",
+                        course_all: "All Courses",
+                        student_label: "Student",
+                        student_all: "All Students",
+                        search_label: "Search",
+                        search_placeholder: "Name, username, or email...",
+                        apply_filters: "Apply Filters",
+                        clear_filters: "Clear Filters",
+                        details_title: "Student Progress Details",
+                        results: "Result",
+                        progress_label: "Progress",
+                        lessons: "Lessons",
+                        completed_badge: "Completed",
+                        in_progress_badge: "In Progress",
+                        report: "Report",
+                        view: "View",
+                        no_data: "No Progress Data Found",
+                        try_filters: "Try adjusting your filters or check back later.",
+                        notifications_title: "Recent Notifications",
+                        notifications_desc: "Challenge completion alerts from your courses.",
+                        latest: "latest",
+                        no_notifications: "No challenge notifications yet."
+                    },
+                    student_link: {
+                        my_courses: "My Courses",
+                        title: "Connected Parents",
+                        subtitle: "View the parents who are connected to monitor your learning progress.",
+                        connected_parents: "Connected Parents",
+                        no_parents: "No connected parents",
+                        no_parents_description: "When a parent is approved and connected to your account, they will appear here."
+                    },
+                    student_my_courses: {
+                        title: "My Courses",
+                        subtitle: "View all courses you are enrolled in",
+                        tab_courses: "Courses",
+                        tab_code_challenges: "Code Challenges",
+                        no_courses_title: "No Enrolled Courses",
+                        no_courses_description: "You haven't enrolled in any courses yet. Start exploring available courses!",
+                        browse_courses: "Browse Courses",
+                        status_completed: "Completed",
+                        status_enrolled: "Enrolled",
+                        review_course: "Review Course",
+                        continue_learning: "Continue Learning",
+                        instructor_label: "Instructor:",
+                        challenge_completed: "Completed",
+                        challenge_in_progress: "In Progress",
+                        words_challenge_title: "Words Challenge",
+                        words_challenge_description: "Drag-and-drop word blanks built by your instructor.",
+                        words_tab_badge: "Words Challenge",
+                        review_challenge: "Review",
+                        take_challenge: "Take Challenge",
+                        no_code_challenges: "No code challenges available right now. Keep learning and check back soon."
+                    },
+                    parent_dashboard: {
+                        greeting: "Welcome, parent!",
+                        welcome: "Welcome",
+                        description: "Monitor your children's learning progress and achievements.",
+                        detailed_view: "Detailed progress view",
+                        stats: {
+                            total_courses: "Total Courses",
+                            completed: "Completed",
+                            in_progress: "In Progress",
+                            lessons_completed: "Lessons Completed"
+                        },
+                        student_account: "Student Account",
+                        enrolled_courses: "Enrolled Courses",
+                        courses_label: "Course",
+                        progress_label: "Progress",
+                        badges: {
+                            completed: "Completed",
+                            in_progress: "In Progress"
+                        },
+                        no_courses: "No courses enrolled yet",
+                        no_children_title: "No Children Linked Yet",
+                        no_children_description: "Link your child's account to start monitoring their learning progress and achievements.",
+                        link_child_cta: "Link Child Account"
+                    },
+                    parent_link: {
+                        title: "Link Child Account",
+                        description: "Link with your child's student account to monitor their learning progress.",
+                        request_title: "Request to Link",
+                        request_description: "Enter your child's student username to send a link request",
+                        student_username: "Student Username",
+                        student_username_placeholder: "Enter your child's student username",
+                        ask_child: "Ask your child for their student account username",
+                        send_request: "Send Request",
+                        message_label: "Message (Optional)",
+                        message_placeholder: "Optional message for admin review...",
+                        pending_header: "Pending Link Requests (Waiting for Admin Approval)",
+                        request_sent: "Request sent",
+                        ago: "ago",
+                        waiting_admin: "⏳ Waiting for admin approval",
+                        status: {
+                            pending: "Pending",
+                            linked: "Linked"
+                        },
+                        rejected_header: "Rejected Requests",
+                        request_rejected_label: "Request rejected on",
+                        no_pending: "No pending requests",
+                        linked_success: "Successfully linked",
+                        already_linked: "Already Linked Children"
+                    },
+                    student_results: {
+                        title: "Student Results & Progress",
+                        description: "Track every student’s progress, quizzes, assignments, and share printable reports with families.",
+                        label: {
+                            showing: "Showing",
+                            students_after_filters: "students after filters.",
+                            students: "students."
+                        },
+                        use_tabs: "Use the tabs below to explore details.",
+                        tabs: {
+                            summary: "Summary",
+                            students: "Students"
+                        },
+                        card: {
+                            students: "Students",
+                            filtered: "Filtered",
+                            all: "All",
+                            courses: "Courses",
+                            assignments: "Assignments",
+                            quizzes: "Quizzes",
+                            you_teach: "You teach",
+                            submitted: "Submitted",
+                            attempts_logged: "Attempts logged"
+                        },
+                        average_progress: "Average progress",
+                        overall_average: "Overall average: {{average_progress}}%",
+                        overall_average_label: "Overall average:",
+                        filters: {
+                            course_label: "Course",
+                            course_all: "All courses",
+                            student_label: "Student",
+                            student_all: "All students",
+                            search_label: "Search",
+                            search_placeholder: "Name, username, or email...",
+                            apply: "Apply filters",
+                            clear: "Clear filters"
+                        },
+                        selection: {
+                            selected: "Selected:",
+                            select_all: "Select all",
+                            clear: "Clear",
+                            showing_label: "Showing",
+                            students: "students",
+                            include: "Include"
+                        },
+                        grid: {
+                            courses: "Courses",
+                            enrolled: "enrolled",
+                            lessons: "lessons",
+                            lessons_not_configured: "Lessons not configured yet",
+                            last_seen: "Last seen",
+                            quizzes: "Quizzes",
+                            attempts: "attempts",
+                            score: "Score:",
+                            last: "Last:",
+                            assignments: "Assignments",
+                            submissions: "submissions",
+                            more_courses: "more courses",
+                            more_items: "more",
+                            no_quiz_activity: "No quiz activity yet.",
+                            no_assignments: "No assignments yet."
+                        },
+                        metrics: {
+                            courses: "courses",
+                            quizzes: "quizzes",
+                            assignments: "assignments"
+                        },
+                        empty: "No student activity matches the current filters. Adjust the filters above to broaden your search.",
+                        actions: {
+                            download: "Download reports",
+                            send: "Send to parents"
+                        }
+                    },
+                    parent_dashboard: {
+                        greeting: "مرحباً أيها الوالد!",
+                        welcome: "أهلاً",
+                        description: "تابع تقدم أبنائك التعليمي وإنجازاتهم.",
+                        detailed_view: "عرض التقدم المفصل",
+                        stats: {
+                            total_courses: "إجمالي الدورات",
+                            completed: "مكتملة",
+                            in_progress: "قيد التقدم",
+                            lessons_completed: "الدروس المنجزة"
+                        },
+                        student_account: "حساب الطالب",
+                        enrolled_courses: "الدورات المسجلة",
+                        courses_label: "دورة",
+                        progress_label: "التقدم",
+                        badges: {
+                            completed: "مكتملة",
+                            in_progress: "قيد التقدم"
+                        },
+                        no_courses: "لا توجد دورات مسجلة بعد",
+                        no_children_title: "لم يتم ربط أي أطفال بعد",
+                        no_children_description: "قم بربط حساب الطفل لبدء متابعة تقدمه التعليمي وإنجازاته.",
+                        link_child_cta: "ربط حساب الطفل"
+                    },
+                    parent_link: {
+                        title: "ربط حساب الطفل",
+                        description: "قم بربط حساب الطفل لتتابع تقدمه التعليمي.",
+                        request_title: "طلب الربط",
+                        request_description: "أدخل اسم مستخدم الطالب لإرسال طلب ربط",
+                        student_username: "اسم المستخدم الخاص بالطالب",
+                        student_username_placeholder: "أدخل اسم مستخدم الطالب",
+                        ask_child: "اطلب من طفلك اسم مستخدم حساب الطالب الخاص به",
+                        send_request: "إرسال الطلب",
+                        message_label: "رسالة (اختيارية)",
+                        message_placeholder: "رسالة اختيارية لمراجعة الإدارة...",
+                        pending_header: "طلبات الربط المعلقة (بانتظار موافقة الإدارة)",
+                        request_sent: "تم إرسال الطلب",
+                        no_pending: "لا توجد طلبات معلقة",
+                        ago: "منذ",
+                        waiting_admin: "⏳ في انتظار موافقة الإدارة",
+                        status: {
+                            pending: "قيد الانتظار",
+                            linked: "تم الربط"
+                        },
+                        rejected_header: "الطلبات المرفوضة",
+                        request_rejected_label: "تم رفض الطلب في",
+                        linked_success: "تم الربط بنجاح",
+                        already_linked: "الأطفال المرتبطون بالفعل"
+                    },
+                    parent_dashboard: {
+                        welcome: "Welcome",
+                        description: "Monitor your children's learning progress and achievements.",
+                        detailed_view: "Detailed progress view",
+                        stats: {
+                            total_courses: "Total Courses",
+                            completed: "Completed",
+                            in_progress: "In Progress",
+                            lessons_completed: "Lessons Completed"
+                        },
+                        student_account: "Student Account",
+                        enrolled_courses: "Enrolled Courses",
+                        courses_label: "Course",
+                        progress_label: "Progress",
+                        badges: {
+                            completed: "Completed",
+                            in_progress: "In Progress"
+                        },
+                        no_courses: "No courses enrolled yet",
+                        no_children_title: "No Children Linked Yet",
+                        no_children_description: "Link your child's account to start monitoring their learning progress and achievements.",
+                        link_child_cta: "Link Child Account"
+                    },
+                    parent_link: {
+                        title: "Link Child Account",
+                        description: "Link with your child's student account to monitor their learning progress.",
+                        request_title: "Request to Link",
+                        request_description: "Enter your child's student username to send a link request",
+                        student_username: "Student Username",
+                        student_username_placeholder: "Enter your child's student username",
+                        ask_child: "Ask your child for their student account username",
+                        send_request: "Send Request",
+                        message_label: "Message (Optional)",
+                        message_placeholder: "Optional message for admin review...",
+                        pending_header: "Pending Link Requests (Waiting for Admin Approval)",
+                        request_sent: "Request sent",
+                        no_pending: "No pending requests",
+                        ago: "ago",
+                        waiting_admin: "⏳ Waiting for admin approval",
+                        status: {
+                            pending: "Pending",
+                            linked: "Linked"
+                        },
+                        rejected_header: "Rejected Requests",
+                        request_rejected_label: "Request rejected on",
+                        linked_success: "Successfully linked",
+                        already_linked: "Already Linked Children"
+                    },
+                    student_assignments: {
+                        title: "Assignments",
+                        subtitle: "View and submit your course assignments",
+                        tab_upcoming: "Upcoming",
+                        tab_past_due: "Past due",
+                        tab_completed: "Completed",
+                        due_label: "Due:",
+                        assignment_label: "Assignment",
+                        button_take_quiz: "Take Quiz",
+                        button_submit_assignment: "Submit Assignment",
+                        past_due_badge: "Past Due",
+                        button_view_assignment: "View Assignment",
+                        completed_badge: "Completed",
+                        feedback_label: "Feedback:",
+                        view_submission: "View Submission",
+                        no_upcoming: "No upcoming assignments",
+                        no_past_due: "No past due assignments",
+                        no_completed: "No completed assignments"
+                    },
+                    student_quizzes: {
+                        title: "Quizzes",
+                        subtitle: "View and take quizzes from your enrolled courses",
+                        tab_upcoming: "Upcoming",
+                        tab_past_due: "Past due",
+                        tab_completed: "Completed",
+                        time_limit: "Time limit:",
+                        minutes: "minutes",
+                        quiz_label: "Quiz",
+                        questions: "questions",
+                        answered: "answered",
+                        continue_quiz: "Continue Quiz",
+                        take_quiz: "Take Quiz",
+                        past_due_badge: "Past Due",
+                        button_view_quiz: "View Quiz",
+                        no_upcoming: "No upcoming quizzes",
+                        no_past_due: "No past due quizzes",
+                        completed_badge: "Completed",
+                        questions_answered: "questions answered",
+                        view_results: "View Results",
+                        no_completed: "No completed quizzes"
+                    },
+                    student_results: {
+                        title: "Student Results & Progress",
+                        description: "Track every student’s progress, quizzes, assignments, and share printable reports with families.",
+                        label: {
+                            showing: "Showing",
+                            students_after_filters: "students after filters.",
+                            students: "students."
+                        },
+                        use_tabs: "Use the tabs below to explore details.",
+                        tabs: {
+                            summary: "Summary",
+                            students: "Students"
+                        },
+                        card: {
+                            students: "Students",
+                            filtered: "Filtered",
+                            all: "All",
+                            courses: "Courses",
+                            assignments: "Assignments",
+                            quizzes: "Quizzes",
+                            you_teach: "You teach",
+                            submitted: "Submitted",
+                            attempts_logged: "Attempts logged"
+                        },
+                        average_progress: "Average progress",
+                        overall_average: "Overall average: {{average_progress}}%",
+                        overall_average_label: "Overall average:",
+                        filters: {
+                            course_label: "Course",
+                            course_all: "All courses",
+                            student_label: "Student",
+                            student_all: "All students",
+                            search_label: "Search",
+                            search_placeholder: "Name, username, or email...",
+                            apply: "Apply filters",
+                            clear: "Clear filters"
+                        },
+                        selection: {
+                            selected: "Selected:",
+                            select_all: "Select all",
+                            clear: "Clear",
+                            showing_label: "Showing",
+                            students: "students",
+                            include: "Include"
+                        },
+                        grid: {
+                            courses: "Courses",
+                            enrolled: "enrolled",
+                            lessons: "lessons",
+                            lessons_not_configured: "Lessons not configured yet",
+                            last_seen: "Last seen",
+                            quizzes: "Quizzes",
+                            attempts: "attempts",
+                            score: "Score:",
+                            last: "Last:",
+                            assignments: "Assignments",
+                            submissions: "submissions",
+                            more_courses: "more courses",
+                            more_items: "more",
+                            no_quiz_activity: "No quiz activity yet.",
+                            no_assignments: "No assignments yet."
+                        },
+                        metrics: {
+                            courses: "courses",
+                            quizzes: "quizzes",
+                            assignments: "assignments"
+                        },
+                        empty: "No student activity matches the current filters. Adjust the filters above to broaden your search.",
+                        actions: {
+                            download: "Download reports",
+                            send: "Send to parents"
+                        }
+                    },
+                    support: {
+                        tab_title: "Support Tickets - YML Hub",
+                        heading: "Support Tickets",
+                        description: "View and manage your support requests",
+                        submit_new: "Submit New Ticket",
+                        filter_label: "Filter by status:",
+                        filter_all: "All",
+                        filter_open: "Open",
+                        filter_in_progress: "In Progress",
+                        filter_resolved: "Resolved",
+                        filter_closed: "Closed",
+                        pagination_page: "Page",
+                        pagination_of: "of",
+                        previous: "Previous",
+                        next: "Next",
+                        no_tickets: "No tickets found",
+                        no_tickets_description: "You haven't submitted any support tickets yet.",
+                        submit_first: "Submit Your First Ticket"
+                    },
+                    support_create: {
+                        tab_title: "Submit Support Ticket - YML Hub",
+                        heading: "Submit Support Ticket",
+                        description: "Describe your issue and we'll help you resolve it as soon as possible.",
+                        subject_label: "Subject",
+                        issue_type_label: "Issue Type",
+                        priority_label: "Priority",
+                        description_label: "Description",
+                        subject_placeholder: "Brief description of your issue",
+                        description_placeholder: "Please provide detailed information about your issue...",
+                        description_help: "Provide as much detail as possible to help us assist you",
+                        issue_type_help: "Select the category that best describes your issue",
+                        priority_help: "How urgent is this issue?",
+                        ticket_type_technical: "Technical Issue",
+                        ticket_type_billing: "Billing",
+                        ticket_type_course: "Course Related",
+                        ticket_type_account: "Account Issue",
+                        ticket_type_other: "Other",
+                        priority_choice_low: "Low",
+                        priority_choice_medium: "Medium",
+                        priority_choice_high: "High",
+                        priority_choice_urgent: "Urgent",
+                        attachments_label: "Attachments (Optional)",
+                        upload_text: "Click to upload files",
+                        upload_extra: "Images, PDFs, Documents (Max 10MB per file)",
+                        back_to_tickets: "← Back to Tickets",
+                        cancel: "Cancel",
+                        submit: "Submit Ticket"
+                    },
+                    instructor_courses: {
+                        heading: "All Courses",
+                        description: "Manage and organize your courses",
+                        create_button: "Create New Course",
+                        search_placeholder: "Search courses by name...",
+                        status_all: "All Statuses",
+                        status_published: "Published",
+                        status_unpublished: "Unpublished",
+                        apply_filter: "Apply Filter",
+                        clear: "Clear",
+                        table: {
+                            course_name: "Course Name",
+                            sections: "Sections",
+                            students: "Students",
+                            status: "Status",
+                            actions: "Actions"
+                        },
+                        label_sections: "sections",
+                        label_students: "students",
+                        status_value_published: "Published",
+                        status_value_unpublished: "Unpublished",
+                        quick_add: "Quick Add",
+                        action_add_lesson: "Add Lesson",
+                        action_add_quiz: "Add Quiz",
+                        action_add_assignment: "Add Assignment",
+                        action_add_code_challenge: "Add Code Challenge",
+                        preview: "Preview",
+                        edit: "Edit",
+                        delete: "Delete",
+                        no_courses_heading: "No courses found",
+                        no_courses_filter_message: "No courses match your search criteria. Try adjusting your filters.",
+                        no_courses_default_message: "Get started by creating your first course!",
+                        create_first_course: "Create Your First Course",
+                        stats_total_courses: "Total Courses",
+                        stats_published: "Published",
+                        stats_total_students: "Total Students",
+                        modal_title_quiz: "Select Lesson for Quiz",
+                        modal_title_assignment: "Select Lesson for Assignment",
+                        modal_title_general: "Select Lesson",
+                        modal_select_button: "Select",
+                        modal_cancel_button: "Cancel",
+                        modal_no_lessons: "No lessons found for this course.",
+                        modal_add_lessons_link: "Add lessons first",
+                        modal_error_message: "Error loading lessons. Please try again.",
+                        modal_go_to_editor: "Go to course editor"
+                    },
+                    parent_dashboard: {
+                        welcome: "Welcome",
+                        description: "Monitor your children's learning progress and achievements.",
+                        detailed_view: "Detailed progress view",
+                        stats: {
+                            total_courses: "Total Courses",
+                            completed: "Completed",
+                            in_progress: "In Progress",
+                            lessons_completed: "Lessons Completed"
+                        },
+                        enrolled_courses: "Enrolled Courses",
+                        courses_label: "Course",
+                        progress_label: "Progress",
+                        badges: {
+                            completed: "Completed",
+                            in_progress: "In Progress"
+                        },
+                        no_children_title: "No Children Linked Yet",
+                        no_children_description: "Link your child's account to start monitoring their learning progress and achievements.",
+                        link_child_cta: "Link Child Account"
+                    },
+                    parent_link: {
+                        title: "Link Child Account",
+                        description: "Link with your child's student account to monitor their learning progress.",
+                        request_title: "Request to Link",
+                        request_description: "Enter your child's student username to send a link request",
+                        student_username: "Student Username",
+                        student_username_placeholder: "Enter your child's student username",
+                        ask_child: "Ask your child for their student account username",
+                        send_request: "Send Request",
+                        message_label: "Message (Optional)",
+                        message_placeholder: "Optional message for admin review...",
+                        pending_header: "Pending Link Requests (Waiting for Admin Approval)",
+                        request_sent: "Request sent",
+                        ago: "ago",
+                        waiting_admin: "⏳ Waiting for admin approval",
+                        status: {
+                            pending: "Pending",
+                            linked: "Linked"
+                        },
+                        rejected_header: "Rejected Requests",
+                        request_rejected_label: "Request rejected on",
+                        linked_success: "Successfully linked",
+                        already_linked: "Already Linked Children"
+                    },
+                    course_builder: {
+                        challenge_title: "Challenges",
+                        challenge_description: "Pick the challenge format you want to build, then continue to the dedicated editor.",
+                        challenge_helper: "Have lessons ready? Choose the builder that fits your activity style.",
+                        phrases_tag: "Phrases",
+                        words_tag: "Words",
+                        phrases_challenge_title: "Phrases Challenge",
+                        words_challenge_title: "Words Challenge",
+                        phrases_description: "Drag-and-drop puzzles where students assemble phrases to complete the solution. Great for storytelling and narrative flow.",
+                        words_description: "Tokenized challenges built from your own code snippets. Highlight words to turn them into draggable blanks for students to fill.",
+                        open_phrases: "Open Phrases Challenge",
+                        open_words: "Open Words Challenge",
+                        add_new_challenge: "Add New Challenge",
+                        code_challenge_title: "Challenge Builder",
+                        code_challenge_description: "Build drag-and-drop puzzles and track completion per student.",
+                        lesson_label: "Lesson *",
+                        challenge_title_label: "Challenge Title *",
+                        instructions: "Instructions",
+                        points: "Points",
+                        max_attempts: "Max Attempts",
+                        timer: "Timer (minutes)",
+                        timer_hint: "Zero means no timer. Students must start the challenge manually.",
+                        timer_required: "Require a timer for this challenge (duration must be greater than zero)",
+                        status: "Status",
+                        phrases: "Phrases",
+                        add_phrase: "Add Phrase",
+                        or_group_instruction: "Use the checkboxes below to select phrases that can share the same OR group. After selecting, click “Assign OR group” and give them a shared name.",
+                        assign_or_group: "Assign OR group",
+                        clear_or_selection: "Clear OR selection",
+                        reference_code: "Reference code",
+                        reset_pointer: "Reset pointer",
+                        reference_placeholder: "Paste or type the reference code here, select a section, then release the mouse button to assign it to the next phrase.",
+                        next_phrase: "Next: Phrase 1",
+                        save_challenge: "Save Challenge",
+                        reset: "Reset",
+                        existing_challenges: "Existing Challenges",
+                        no_code_challenges: "No code challenges yet. Build one using the form on the left.",
+                        edit: "Edit",
+                        preview: "Preview",
+                        delete: "Delete",
+                        words_challenge_select_words: "Select words from your code and turn them into draggable blanks for students.",
+                        words_challenge_add_button: "Add Words Challenge",
+                        words_challenge_lesson: "Lesson *",
+                        words_challenge_title_label: "Challenge title",
+                        words_challenge_points: "Points",
+                        words_challenge_step1: "Step 1: Enter your code",
+                        words_challenge_code_placeholder: "Paste your code snippet here",
+                        words_challenge_code_hint: "Use plain source code. Step 2 will tokenize and allow you to highlight words.",
+                        words_challenge_step2: "Step 2: Click words to turn them into blanks",
+                        words_challenge_step2_hint: "Click words to toggle them as blanks. The student preview updates automatically.",
+                        words_challenge_line_structure: "Line structure",
+                        words_challenge_auto_sync: "auto sync",
+                        words_challenge_step3: "Step 3: Student preview (drag & drop)",
+                        words_challenge_word_bank: "Word Bank (drag words onto the blanks)",
+                        words_challenge_reset_game: "Reset game",
+                        words_challenge_check_answers: "Check answers",
+                        words_challenge_add_code: "Add code challenge",
+                        words_challenge_save_changes: "Save Changes",
+                        words_challenge_saved: "Saved code challenges",
+                        words_challenge_no_lessons: "Please add at least one lesson before creating a code challenge.",
+                        words_challenge_go_to_lessons: "Go to Lessons",
+                        words_challenge_no_challenges: "You haven't created any code challenges yet.",
+                        words_challenge_select_lesson: "-- Select a lesson --",
+                        words_challenge_title_placeholder: "Example: Variables challenge"
+                    }
+                },
+                    wishlist: {
+                        title: "My Wishlist",
+                        browse_more: "Browse More Courses →",
+                        view_course: "View Course",
+                        empty_title: "Your wishlist is empty",
+                        empty_description: "Start adding courses you're interested in!",
+                        browse_courses: "Browse Courses"
+                    },
+                ar: {
+                    brand: "مركز تعلم العقول الشابة",
+                    language: "العربية",
+                    nav: {
+                        dashboard: "لوحة التحكم",
+                        courses: "الدورات",
+                        support: "الدعم",
+                        wishlist: "قائمة الرغبات",
+                        assignments: "المهام",
+                        quizzes: "الاختبارات",
+                        link_requests: "الأهل المتصلون",
+                        my_courses: "دوراتي",
+                        code_challenges: "التحديات البرمجية",
+                        create_course: "إنشاء دورة",
+                        course_manager: "إدارة الدورات",
+                        student_progress: "تقدم الطلاب",
+                        student_results: "نتائج الطلاب"
+                    },
+                    search: {
+                        placeholder: "ابحث عن الدورات..."
+                    },
+                    user: {
+                        profile: "الملف الشخصي",
+                        logout: "تسجيل الخروج"
+                    },
+                    chat: {
+                        title: "الدردشة"
+                    },
+                    dashboard: {
+                        achievements_title: "إنجازاتك",
+                        badgesEarned: "الشارات المكتسبة",
+                        achievements: {
+                            first_step: "الخطوة الأولى",
+                            fast_learner: "متعلم سريع",
+                            knowledge_seeker: "باحث عن المعرفة",
+                            master_student: "طالب متميز",
+                            learning_champion: "بطل التعلم",
+                            completed_first_lesson: "أكملت درسك الأول",
+                            complete_first_lesson: "أكمل درسك الأول",
+                            completed_5_lessons: "أكملت 5 دروس",
+                            complete_5_lessons: "أكمل 5 دروس",
+                            completed_10_lessons: "أكملت 10 دروس",
+                            complete_10_lessons: "أكمل 10 دروس",
+                            completed_25_lessons: "أكملت 25 درسًا",
+                            complete_25_lessons: "أكمل 25 درسًا",
+                            completed_50_lessons: "أكملت 50 درسًا",
+                            complete_50_lessons: "أكمل 50 درسًا",
+                            completed: "مكتمل"
+                        }
+                    },
+                    course: {
+                        preview: "معاينة",
+                        published: "منشور",
+                        unpublished: "غير منشور",
+                        add_lesson_first: "أضف درسًا واحدًا على الأقل أولاً",
+                        complete_general_first: "أكمل قسم العام أولاً",
+                        fix_errors: "يرجى إصلاح الأخطاء التالية:",
+                        general_section_required: "قسم العام مطلوب",
+                        fill_general_fields: "يرجى ملء حقول عنوان الدورة ووصف الدورة في قسم العام قبل الوصول إلى الأقسام الأخرى.",
+                        course_image: "صورة الدورة",
+                        current_image: "الصورة الحالية:",
+                        course_title: "عنوان الدورة",
+                        course_description: "وصف الدورة",
+                        language: "اللغة",
+                        status: "الحالة",
+                        level: "المستوى",
+                        learning_points: "نقاط التعلم",
+                        save_changes: "حفظ التغييرات",
+                        create_course: "إنشاء دورة",
+                        preview_course: "معاينة الدورة",
+                        course_lessons: "دروس الدورة",
+                        manage_lessons: "إدارة دروس الدورة. يجب أن يكون لكل درس عنوان وفقرة محتوى وفيديو و PDF اختياري.",
+                        add_lesson: "إضافة درس",
+                        add_new_lesson: "إضافة درس جديد",
+                        lesson_title: "عنوان الدرس *",
+                        lesson_content: "محتوى الدرس (فقرة واحدة) *",
+                        code_snippets: "مقتطفات الكود (اختياري)",
+                        code_functionality: "وظيفة/شرح الكود (اختياري)",
+                        video: "فيديو *",
+                        video_instruction: "اختر إما رابط فيديو (يوتيوب) أو قم بتحميل ملف فيديو",
+                        video_url: "رابط الفيديو (رابط يوتيوب)",
+                        or: "أو",
+                        upload_video_file: "تحميل ملف فيديو",
+                        pdf_download: "تحميل PDF (اختياري)",
+                        cancel: "إلغاء",
+                        lessons: "الدروس",
+                        lesson: "الدرس",
+                        no_lessons_yet: "لا توجد دروس بعد.",
+                        add_first_lesson: "أضف درسك الأول باستخدام النموذج أعلاه.",
+                        save_course_first: "يرجى حفظ الدورة أولاً قبل إضافة الدروس.",
+                        go_to_general: "انتقل إلى علامة التبويب العام لإنشاء الدورة",
+                        assignments_quizzes: "المهام والاختبارات",
+                        create_assignments_quizzes: "إنشاء المهام والاختبارات لدروسك.",
+                        add_assignment: "إضافة مهمة",
+                        add_quiz: "إضافة اختبار",
+                        create_assignments_desc: "إنشاء المهام لدروسك. يمكن أن تكون المهام تحميل ملفات أو اختبارات متعددة الخيارات.",
+                        add_new_assignment: "إضافة مهمة جديدة",
+                        select_lesson: "اختر الدرس *",
+                        select_lesson_option: "-- اختر درسًا --",
+                        assignment_title: "عنوان المهمة *",
+                        assignment_type: "نوع المهمة *",
+                        file_upload: "تحميل ملف (يقوم الطلاب بتحميل PDF)",
+                        multiple_choice_quiz: "اختبار متعدد الخيارات",
+                        instructions: "التعليمات",
+                        instructor_pdf: "PDF المدرب (اختياري)",
+                        upload_pdf_reference: "قم بتحميل ملف PDF يمكن للطلاب الرجوع إليه",
+                        select_quiz: "اختر الاختبار",
+                        select_quiz_option: "-- اختر اختبارًا --",
+                        select_quiz_from_lesson: "اختر اختبارًا من الدرس المحدد",
+                        due_date: "تاريخ الاستحقاق *",
+                        max_score: "الدرجة القصوى",
+                        existing_assignments: "المهام الموجودة",
+                        lesson_label: "الدرس:",
+                        type_label: "النوع:",
+                        due_label: "الاستحقاق:",
+                        assignment: "المهمة",
+                        no_assignments_yet: "لا توجد مهام بعد.",
+                        add_first_assignment: "أضف مهمتك الأولى باستخدام النموذج أعلاه.",
+                        create_quizzes_desc: "إنشاء الاختبارات لدروسك مع حدود زمنية وأسئلة متعددة الخيارات.",
+                        add_new_quiz: "إضافة اختبار جديد",
+                        quiz_title: "عنوان الاختبار *",
+                        quiz_description: "وصف الاختبار (اختياري)",
+                        time_limit: "الحد الزمني (بالدقائق) *",
+                        quiz_status: "حالة الاختبار",
+                        active: "نشط",
+                        inactive: "غير نشط",
+                        questions: "الأسئلة",
+                        add_question: "إضافة سؤال",
+                        existing_quizzes: "الاختبارات الموجودة",
+                        time_limit_label: "الحد الزمني:",
+                        minutes: "دقائق",
+                        status_label: "الحالة:",
+                        quiz: "الاختبار",
+                        no_quizzes_yet: "لا توجد اختبارات بعد.",
+                        add_first_quiz: "أضف اختبارك الأول باستخدام النموذج أعلاه.",
+                        add_lesson_before_assignments: "يرجى إضافة درس واحد على الأقل قبل إنشاء المهام أو الاختبارات.",
+                        go_to_lessons: "انتقل إلى علامة التبويب الدروس لإضافة درس",
+                        content: "المحتوى:",
+                        code_snippets_label: "مقتطفات الكود:",
+                        functionality: "الوظيفة:",
+                        video_label: "الفيديو:",
+                        video_file: "ملف الفيديو:",
+                        pdf_label: "PDF:",
+                        download_pdf: "تحميل PDF",
+                        save_quiz: "حفظ الاختبار",
+                        save_assignment: "حفظ المهمة",
+                        general: "العام",
+                        lessons: "الدروس",
+                        add_assignment: "إضافة مهمة",
+                        quizzes: "الاختبارات",
+                        challenges: "التحديات",
+                        course_name: "اضف دورة",
+                        edit_description: "عدّل تفاصيل دورتك ومحتواها",
+                        create_description: "أنشئ دورة جديدة لطلابك",
+                        new_course_label: "اضف دورة",
+                        outcomes_title: "نتائج الدورة",
+                        outcomes_subtitle: "ما ستتعلمه",
+                        outcomes_instruction: "أدخل نقاط التعلم الأساسية مفصولة بفواصل منقوطة (؛). ستظهر هذه النقاط في مخرجات الدورة.",
+                        outcomes_label: "نقاط التعلم",
+                        edit_assignment: "تعديل المهمة",
+                        update_assignment: "تحديث المهمة"
+                    },
+                    student_progress: {
+                        title: "لوحة تقدم الطلاب",
+                        subtitle: "تابع تقدم الطلاب عبر جميع الدورات",
+                        total_students: "إجمالي الطلاب",
+                        active_learners: "الطلاب النشطون",
+                        total_enrollments: "إجمالي التسجيلات",
+                        course_enrollments: "تسجيلات الدورات",
+                        completed_courses: "الدورات المكتملة",
+                        successfully_finished: "تم إنهاؤها بنجاح",
+                        in_progress: "قيد التقدم",
+                        currently_learning: "قيد التعلم",
+                        filter_search: "تصفية & بحث",
+                        course_label: "الدورة",
+                        course_all: "كل الدورات",
+                        student_label: "الطالب",
+                        student_all: "كل الطلاب",
+                        search_label: "بحث",
+                        search_placeholder: "اسم، اسم مستخدم أو بريد إلكتروني...",
+                        apply_filters: "تطبيق الفلاتر",
+                        clear_filters: "مسح الفلاتر",
+                        details_title: "تفاصيل تقدم الطلاب",
+                        results: "نتيجة",
+                        progress_label: "التقدم",
+                        lessons: "دروس",
+                        completed_badge: "اكتمل",
+                        in_progress_badge: "قيد التقدم",
+                        report: "تقرير",
+                        view: "معاينة",
+                        no_data: "لا توجد بيانات تقدم",
+                        try_filters: "جرب تعديل الفلاتر أو العودة لاحقًا.",
+                        notifications_title: "الإشعارات الأخيرة",
+                        notifications_desc: "تنبيهات إكمال التحديات من دوراتك.",
+                        latest: "الأحدث",
+                        no_notifications: "لا توجد إشعارات تحديات بعد."
+                    },
+                    student_results: {
+                        title: "نتائج وتقدم الطلاب",
+                        description: "تابع تقدم كل طالب، والاختبارات، والمهام، وشارك التقارير القابلة للطباعة مع العائلات.",
+                        label: {
+                            showing: "عرض",
+                            students_after_filters: "طالب بعد التصفية.",
+                            students: "طالب."
+                        },
+                        use_tabs: "استخدم علامات التبويب أدناه لاستكشاف التفاصيل.",
+                        tabs: {
+                            summary: "ملخص",
+                            students: "الطلاب"
+                        },
+                        card: {
+                            students: "الطلاب",
+                            filtered: "مصفى",
+                            all: "الكل",
+                            courses: "الدورات",
+                            assignments: "المهام",
+                            quizzes: "الاختبارات",
+                            you_teach: "تدريسك",
+                            submitted: "مقدمة",
+                            attempts_logged: "محاولات مسجلة"
+                        },
+                        average_progress: "متوسط التقدم",
+                        overall_average: "المتوسط العام: {{average_progress}}%",
+                        overall_average_label: "المتوسط العام:",
+                        filters: {
+                            course_label: "الدورة",
+                            course_all: "كل الدورات",
+                            student_label: "الطالب",
+                            student_all: "كل الطلاب",
+                            search_label: "بحث",
+                            search_placeholder: "الاسم، اسم المستخدم أو البريد الإلكتروني...",
+                            apply: "تطبيق الفلاتر",
+                            clear: "مسح الفلاتر"
+                        },
+                        selection: {
+                            selected: "المحدد:",
+                            select_all: "تحديد الكل",
+                            clear: "مسح",
+                            showing_label: "عرض",
+                            students: "طالب",
+                            include: "تضمين"
+                        },
+                        grid: {
+                            courses: "الدورات",
+                            enrolled: "مسجل",
+                            lessons: "دروس",
+                            lessons_not_configured: "الدروس غير مُعدة بعد",
+                            last_seen: "آخر ظهور",
+                            quizzes: "الاختبارات",
+                            attempts: "محاولات",
+                            score: "النتيجة:",
+                            last: "آخر:",
+                            assignments: "المهام",
+                            submissions: "تسليمات",
+                            more_courses: "دورات إضافية",
+                            more_items: "المزيد",
+                            no_quiz_activity: "لا يوجد نشاط اختبارات بعد.",
+                            no_assignments: "لا توجد مهام بعد."
+                        },
+                        metrics: {
+                            courses: "دورات",
+                            quizzes: "اختبارات",
+                            assignments: "مهام"
+                        },
+                        empty: "لا يوجد نشاط طلابي يطابق الفلاتر الحالية. قم بتعديل الفلاتر أعلاه لتوسيع البحث.",
+                        actions: {
+                            download: "تحميل التقارير",
+                            send: "إرسال إلى أولياء الأمور"
+                        }
+                    },
+                    student_link: {
+                        my_courses: "دوراتي",
+                        title: "أولياء الأمور المتصلون",
+                        subtitle: "اعرض أولياء الأمور المتصلين لمراقبة تقدمك التعليمي.",
+                        connected_parents: "الأهل المتصلون",
+                        no_parents: "لا يوجد أولياء أمر متصلون",
+                        no_parents_description: "عند الموافقة على ولي الأمر وربطه بحسابك، سيظهر هنا."
+                    },
+                    parent_dashboard: {
+                        greeting: "مرحباً أيها الوالد!",
+                        welcome: "أهلاً",
+                        description: "تابع تقدم أبنائك التعليمي وإنجازاتهم.",
+                        detailed_view: "عرض التقدم المفصل",
+                        stats: {
+                            total_courses: "إجمالي الدورات",
+                            completed: "مكتملة",
+                            in_progress: "قيد التقدم",
+                            lessons_completed: "الدروس المنجزة"
+                        },
+                        student_account: "حساب الطالب",
+                        enrolled_courses: "الدورات المسجلة",
+                        courses_label: "دورة",
+                        progress_label: "التقدم",
+                        badges: {
+                            completed: "مكتملة",
+                            in_progress: "قيد التقدم"
+                        },
+                        no_courses: "لا توجد دورات مسجلة بعد",
+                        no_children_title: "لم يتم ربط أي أطفال بعد",
+                        no_children_description: "قم بربط حساب الطفل لبدء متابعة تقدمه التعليمي وإنجازاته.",
+                        link_child_cta: "ربط حساب الطفل"
+                    },
+                    parent_link: {
+                        title: "ربط حساب الطفل",
+                        description: "قم بربط حساب الطفل لتتابع تقدمه التعليمي.",
+                        request_title: "طلب الربط",
+                        request_description: "أدخل اسم مستخدم الطالب لإرسال طلب ربط",
+                        student_username: "اسم المستخدم الخاص بالطالب",
+                        student_username_placeholder: "أدخل اسم مستخدم الطالب",
+                        ask_child: "اطلب من طفلك اسم مستخدم حساب الطالب الخاص به",
+                        send_request: "إرسال الطلب",
+                        message_label: "رسالة (اختيارية)",
+                        message_placeholder: "رسالة اختيارية لمراجعة الإدارة...",
+                        pending_header: "طلبات الربط المعلقة (بانتظار موافقة الإدارة)",
+                        request_sent: "تم إرسال الطلب",
+                        no_pending: "لا توجد طلبات معلقة",
+                        ago: "منذ",
+                        waiting_admin: "⏳ في انتظار موافقة الإدارة",
+                        status: {
+                            pending: "قيد الانتظار",
+                            linked: "تم الربط"
+                        },
+                        rejected_header: "الطلبات المرفوضة",
+                        request_rejected_label: "تم رفض الطلب في",
+                        linked_success: "تم الربط بنجاح",
+                        already_linked: "الأطفال المرتبطون بالفعل"
+                    },
+                    student_my_courses: {
+                        title: "تحدي الجمل البرمجية",
+                        subtitle: "اعرض جميع الدورات التي التحقت بها",
+                        tab_courses: "الدورات",
+                        tab_code_challenges: "تحديات الكود",
+                        no_courses_title: "لا توجد دورات مسجلة",
+                        no_courses_description: "لم تسجل في أي دورة بعد. ابدأ باستكشاف الدورات المتاحة!",
+                        browse_courses: "تصفح الدورات",
+                        status_completed: "مكتملة",
+                        status_enrolled: "مسجل",
+                        review_course: "مراجعة الدورة",
+                        continue_learning: "تابع التعلم",
+                        instructor_label: "المدرب:",
+                        challenge_completed: "مكتمل",
+                        challenge_in_progress: "قيد التقدم",
+                        words_challenge_title: "تحدي الكلمات",
+                        words_challenge_description: "اسحب وأسقط الفراغات التي أنشأها المدرب الخاص بك.",
+                        words_tab_badge: "تحدي الكلمات",
+                        review_challenge: "مراجعة",
+                        take_challenge: "ابدأ التحدي",
+                        no_code_challenges: "لا توجد تحديات برمجية متاحة حاليًا. استمر في التعلم وعاود المحاولة لاحقًا."
+                    },
+                    student_assignments: {
+                        title: "المهام",
+                        subtitle: "عرض وتقديم مهام الدورة الخاصة بك",
+                        tab_upcoming: "القادمة",
+                        tab_past_due: "المتأخرة",
+                        tab_completed: "اكتملت",
+                        due_label: "المهلة:",
+                        assignment_label: "المهمة",
+                        button_take_quiz: "أداء الاختبار",
+                        button_submit_assignment: "تقديم المهمة",
+                        past_due_badge: "متأخرة",
+                        button_view_assignment: "عرض المهمة",
+                        completed_badge: "مكتملة",
+                        feedback_label: "ملاحظات:",
+                        view_submission: "عرض التسليم",
+                        no_upcoming: "لا توجد مهام قادمة",
+                        no_past_due: "لا توجد مهام متأخرة",
+                        no_completed: "لا توجد مهام مكتملة"
+                    },
+                    student_quizzes: {
+                        title: "الاختبارات",
+                        subtitle: "اعرض وأجب عن الاختبارات من الدورات التي سجلت فيها",
+                        tab_upcoming: "القادمة",
+                        tab_past_due: "المتأخرة",
+                        tab_completed: "المكتملة",
+                        time_limit: "الحد الزمني:",
+                        minutes: "دقائق",
+                        quiz_label: "اختبار",
+                        questions: "أسئلة",
+                        answered: "تم الإجابة عليها",
+                        continue_quiz: "متابعة الاختبار",
+                        take_quiz: "ابدأ الاختبار",
+                        past_due_badge: "متأخر",
+                        button_view_quiz: "عرض الاختبار",
+                        no_upcoming: "لا توجد اختبارات قادمة",
+                        no_past_due: "لا توجد اختبارات متأخرة",
+                        completed_badge: "مكتمل",
+                        questions_answered: "أسئلة تم الإجابة عليها",
+                        view_results: "عرض النتائج",
+                        no_completed: "لا توجد اختبارات مكتملة"
+                    },
+                    support: {
+                        tab_title: "الدعم",
+                        heading: "تذاكر الدعم",
+                        description: "عرض وإدارة طلبات الدعم الخاصة بك",
+                        submit_new: "إرسال تذكرة جديدة",
+                        filter_label: "تصفية حسب الحالة:",
+                        filter_all: "الكل",
+                        filter_open: "مفتوحة",
+                        filter_in_progress: "قيد المعالجة",
+                        filter_resolved: "تم الحل",
+                        filter_closed: "مغلقة",
+                        pagination_page: "الصفحة",
+                        pagination_of: "من",
+                        previous: "السابق",
+                        next: "التالي",
+                        no_tickets: "لا توجد تذاكر",
+                        no_tickets_description: "لم تقدم أي تذاكر دعم بعد.",
+                        submit_first: "أرسل تذكرتك الأولى"
+                    },
+                    support_create: {
+                        tab_title: "إرسال تذكرة دعم - مركز تعلم العقول الشابة",
+                        heading: "إرسال تذكرة دعم",
+                        description: "صف مشكلتك وسنساعدك في حلها بأسرع ما يمكن.",
+                        subject_label: "الموضوع",
+                        issue_type_label: "نوع المشكلة",
+                        priority_label: "الأولوية",
+                        description_label: "الوصف",
+                        subject_placeholder: "وصف مختصر لمشكلتك",
+                        description_placeholder: "يرجى تقديم معلومات تفصيلية حول مشكلتك...",
+                        description_help: "قدّم أكبر قدر من التفاصيل الممكنة حتى نتمكن من مساعدتك",
+                        issue_type_help: "اختر الفئة التي تصف مشكلتك بدقة",
+                        priority_help: "ما مدى أهمية هذه المشكلة؟",
+                        ticket_type_technical: "مشكلة فنية",
+                        ticket_type_billing: "الفواتير",
+                        ticket_type_course: "متعلق بالدورة",
+                        ticket_type_account: "مشكلة في الحساب",
+                        ticket_type_other: "أخرى",
+                        priority_choice_low: "منخفضة",
+                        priority_choice_medium: "متوسطة",
+                        priority_choice_high: "عالية",
+                        priority_choice_urgent: "عاجلة",
+                        attachments_label: "المرفقات (اختياري)",
+                        upload_text: "انقر لتحميل الملفات",
+                        upload_extra: "صور، PDF، مستندات (بحد أقصى 10 ميغابايت لكل ملف)",
+                        back_to_tickets: "← العودة إلى التذاكر",
+                        cancel: "إلغاء",
+                        submit: "إرسال التذكرة"
+                    },
+                    instructor_courses: {
+                        heading: "جميع الدورات",
+                        description: "قم بإدارة وتنظيم دوراتك",
+                        create_button: "إنشاء دورة جديدة",
+                        search_placeholder: "ابحث عن الدورات بالاسم...",
+                        status_all: "كل الحالات",
+                        status_published: "منشورة",
+                        status_unpublished: "غير منشورة",
+                        apply_filter: "تطبيق الفلتر",
+                        clear: "مسح",
+                        table: {
+                        course_name: "اضف دورة",
+                        edit_description: "عدّل تفاصيل دورتك ومحتواها",
+                        create_description: "أنشئ دورة جديدة لطلابك",
+                        new_course_label: "اضف دورة",
+                        choose_file: "اختر ملفًا",
+                        no_file_chosen: "لم يتم اختيار ملف",
+                        challenges: "التحديات",
+                            sections: "الأقسام",
+                            students: "الطلاب",
+                            status: "الحالة",
+                            actions: "الإجراءات"
+                        },
+                    wishlist: {
+                        title: "رغباتي",
+                        browse_more: "استعرض مزيدًا من الدورات →",
+                        view_course: "عرض الدورة",
+                        empty_title: "قائمة أمنياتي فارغة",
+                        empty_description: "ابدأ بإضافة الدورات التي تهمك!",
+                        browse_courses: "تصفح الدورات"
+                    },
+                        label_sections: "أقسام",
+                        label_students: "طلاب",
+                        status_value_published: "منشورة",
+                        status_value_unpublished: "غير منشورة",
+                        quick_add: "إضافة سريعة",
+                        action_add_quiz: "إضافة اختبار",
+                        action_add_assignment: "إضافة مهمة",
+                        action_add_code_challenge: "إضافة تحدي برمجي",
+                        preview: "معاينة",
+                        edit: "تعديل",
+                        delete: "حذف",
+                        no_courses_heading: "لا توجد دورات",
+                        no_courses_filter_message: "لا تتطابق أي دورات مع معايير البحث. حاول تعديل الفلاتر.",
+                        no_courses_default_message: "ابدأ بإنشاء أول دورة لك!",
+                        create_first_course: "أنشئ دورتك الأولى",
+                        stats_total_courses: "إجمالي الدورات",
+                        stats_published: "المنشورة",
+                        stats_total_students: "إجمالي الطلاب",
+                        modal_title_quiz: "اختر الدرس للاختبار",
+                        modal_title_assignment: "اختر الدرس للمهمة",
+                        modal_title_general: "اختر الدرس",
+                        modal_select_button: "اختر",
+                        modal_cancel_button: "إلغاء",
+                        modal_no_lessons: "لا توجد دروس لهذه الدورة.",
+                        modal_add_lessons_link: "أضف الدروس أولاً",
+                        modal_error_message: "خطأ في تحميل الدروس. حاول مرة أخرى.",
+                        modal_go_to_editor: "اذهب إلى محرر الدورة"
+                    }
+                    ,
+                    course_builder: {
+                        challenge_title: "التحديات",
+                        challenge_description: "اختر نوع التحدي الذي تريد إنشاؤه، ثم تابع إلى المحرر المخصص.",
+                        challenge_helper: "هل الدروس جاهزة؟ اختر الباني الذي يناسب أسلوب نشاطك.",
+                        phrases_tag: "عبارات",
+                        words_tag: "كلمات",
+                        phrases_challenge_title: "تحدي العبارات",
+                        words_challenge_title: "تحدي الكلمات",
+                        phrases_description: "ألغاز السحب والإفلات حيث يجمع الطلاب العبارات لإكمال الحل. ممتاز للسرد والتدفق القصصي.",
+                        words_description: "تحديات الكلمات المولدة من مقتطفات الكود الخاصة بك. اختر الكلمات لتحويلها إلى فراغات قابلة للسحب.",
+                        open_phrases: "افتح تحدي العبارات",
+                        open_words: "افتح تحدي الكلمات",
+                        add_new_challenge: "إضافة تحدي جديد",
+                        code_challenge_title: "منشئ التحدي",
+                        code_challenge_description: "اصنع ألغاز السحب والإفلات وتتبع الإنجاز لكل طالب.",
+                        lesson_label: "الدرس *",
+                        challenge_title_label: "عنوان التحدي *",
+                        instructions: "التعليمات",
+                        points: "النقاط",
+                        max_attempts: "الحد الأقصى للمحاولات",
+                        timer: "المؤقت (بالدقائق)",
+                        timer_hint: "الصفر يعني عدم وجود مؤقت. يجب على الطلاب بدء التحدي يدويًا.",
+                        timer_required: "تتطلب هذه التحدي مؤقتًا (يجب أن تكون المدة أكبر من صفر)",
+                        status: "الحالة",
+                        phrases: "العبارات",
+                        add_phrase: "إضافة عبارة",
+                        or_group_instruction: "استخدم خانات الاختيار لتجميع العبارات المشتركة في مجموعة OR، ثم انقر \"تعيين مجموعة OR\" وأضف اسمًا.",
+                        assign_or_group: "تعيين مجموعة OR",
+                        clear_or_selection: "مسح تحديد OR",
+                        reference_code: "رمز المرجع",
+                        reset_pointer: "إعادة تعيين المؤشر",
+                        reference_placeholder: "ألصق أو اكتب رمز المرجع هنا، حدد جزءًا، ثم ارفع زر الماوس لتعيينه للعبارة التالية.",
+                        next_phrase: "التالي: العبارة 1",
+                        save_challenge: "حفظ التحدي",
+                        reset: "إعادة تعيين",
+                        existing_challenges: "التحديات الموجودة",
+                        no_code_challenges: "لا توجد تحديات برمجية بعد. أنشئ واحدة باستخدام النموذج على اليسار.",
+                        edit: "تعديل",
+                        preview: "معاينة",
+                        delete: "حذف",
+                        words_challenge_select_words: "حدد الكلمات من الكود الخاص بك وحولها إلى فراغات قابلة للسحب للطلاب.",
+                        words_challenge_add_button: "إضافة تحدي الكلمات",
+                        words_challenge_lesson: "الدرس *",
+                        words_challenge_title_label: "عنوان التحدي",
+                        words_challenge_points: "النقاط",
+                        words_challenge_step1: "الخطوة 1: أدخل الكود الخاص بك",
+                        words_challenge_code_placeholder: "الصق مقتطف الكود الخاص بك هنا",
+                        words_challenge_code_hint: "استخدم الكود المصدري العادي. ستقوم الخطوة 2 بتحويله إلى رموز وتسمح لك بتحديد الكلمات.",
+                        words_challenge_step2: "الخطوة 2: انقر على الكلمات لتحويلها إلى فراغات",
+                        words_challenge_step2_hint: "انقر على الكلمات لتبديلها كفراغات. يتم تحديث معاينة الطالب تلقائيًا.",
+                        words_challenge_line_structure: "هيكل السطر",
+                        words_challenge_auto_sync: "مزامنة تلقائية",
+                        words_challenge_step3: "الخطوة 3: معاينة الطالب (السحب والإفلات)",
+                        words_challenge_word_bank: "بنك الكلمات (اسحب الكلمات على الفراغات)",
+                        words_challenge_reset_game: "إعادة تعيين اللعبة",
+                        words_challenge_check_answers: "التحقق من الإجابات",
+                        words_challenge_add_code: "إضافة تحدي الكود",
+                        words_challenge_save_changes: "حفظ التغييرات",
+                        words_challenge_saved: "تحديات الكود المحفوظة",
+                        words_challenge_no_lessons: "يرجى إضافة درس واحد على الأقل قبل إنشاء تحدي الكود.",
+                        words_challenge_go_to_lessons: "انتقل إلى الدروس",
+                        words_challenge_no_challenges: "لم تقم بإنشاء أي تحديات كود بعد.",
+                        words_challenge_select_lesson: "-- اختر درسًا --",
+                        words_challenge_title_placeholder: "مثال: تحدي المتغيرات"
+                    }
+                }
+            };
+
+            const selectOptionTranslations = [
+                {
+                    selector: '#id_ticket_type',
+                    translations: {
+                        technical: 'support_create.ticket_type_technical',
+                        billing: 'support_create.ticket_type_billing',
+                        course: 'support_create.ticket_type_course',
+                        account: 'support_create.ticket_type_account',
+                        other: 'support_create.ticket_type_other'
+                    }
+                },
+                {
+                    selector: '#id_priority',
+                    translations: {
+                        low: 'support_create.priority_choice_low',
+                        medium: 'support_create.priority_choice_medium',
+                        high: 'support_create.priority_choice_high',
+                        urgent: 'support_create.priority_choice_urgent'
+                    }
+                }
+            ];
+
+            function translateSelectOptions(lang) {
+                selectOptionTranslations.forEach(mapping => {
+                    const selectElement = document.querySelector(mapping.selector);
+                    if (!selectElement) {
+                        return;
+                    }
+                    Object.entries(mapping.translations).forEach(([value, key]) => {
+                        const option = selectElement.querySelector(`option[value="${value}"]`);
+                        if (option) {
+                            const translation = getTranslation(key, lang);
+                            if (translation && translation !== key) {
+                                option.textContent = translation;
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // Function to get current language
+            function getCurrentLanguage() {
+                const htmlElement = document.documentElement;
+                let lang = htmlElement.getAttribute('lang');
+                if (!lang) {
+                    lang = htmlElement.getAttribute('data-lang');
+                }
+                return lang || 'en';
+            }
+            
+            // Function to get translation
+            function getTranslation(key, lang) {
+                // Use window._translations if translations not in scope
+                const transObj = typeof translations !== 'undefined' ? translations : (window._translations || {});
+                
+                if (!transObj || !transObj[lang]) {
+                    return key;
+                }
+                const keys = key.split('.');
+                let value = transObj[lang];
+                for (let i = 0; i < keys.length; i++) {
+                    if (value && typeof value === 'object') {
+                        value = value[keys[i]];
+                    } else {
+                        return key;
+                    }
+                }
+                // Return translation if found, otherwise return key
+                if (value && typeof value === 'string') {
+                    return value;
+                }
+                return key;
+            }
+            
+            // Function to update all translations
+            function updateAllTranslations() {
+                const lang = getCurrentLanguage();
+                
+                // Ensure translations object is available - use window._translations if translations not in scope
+                const transObj = typeof translations !== 'undefined' ? translations : (window._translations || {});
+                
+                if (!transObj || !transObj[lang]) {
+                    console.warn('Translations not loaded yet for language:', lang, 'Available:', Object.keys(transObj || {}));
+                    // Retry after a short delay
+                    setTimeout(updateAllTranslations, 100);
+                    return;
+                }
+                
+                // Update text content
+                const elements = document.querySelectorAll('[data-i18n]');
+                elements.forEach(element => {
+                    const key = element.getAttribute('data-i18n');
+                    if (key) {
+                        // Use window.getTranslation if available, otherwise use local function
+                        let translation;
+                        if (window.getTranslation) {
+                            translation = window.getTranslation(key, lang);
+                        } else {
+                            translation = getTranslation(key, lang);
+                        }
+                        // Always update the text content
+                        if (translation && translation !== key) {
+                            element.textContent = translation;
+                        } else if (translation === key && transObj[lang]) {
+                            // If translation equals key, try to get it directly from translations object
+                            const keys = key.split('.');
+                            let value = transObj[lang];
+                            for (let i = 0; i < keys.length; i++) {
+                                if (value && typeof value === 'object') {
+                                    value = value[keys[i]];
+                                } else {
+                                    break;
+                                }
+                            }
+                            if (value && typeof value === 'string' && value !== key) {
+                                element.textContent = value;
+                            }
+                        }
+                    }
+                });
+                
+                // Update placeholders
+                const placeholderElements = document.querySelectorAll('[data-i18n-placeholder]');
+                placeholderElements.forEach(element => {
+                    const key = element.getAttribute('data-i18n-placeholder');
+                    if (key) {
+                        const translation = getTranslation(key, lang);
+                        if (translation && translation !== key) {
+                            element.placeholder = translation;
+                        }
+                    }
+                });
+                translateSelectOptions(lang);
+            }
+            
+            // Make function globally available
+            window.updateI18nContent = updateAllTranslations;
+            window._translations = translations;
+            window.getTranslation = function(key, lang) {
+                const currentLang = lang || getCurrentLanguage();
+                const transObj = window._translations || {};
+                
+                if (!transObj || !transObj[currentLang]) {
+                    return key;
+                }
+                
+                const keys = key.split('.');
+                let value = transObj[currentLang];
+                for (let i = 0; i < keys.length; i++) {
+                    if (value && typeof value === 'object') {
+                        value = value[keys[i]];
+                    } else {
+                        return key;
+                    }
+                }
+                
+                if (value && typeof value === 'string') {
+                    return value;
+                }
+                return key;
+            };
+            
+            // Function to run translations as early as possible
+            function runTranslations() {
+                // Use requestAnimationFrame for immediate update before paint
+                requestAnimationFrame(function() {
+                    updateAllTranslations();
+                    // Also update after tiny delays to catch any late elements
+                    setTimeout(updateAllTranslations, 1);
+                    setTimeout(updateAllTranslations, 10);
+                    setTimeout(updateAllTranslations, 50);
+                });
+            }
+            
+            // Run immediately when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', runTranslations);
+            } else {
+                // DOM already ready, update immediately
+                runTranslations();
+            }
+            
+            // Use MutationObserver to translate dynamically added elements
+            if (typeof MutationObserver !== 'undefined') {
+                const observer = new MutationObserver(function(mutations) {
+                    let shouldUpdate = false;
+                    mutations.forEach(function(mutation) {
+                        if (mutation.addedNodes.length > 0) {
+                            mutation.addedNodes.forEach(function(node) {
+                                if (node.nodeType === 1) { // Element node
+                                    if (node.hasAttribute && node.hasAttribute('data-i18n')) {
+                                        shouldUpdate = true;
+                                    } else if (node.querySelectorAll) {
+                                        if (node.querySelectorAll('[data-i18n]').length > 0) {
+                                            shouldUpdate = true;
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    if (shouldUpdate) {
+                        requestAnimationFrame(updateAllTranslations);
+                    }
+                });
+                
+                // Start observing when DOM is ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function() {
+                        observer.observe(document.body, {
+                            childList: true,
+                            subtree: true
+                        });
+                    });
+                } else {
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                }
+            }
+        })();
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         
+        :root {
+            --bg-dark: #0d0f12;
+            --surface-dark: #1a1c20;
+            --surface-alt-dark: #23252a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-dark: #c4c8cc;
+            --icon-color-dark: #b5c7ff;
+            --bg-light: #ffffff;
+            --surface-light: #ffffff;
+            --surface-alt-light: #f4f5f7;
+            --text-primary-light: #111827;
+            --text-secondary-light: #0b0b0b;
+            --icon-color-light: #1f2937;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
-            transition: color 0.3s;
+            transition: background-color 0.3s, color 0.3s;
             overflow-x: hidden;
+            background-color: var(--bg-light);
+            color: var(--text-primary-light);
+        }
+        
+        html.dark {
+            background-color: var(--bg-dark);
+            color: var(--text-primary-dark);
+        }
+        
+        html.dark body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary-dark);
+        }
+
+        html:not(.dark) {
+            background-color: var(--bg-light);
+            color: var(--text-primary-light);
+        }
+
+        html:not(.dark) body {
+            background-color: var(--bg-light);
+            color: var(--text-primary-light);
+        }
+        
+        html.dark h1:not([class*="text-"]),
+        html.dark h2:not([class*="text-"]),
+        html.dark h3:not([class*="text-"]),
+        html.dark h4:not([class*="text-"]),
+        html.dark h5:not([class*="text-"]),
+        html.dark h6:not([class*="text-"]) {
+            color: var(--text-primary-dark) !important;
+        }
+        
+        html.dark h1[class*="text-gray-"]:not([class*="dark:text-"]),
+        html.dark h2[class*="text-gray-"]:not([class*="dark:text-"]),
+        html.dark h3[class*="text-gray-"]:not([class*="dark:text-"]),
+        html.dark h4[class*="text-gray-"]:not([class*="dark:text-"]),
+        html.dark h5[class*="text-gray-"]:not([class*="dark:text-"]),
+        html.dark h6[class*="text-gray-"]:not([class*="dark:text-"]) {
+            color: var(--text-primary-dark) !important;
+        }
+        
+        html.dark p:not([class*="text-"]),
+        html.dark span:not([class*="text-"]),
+        html.dark div:not([class*="text-"]),
+        html.dark li:not([class*="text-"]),
+        html.dark td:not([class*="text-"]),
+        html.dark th:not([class*="text-"]),
+        html.dark label:not([class*="text-"]),
+        html.dark input:not([class*="text-"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+        html.dark textarea:not([class*="text-"]),
+        html.dark select:not([class*="text-"]) {
+            color: var(--text-secondary-dark);
+        }
+        
+        html.dark button:not([class*="text-"]):not([class*="bg-"]),
+        html.dark a:not([class*="text-"]) {
+            color: var(--text-primary-dark);
+        }
+
+        html:not(.dark) h1:not([class*="text-"]),
+        html:not(.dark) h2:not([class*="text-"]),
+        html:not(.dark) h3:not([class*="text-"]),
+        html:not(.dark) h4:not([class*="text-"]),
+        html:not(.dark) h5:not([class*="text-"]),
+        html:not(.dark) h6:not([class*="text-"]) {
+            color: var(--text-primary-light) !important;
+        }
+
+        html:not(.dark) h1[class*="text-gray-"]:not([class*="dark:text-"]),
+        html:not(.dark) h2[class*="text-gray-"]:not([class*="dark:text-"]),
+        html:not(.dark) h3[class*="text-gray-"]:not([class*="dark:text-"]),
+        html:not(.dark) h4[class*="text-gray-"]:not([class*="dark:text-"]),
+        html:not(.dark) h5[class*="text-gray-"]:not([class*="dark:text-"]),
+        html:not(.dark) h6[class*="text-gray-"]:not([class*="dark:text-"]) {
+            color: var(--text-primary-light) !important;
+        }
+
+        html:not(.dark) p:not([class*="text-"]),
+        html:not(.dark) span:not([class*="text-"]),
+        html:not(.dark) div:not([class*="text-"]),
+        html:not(.dark) li:not([class*="text-"]),
+        html:not(.dark) td:not([class*="text-"]),
+        html:not(.dark) th:not([class*="text-"]),
+        html:not(.dark) label:not([class*="text-"]),
+        html:not(.dark) input:not([class*="text-"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+        html:not(.dark) textarea:not([class*="text-"]),
+        html:not(.dark) select:not([class*="text-"]) {
+            color: var(--text-secondary-light);
+        }
+
+        html:not(.dark) button:not([class*="text-"]):not([class*="bg-"]),
+        html:not(.dark) a:not([class*="text-"]) {
+            color: var(--text-primary-light);
+        }
+
+        html:not(.dark) .text-gray-600,
+        html:not(.dark) .text-gray-500,
+        html:not(.dark) .text-gray-700,
+        html:not(.dark) .text-gray-800,
+        html:not(.dark) .text-gray-900,
+        html:not(.dark) .text-blue-500,
+        html:not(.dark) .text-blue-600,
+        html:not(.dark) .text-blue-700 {
+            color: #000 !important;
+        }
+
+        html:not(.dark) .bg-gray-50,
+        html:not(.dark) .bg-gray-100,
+        html:not(.dark) .bg-gray-200,
+        html:not(.dark) .bg-white,
+        html:not(.dark) .bg-blue-50,
+        html:not(.dark) .bg-blue-100,
+        html:not(.dark) .bg-blue-200 {
+            background-color: #fff !important;
+        }
+
+        html:not(.dark) .border-gray-100,
+        html:not(.dark) .border-gray-200,
+        html:not(.dark) .border-gray-300,
+        html:not(.dark) .border {
+            border-color: rgba(0, 0, 0, 0.12) !important;
+        }
+
+        html:not(.dark) .feature-card,
+        html:not(.dark) .course-card,
+        html:not(.dark) .dashboard-course-card,
+        html:not(.dark) .lesson-item,
+        html:not(.dark) .sidebar,
+        html:not(.dark) #main-content-wrapper,
+        html:not(.dark) .toast {
+            background-color: var(--surface-light) !important;
+            color: var(--text-primary-light);
+            border-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        html.dark .bg-white,
+        html.dark .bg-gray-50,
+        html.dark .bg-gray-100 {
+            background-color: var(--surface-dark) !important;
+        }
+
+        html:not(.dark) .bg-white,
+        html:not(.dark) .bg-gray-50,
+        html:not(.dark) .bg-gray-100 {
+            background-color: var(--surface-light) !important;
+        }
+        
+        html.dark .bg-gray-200,
+        html.dark .bg-gray-300,
+        html.dark .bg-gray-400 {
+            background-color: var(--surface-alt-dark) !important;
+        }
+
+        html:not(.dark) .bg-gray-200,
+        html:not(.dark) .bg-gray-300,
+        html:not(.dark) .bg-gray-400 {
+            background-color: var(--surface-alt-light) !important;
+        }
+
+        html:not(.dark) .bg-blue-50,
+        html:not(.dark) .bg-blue-100,
+        html:not(.dark) .bg-blue-200,
+        html:not(.dark) .bg-blue-500,
+        html:not(.dark) .bg-blue-600,
+        html:not(.dark) .bg-blue-700 {
+            background-color: var(--surface-light) !important;
+        }
+        html:not(.dark) .badge-item.bg-blue-50 {
+            background-color: #e0f2fe !important;
+            border-color: #bae6fd !important;
+        }
+        html:not(.dark) .badge-item.bg-green-50 {
+            background-color: #ecfdf5 !important;
+            border-color: #bbf7d0 !important;
+        }
+        html:not(.dark) .badge-item.bg-yellow-50 {
+            background-color: #fefce8 !important;
+            border-color: #fde68a !important;
+        }
+        html:not(.dark) .badge-item.bg-orange-50 {
+            background-color: #fff7ed !important;
+            border-color: #fed7aa !important;
+        }
+        html:not(.dark) .badge-item.bg-purple-50 {
+            background-color: #f5f3ff !important;
+            border-color: #ddd6fe !important;
+        }
+        html:not(.dark) .badge-item.bg-gray-100 {
+            background-color: #f3f4f6 !important;
+            border-color: #e5e7eb !important;
+        }
+        
+        html.dark .text-gray-900:not([class*="dark:text-"]),
+        html.dark .text-gray-800:not([class*="dark:text-"]) {
+            color: var(--text-primary-dark) !important;
+        }
+
+        html.dark .text-gray-600:not([class*="dark:text-"]),
+        html.dark .text-gray-700:not([class*="dark:text-"]),
+        html.dark .text-gray-500:not([class*="dark:text-"]),
+        html.dark .text-gray-400:not([class*="dark:text-"]) {
+            color: var(--text-secondary-dark) !important;
+        }
+
+        html:not(.dark) .text-blue-500,
+        html:not(.dark) .text-blue-600,
+        html:not(.dark) .text-blue-700 {
+            color: var(--text-primary-light) !important;
+        }
+        
+        html.dark [data-feather]:not([class*="text-"]) {
+            color: var(--icon-color-dark) !important;
+        }
+        
+        html.dark [data-feather].text-gray-400,
+        html.dark .text-gray-500[data-feather] {
+            color: var(--icon-color-dark) !important;
+        }
+
+        html:not(.dark) [data-feather]:not([class*="text-"]) {
+            color: var(--icon-color-light) !important;
+        }
+
+        html:not(.dark) [data-feather].text-gray-400,
+        html:not(.dark) .text-gray-500[data-feather] {
+            color: var(--icon-color-light) !important;
+        }
+        
+        html.dark .border-gray-200,
+        html.dark .border-gray-300,
+        html.dark .border-white,
+        html.dark .border-gray-100 {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        html:not(.dark) .border-gray-200,
+        html:not(.dark) .border-gray-300,
+        html:not(.dark) .border-white,
+        html:not(.dark) .border-gray-100 {
+            border-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        
+        html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([class*="text-"]),
+        html.dark select:not([class*="text-"]),
+        html.dark textarea:not([class*="text-"]) {
+            background-color: var(--surface-alt-dark) !important;
+            color: var(--text-primary-dark) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        html:not(.dark) input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([class*="text-"]),
+        html:not(.dark) select:not([class*="text-"]),
+        html:not(.dark) textarea:not([class*="text-"]) {
+            background-color: var(--surface-light) !important;
+            color: var(--text-primary-light) !important;
+            border-color: rgba(15, 23, 42, 0.08) !important;
+        }
+        
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: var(--text-secondary-dark) !important;
+        }
+
+        html:not(.dark) input::placeholder,
+        html:not(.dark) textarea::placeholder {
+            color: var(--text-secondary-light) !important;
+        }
+        
+        html.dark .bg-gray-500,
+        html.dark .bg-gray-600 {
+            background-color: #111827 !important;
+        }
+
+        html:not(.dark) .bg-gray-500,
+        html:not(.dark) .bg-gray-600 {
+            background-color: var(--surface-alt-light) !important;
+        }
+        
+        html.dark .border-gray-400,
+        html.dark .border-gray-500,
+        html.dark .border-gray-600 {
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        html:not(.dark) .border-gray-400,
+        html:not(.dark) .border-gray-500,
+        html:not(.dark) .border-gray-600 {
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        
+        /* Main content positioning - touches sidebar with no gap */
+        @media (min-width: 768px) {
+            #main-content-wrapper {
+                margin-left: 20rem; /* 80 * 0.25rem = 20rem (320px) - exactly sidebar width */
+                width: calc(100% - 20rem);
+                max-width: none;
+            }
         }
         
         .rtl {
@@ -26,6 +1928,82 @@
         .ltr {
             direction: ltr;
             text-align: left;
+        }
+        
+        /* RTL-specific positioning for sidebar and main content */
+        [dir="rtl"] #sidebar,
+        html[dir="rtl"] #sidebar,
+        body.rtl #sidebar {
+            left: auto !important;
+            right: 0 !important;
+            border-left: 1px solid rgba(229, 231, 235, 1) !important;
+            border-right: none !important;
+        }
+        
+        [dir="rtl"] .dark #sidebar,
+        html[dir="rtl"] .dark #sidebar,
+        body.rtl.dark #sidebar {
+            border-left: 1px solid rgba(55, 65, 81, 1) !important;
+            border-right: none !important;
+        }
+        
+        /* Ensure LTR sidebar has a visible border */
+        #sidebar {
+            border-right: 1px solid rgba(229, 231, 235, 1);
+        }
+        
+        .dark #sidebar {
+            border-right: 1px solid rgba(55, 65, 81, 1);
+        }
+        
+        /* Ensure sidebar is visible on desktop in RTL */
+        @media (min-width: 769px) {
+            [dir="rtl"] #sidebar,
+            html[dir="rtl"] #sidebar,
+            body.rtl #sidebar {
+                transform: none !important;
+            }
+        }
+        
+        [dir="rtl"] #main-content-wrapper,
+        html[dir="rtl"] #main-content-wrapper,
+        body.rtl #main-content-wrapper {
+            margin-left: 0 !important;
+            margin-right: 20rem !important;
+        }
+        
+        /* RTL-specific positioning for chat sidebar */
+        [dir="rtl"] #chat-sidebar,
+        html[dir="rtl"] #chat-sidebar,
+        body.rtl #chat-sidebar {
+            right: auto !important;
+            left: 0 !important;
+        }
+        
+        [dir="rtl"] #chat-sidebar.translate-x-full,
+        html[dir="rtl"] #chat-sidebar.translate-x-full,
+        body.rtl #chat-sidebar.translate-x-full {
+            transform: translateX(-100%) !important;
+        }
+        
+        [dir="rtl"] #chat-sidebar:not(.translate-x-full),
+        html[dir="rtl"] #chat-sidebar:not(.translate-x-full),
+        body.rtl #chat-sidebar:not(.translate-x-full) {
+            transform: translateX(0) !important;
+        }
+        
+        /* RTL-specific sidebar transform for mobile */
+        @media (max-width: 768px) {
+            [dir="rtl"] .sidebar,
+            html[dir="rtl"] .sidebar,
+            body.rtl .sidebar {
+                transform: translateX(100%);
+            }
+            [dir="rtl"] .sidebar.open,
+            html[dir="rtl"] .sidebar.open,
+            body.rtl .sidebar.open {
+                transform: translateX(0);
+            }
         }
         
         .course-card {
@@ -57,10 +2035,112 @@
             }
         }
         
+        /* Code snippet styling - fix black text on dark background */
+        .code-snippet-container,
+        .bg-gray-900 {
+            color: #f3f4f6 !important; /* light gray text */
+        }
+        
+        .code-snippet-container pre,
+        .bg-gray-900 pre {
+            color: #f3f4f6 !important;
+            background-color: transparent !important;
+            font-family: 'Courier New', 'Consolas', 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            white-space: pre;
+            word-wrap: normal;
+            overflow-x: auto;
+        }
+        
+        .code-snippet-container code,
+        .bg-gray-900 code,
+        .code-snippet-container pre code,
+        .bg-gray-900 pre code {
+            color: #f3f4f6 !important; /* light gray text */
+            background-color: transparent !important;
+            font-family: 'Courier New', 'Consolas', 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            display: block;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        
+        /* Ensure all text inside code containers is visible */
+        .code-snippet-container *,
+        .bg-gray-900 * {
+            color: #f3f4f6 !important;
+        }
+        
+        /* But allow links to be blue */
+        .code-snippet-container a,
+        .bg-gray-900 a {
+            color: #60a5fa !important;
+            text-decoration: underline;
+        }
+        
+        /* ChatGPT-style code block */
+        .code-snippet-container pre code {
+            padding: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+        }
+        
         /* Rating stars */
         .stars {
             display: inline-flex;
             color: #FFD700;
+        }
+        
+        /* Chat send button icon - ensure white color */
+        #chat-send-btn i[data-feather],
+        #chat-send-btn svg {
+            color: white !important;
+            stroke: white !important;
+        }
+        
+        /* Chat message icons - ensure visibility with darker strokes */
+        .chat-message i[data-feather],
+        .chat-message svg {
+            stroke-width: 2.5 !important;
+        }
+        
+        /* Chat message timestamps - always dark */
+        .chat-message .text-xs {
+            opacity: 1 !important;
+            font-weight: 700 !important;
+            color: #111827 !important; /* gray-900 - always dark */
+        }
+        
+        /* Chat message icons - always dark */
+        .chat-message i[data-feather],
+        .chat-message svg {
+            color: #111827 !important; /* gray-900 - always dark */
+            stroke: #111827 !important; /* gray-900 - always dark */
+        }
+        
+        /* Chat message text - always dark */
+        .chat-message p.text-sm {
+            color: #111827 !important; /* gray-900 - always dark */
+        }
+        
+        /* Chat message sent messages - dark text on light blue background */
+        .chat-message .bg-blue-100 p {
+            color: #111827 !important; /* gray-900 - always dark */
+        }
+        
+        /* Chat message links and attachments - always dark */
+        .chat-message a {
+            font-weight: 600 !important;
+            color: #111827 !important; /* gray-900 - always dark */
+        }
+        
+        .chat-message a:hover {
+            color: #1f2937 !important; /* gray-800 - darker on hover */
         }
 
          /* Star rating input */
@@ -139,6 +2219,26 @@
         .profile-pic {
             transition: all 0.3s ease;
             box-shadow: 0 0 0 4px white, 0 0 0 6px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Profile Picture Modal */
+        #profile-picture-modal {
+            backdrop-filter: blur(4px);
+        }
+        
+        #profile-picture-modal img {
+            animation: fadeInScale 0.3s ease-out;
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .camera-button {
@@ -386,95 +2486,190 @@
         }
     </script>
 </head>
-<body class="bg-gray-50 text-gray-800">
-    <!-- Overlay for mobile sidebar -->
-    <div id="sidebar-overlay" class="overlay fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden" onclick="closeSidebar()"></div>
-
-    <div class="flex h-screen overflow-hidden">
-        <!-- Sidebar Navigation -->
-        <aside id="sidebar" class="sidebar bg-white w-64 h-full fixed inset-y-0 left-0 z-30 shadow-md">
-            <div class="flex flex-col h-full">
+<body>
+    <div class="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" class="overlay fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 z-40 md:hidden"></div>
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-30 w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full">
+        <div class="flex flex-col h-full">
                 <!-- Logo -->
-                <div class="p-4 border-b">
-                    <a href="/" class="flex items-center">
-                        <img src="{% static 'images/logo.png' %}" alt="YML Hub Logo" class="h-8 w-auto">
-                        <span class="ml-2 text-lg font-bold text-gray-800" data-i18n="brand">YML Hub</span>
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <a href="{% if request.user.role == 'parent' %}{% url 'parent-dashboard' %}{% else %}{% url 'student-dashboard' %}{% endif %}" class="flex items-center">
+                        <img src="{% static 'images/logo.png' %}" alt="YML Hub Logo" class="h-8 w-auto" id="main-logo">
+                        <span class="ml-2 text-lg font-bold text-gray-800 dark:text-white" data-i18n="brand">YML Hub</span>
                     </a>
                 </div>
                 
                 <!-- Navigation Links -->
-                <nav class="flex-1 overflow-y-auto py-4">
+                <nav class="flex-1 overflow-y-auto py-2">
                     <ul class="space-y-1 px-2">
                         <li>
-                            <a href="{% if request.user.role == 'parent' %}{% url 'parent-dashboard' %}{% else %}{% url 'student-dashboard' %}{% endif %}" class="flex items-center px-4 py-2 text-gray-600 rounded-md hover:bg-blue-50 hover:text-blue-600">
+                            <a href="{% if request.user.role == 'parent' %}{% url 'parent-dashboard' %}{% else %}{% url 'student-dashboard' %}{% endif %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                 <i data-feather="home" class="h-5 w-5 mr-3"></i>
                                 <span data-i18n="nav.dashboard">Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{% url 'courses' %}" class="flex items-center px-4 py-2 text-gray-600 rounded-md hover:bg-blue-50 hover:text-blue-600">
+                            <a href="{% url 'courses' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                 <i data-feather="book" class="h-5 w-5 mr-3"></i>
                                 <span data-i18n="nav.courses">Courses</span>
                             </a>
                         </li>
+                        {% if request.user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'support_ticket_list' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors {% if request.path|slice:'0:9' == '/support/' %}bg-blue-50 text-blue-600{% endif %}">
+                                <i data-feather="help-circle" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.support">Support</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_authenticated and request.user.role == 'parent' %}
+                        <li>
+                            <a href="{% url 'parent-link-child' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors {% if request.path|slice:'0:20' == '/dashboard/parent/link' %}bg-blue-50 text-blue-600{% endif %}">
+                                <i data-feather="user-plus" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="parent_link.title">Link Child Account</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_authenticated and request.user.is_student %}
+                        <li>
+                            <a href="{% url 'wishlist' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="heart" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.wishlist">Wishlist</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_authenticated and request.user.role == 'instructor' or request.user.is_authenticated and request.user.role == 'admin' or request.user.is_authenticated and request.user.is_staff or request.user.is_authenticated and request.user.is_superuser %}
+                        <li>
+                            <a href="{% url 'instructor-courses' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="settings" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.course_manager">Course Manager</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'instructor-course-create' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="plus-circle" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.create_course">Create Course</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'student-progress-dashboard' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="trending-up" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.student_progress">Student Progress</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'instructor-student-results' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="bar-chart-2" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.student_results">Student Results</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_authenticated and request.user.is_student %}
+                        <li>
+                            <a href="{% url 'student-link-requests' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="user-check" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.link_requests">Connected Parents</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'my-courses' %}" class="flex items-center px-4 py-2 text-gray-900 rounded-md hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <i data-feather="book-open" class="h-5 w-5 mr-3"></i>
+                                <span data-i18n="nav.my_courses">My Courses</span>
+                            </a>
+                        </li>
+                        <li class="ml-8">
+                            <a href="{% url 'student-assignments' %}" class="flex items-center px-4 py-2 text-gray-900 dark:text-gray-200 rounded-md hover:bg-blue-50 dark:hover:bg-blue-50 hover:text-blue-600 dark:hover:text-blue-600 transition-colors relative">
+                                <span class="absolute -left-4 top-0 bottom-0 w-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="text-sm font-medium" data-i18n="nav.assignments">Assignments</span>
+                            </a>
+                        </li>
+                        <li class="ml-8">
+                            <a href="{% url 'student-quizzes' %}" class="flex items-center px-4 py-2 text-gray-900 dark:text-gray-200 rounded-md hover:bg-blue-50 dark:hover:bg-blue-50 hover:text-blue-600 dark:hover:text-blue-600 transition-colors relative">
+                                <span class="absolute -left-4 top-0 bottom-0 w-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="text-sm font-medium" data-i18n="nav.quizzes">Quizzes</span>
+                            </a>
+                        </li>
+                        <li class="ml-8">
+                            <a href="{% url 'my-courses' %}?tab=code_challenges" class="flex items-center px-4 py-2 text-gray-900 dark:text-gray-200 rounded-md hover:bg-blue-50 dark:hover:bg-blue-50 hover:text-blue-600 dark:hover:text-blue-600 transition-colors relative">
+                                <span class="absolute -left-4 top-0 bottom-0 w-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-gray-600 dark:bg-gray-400"></span>
+                                <span class="text-sm font-medium" data-i18n="nav.code_challenges">Code Challenges</span>
+                            </a>
+                        </li>
+                        {% endif %}
                     </ul>
                 </nav>
                 
                 <!-- User Profile -->
-                <div class="p-4 border-t">
-                    <div class="flex items-center">
-                        <img src="{{request.user.userprofile.avatar_url}}" alt="User Avatar" class="h-10 w-10 rounded-full">
-                        <div class="ml-3">
-                            <p class="text-sm font-medium text-gray-800">@{{request.user.username}}</p>
-                            <p class="text-xs text-gray-500">{{request.user.role}}</p>
+                <div class="p-2 pt-2 border-t border-gray-200 dark:border-gray-700 -mt-16">
+                    <div class="flex items-center mb-2">
+                        <img id="sidebar-profile-picture" src="{{request.user.userprofile.avatar_url}}" alt="User Avatar" class="h-10 w-10 rounded-full cursor-pointer hover:opacity-80 transition-opacity" style="object-fit: cover;">
+                        <div class="ml-3 flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">@{{request.user.username}}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{request.user.role}}</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </aside>
+    </aside>
 
         <!-- Main Content -->
-        <div class="flex-1 flex flex-col ml-0 md:ml-64">
+        <div id="main-content-wrapper" class="flex-1 flex flex-col overflow-y-auto bg-gray-50 dark:bg-gray-900 min-h-screen">
             <!-- Top Navigation Bar -->
-            <header class="bg-white shadow-sm z-20 sticky top-0">
-                <div class="flex items-center justify-between px-4 py-3">
+            <header class="bg-white dark:bg-gray-800 shadow-sm z-20 sticky top-0 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between px-4 py-1.5">
                     <!-- Mobile Menu Toggle -->
-                    <button id="menu-toggle" class="md:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100 focus:outline-none">
+                    <button id="menu-toggle" class="md:hidden p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors">
                         <i data-feather="menu" class="h-6 w-6"></i>
                     </button>
                     
                     <!-- Global Search -->
-                    <div class="hidden md:flex items-center flex-1 max-w-xl mx-4">
+                    <div class="hidden md:flex items-center flex-1 max-w-xl mx-4" id="global-search-container">
                         <form action="{% url 'courses' %}" class="relative w-full">
-                            <input type="text" name="q" value="{{request.GET.q}}" placeholder="Search for courses..." class="w-full pl-10 pr-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" data-i18n-placeholder="search.placeholder">
-                            <i data-feather="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400"></i>
+                            <input type="text" name="q" value="{{request.GET.q}}" placeholder="Search for courses..." class="w-full pl-10 pr-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400" data-i18n-placeholder="search.placeholder">
+                            <i data-feather="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500"></i>
                         </form>
                     </div>
                     
                     <!-- Right Navigation Items -->
-                    <div class="flex items-center space-x-4">
-                        <!-- Language Selector -->
-                        <div class="relative">
-                            <button id="language-toggle" class="flex items-center space-x-1 p-2 rounded-md hover:bg-gray-100 focus:outline-none">
-                                <span id="current-lang" data-i18n="language">English</span>
-                                <i data-feather="globe" class="h-4 w-4"></i>
+                    <div class="flex items-center space-x-4 ml-auto pr-2" id="right-nav-items">
+                        {% if request.user.is_authenticated %}
+                        <!-- Chat Button -->
+                        <div class="relative flex-shrink-0">
+                            <button id="chat-toggle" class="relative p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors" title="Chat">
+                                <i data-feather="message-circle" class="h-5 w-5 text-gray-600 dark:text-gray-300"></i>
+                                <span id="chat-notification-badge" class="hidden absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">0</span>
                             </button>
-                            <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-                                <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="en">English</a>
-                                <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="ar">العربية</a>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Language Selector -->
+                        <div class="relative flex-shrink-0">
+                            <button id="language-toggle" class="flex items-center space-x-1 px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors whitespace-nowrap">
+                                <span id="current-lang" class="text-gray-700 dark:text-gray-300 text-sm" data-i18n="language">English</span>
+                                <i data-feather="globe" class="h-4 w-4 text-gray-600 dark:text-gray-300 flex-shrink-0"></i>
+                            </button>
+                            <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-10 border border-gray-200 dark:border-gray-700">
+                                <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-lang="en">English</a>
+                                <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-lang="ar">العربية</a>
                             </div>
                         </div>
                         
                         <!-- User Dropdown -->
-                        <div class="relative">
-                            <button id="user-menu-button" class="flex items-center space-x-1 focus:outline-none">
-                                <img src="{{request.user.userprofile.avatar_url}}" alt="User Avatar" class="h-8 w-8 rounded-full">
-                                <i data-feather="chevron-down" class="h-4 w-4 text-gray-500"></i>
+                        <div class="relative flex-shrink-0" id="user-dropdown-container">
+                            <button id="user-menu-button" class="flex items-center space-x-2 px-2 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors">
+                                <img src="{{request.user.userprofile.avatar_url}}" alt="User Avatar" class="h-8 w-8 rounded-full flex-shrink-0">
+                                <i data-feather="chevron-down" class="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0"></i>
                             </button>
-                            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-i18n="user.profile">Profile</a>
-                                <div class="border-t border-gray-100 my-1"></div>
-                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-i18n="user.logout">Logout</a>
+                            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 min-w-[280px] bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-10 border border-gray-200 dark:border-gray-700">
+                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-i18n="user.profile">Profile</a>
+                                <div class="border-t border-gray-100 dark:border-gray-700 my-1"></div>
+                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-i18n="user.logout">Logout</a>
                             </div>
                         </div>
                     </div>
@@ -486,6 +2681,1106 @@
         </div>
     </div>
 
+    <!-- Chat Sidebar -->
+    {% if request.user.is_authenticated %}
+    <div id="chat-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white dark:bg-gray-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out z-50 flex flex-col" style="height: 100vh;">
+        <!-- Chat Header -->
+        <div class="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i data-feather="message-circle" class="h-5 w-5 text-gray-900"></i>
+                <h2 class="text-lg font-bold text-gray-900" data-i18n="chat.title">Chat</h2>
+            </div>
+            <button id="chat-close" class="p-1 hover:bg-gray-100 rounded transition-colors">
+                <i data-feather="x" class="h-5 w-5 text-gray-900"></i>
+            </button>
+        </div>
+        
+        <!-- Chat List (Contacts) -->
+        <div id="chat-contacts" class="flex-1 overflow-y-auto bg-white dark:bg-gray-800 flex flex-col relative">
+            <div class="p-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 sticky top-0 z-10">
+                <!-- Search Bar (for instructors) -->
+                {% if request.user.role == 'instructor' or request.user.role == 'admin' %}
+                <div class="mb-3 relative">
+                    <div class="relative">
+                        <input type="text" 
+                               id="chat-search-input" 
+                               placeholder="Search students by name or email..." 
+                               class="w-full px-4 py-2 pl-10 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-blue-500 text-sm"
+                               autocomplete="off">
+                        <i data-feather="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none"></i>
+                        <button type="button" id="chat-search-clear" class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i data-feather="x" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    <!-- Search Results Dropdown -->
+                    <div id="chat-search-results" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 shadow-xl z-50" style="top: 100%;">
+                        <div id="chat-search-results-container" class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <!-- Search results will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Filter Buttons -->
+                <div class="flex space-x-2">
+                    <button id="filter-all" class="px-3 py-1.5 text-sm font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800 rounded transition-colors" data-filter="all">All</button>
+                    <button id="filter-unread" class="px-3 py-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors" data-filter="unread">Unread</button>
+                </div>
+            </div>
+            <div id="chat-list-container" class="flex-1 divide-y divide-gray-200 dark:divide-gray-700 overflow-y-auto">
+                <div class="p-4 text-center text-gray-500 dark:text-gray-400">
+                    <i data-feather="message-circle" class="h-8 w-8 mx-auto mb-2 text-gray-400 dark:text-gray-500"></i>
+                    <p class="text-sm">Loading conversations...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Conversation Area -->
+        <div id="chat-conversation" class="hidden flex-1 flex flex-col bg-white dark:bg-gray-800">
+            <!-- Conversation Header -->
+            <div class="bg-white border-b border-gray-200 p-3 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center space-x-3 flex-1 min-w-0">
+                    <button id="chat-back" class="p-1.5 hover:bg-gray-100 rounded transition-colors mr-2">
+                        <i data-feather="arrow-left" class="h-5 w-5 text-gray-900"></i>
+                    </button>
+                    <img id="chat-user-avatar" src="" alt="" class="h-9 w-9 rounded-full flex-shrink-0 border-2 border-gray-200">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="chat-user-name" class="font-bold text-gray-900 text-sm truncate"></h3>
+                        <p id="chat-user-course" class="text-xs font-semibold text-gray-700 truncate"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Messages Area -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-900" style="scroll-behavior: smooth;">
+                <!-- Messages will be loaded here -->
+            </div>
+            
+            <!-- Message Input Area -->
+            <div class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                <form id="chat-message-form" class="p-3">
+                    {% csrf_token %}
+                    <input type="hidden" id="chat-recipient-id" name="recipient_id" value="">
+                    <input type="hidden" id="chat-course-id" name="course_id" value="">
+                    
+                    <!-- File attachment display -->
+                    <div id="chat-file-preview" class="hidden mb-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm text-gray-600 dark:text-gray-300 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i data-feather="paperclip" class="h-4 w-4"></i>
+                            <span id="chat-file-name"></span>
+                        </div>
+                        <button type="button" id="chat-remove-file" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300">
+                            <i data-feather="x" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-end space-x-2">
+                        <div class="flex-1 relative bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus-within:ring-2 focus-within:ring-blue-500 dark:focus-within:ring-blue-400 focus-within:border-blue-500">
+                            <textarea id="chat-message-input" name="message" rows="1" placeholder="Type a message..." 
+                                      class="w-full px-4 py-2.5 resize-none border-0 bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none rounded-lg" 
+                                      style="min-height: 40px; max-height: 120px;"></textarea>
+                        </div>
+                        <button type="button" id="chat-attach-btn" class="p-2.5 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors flex-shrink-0" title="Attach file">
+                            <i data-feather="paperclip" class="h-5 w-5"></i>
+                            <input type="file" id="chat-attach-input" class="hidden" name="attachment">
+                        </button>
+                        <button type="submit" id="chat-send-btn" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-md hover:shadow-lg border-2 border-blue-500 transition-all duration-200 flex items-center gap-2 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed" title="Send">
+                            <i data-feather="send" class="h-5 w-5"></i>
+                            <span class="hidden sm:inline">Send</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     {% block extra_scripts %}{% endblock %}
+    
+    <!-- Global Navigation Scripts -->
+    <script>
+        // Initialize navigation - runs immediately and on DOM ready
+        (function() {
+            // Mark as initialized to prevent conflicts
+            if (window._navInitialized) return;
+            window._navInitialized = true;
+            
+            function setupNavigation() {
+                // Initialize Feather Icons
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+                
+                // Sidebar toggle functions
+                window.toggleSidebar = window.toggleSidebar || function() {
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (sidebar && overlay) {
+                        sidebar.classList.toggle('open');
+                        overlay.classList.toggle('active');
+                    }
+                };
+                
+                window.closeSidebar = window.closeSidebar || function() {
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    if (sidebar && overlay) {
+                        sidebar.classList.remove('open');
+                        overlay.classList.remove('active');
+                    }
+                };
+                
+                // Mobile Menu Toggle
+                const menuToggle = document.getElementById('menu-toggle');
+                if (menuToggle && !menuToggle.hasAttribute('data-handler-attached')) {
+                    menuToggle.setAttribute('data-handler-attached', 'true');
+                    menuToggle.addEventListener('click', window.toggleSidebar);
+                }
+                
+                // Sidebar Overlay Click (to close)
+                const sidebarOverlay = document.getElementById('sidebar-overlay');
+                if (sidebarOverlay && !sidebarOverlay.hasAttribute('data-handler-attached')) {
+                    sidebarOverlay.setAttribute('data-handler-attached', 'true');
+                    sidebarOverlay.addEventListener('click', window.closeSidebar);
+                }
+                
+                // Language Dropdown Toggle
+                // Language toggle is handled by the dedicated language selection script below
+                // This prevents conflicts and ensures consistent behavior
+                
+                // User Dropdown Toggle - THE MAIN FIX
+                const userMenuButton = document.getElementById('user-menu-button');
+                const userDropdown = document.getElementById('user-dropdown');
+                
+                if (userMenuButton && userDropdown) {
+                    // Remove old handler if exists and attach new one
+                    if (userMenuButton.hasAttribute('data-handler-attached')) {
+                        // Remove the old event listener by cloning the button
+                        const newButton = userMenuButton.cloneNode(true);
+                        userMenuButton.parentNode.replaceChild(newButton, userMenuButton);
+                        // Re-get the new button
+                        const newUserMenuButton = document.getElementById('user-menu-button');
+                        if (newUserMenuButton) {
+                            newUserMenuButton.setAttribute('data-handler-attached', 'true');
+                            newUserMenuButton.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                const dropdown = document.getElementById('user-dropdown');
+                                if (dropdown) {
+                                    dropdown.classList.toggle('hidden');
+                                }
+                                // Close language dropdown if open
+                                const langDropdownEl = document.getElementById('language-dropdown');
+                                if (langDropdownEl) {
+                                    langDropdownEl.classList.add('hidden');
+                                }
+                            });
+                        }
+                    } else {
+                        userMenuButton.setAttribute('data-handler-attached', 'true');
+                        userMenuButton.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            const dropdown = document.getElementById('user-dropdown');
+                            if (dropdown) {
+                                dropdown.classList.toggle('hidden');
+                            }
+                            // Close language dropdown if open
+                            const langDropdownEl = document.getElementById('language-dropdown');
+                            if (langDropdownEl) {
+                                langDropdownEl.classList.add('hidden');
+                            }
+                        });
+                    }
+                }
+                
+                // Close dropdowns when clicking outside (only attach once globally)
+                if (!window._navOutsideClickHandler) {
+                    window._navOutsideClickHandler = function(event) {
+                        const langToggleEl = document.getElementById('language-toggle');
+                        const langDropdownEl = document.getElementById('language-dropdown');
+                        const userMenuButtonEl = document.getElementById('user-menu-button');
+                        const userDropdownEl = document.getElementById('user-dropdown');
+                        
+                        // Close language dropdown
+                        if (langToggleEl && langDropdownEl && 
+                            !langToggleEl.contains(event.target) && 
+                            !langDropdownEl.contains(event.target)) {
+                            langDropdownEl.classList.add('hidden');
+                        }
+                        
+                        // Close user dropdown
+                        if (userMenuButtonEl && userDropdownEl && 
+                            !userMenuButtonEl.contains(event.target) && 
+                            !userDropdownEl.contains(event.target)) {
+                            userDropdownEl.classList.add('hidden');
+                        }
+                    };
+                    document.addEventListener('click', window._navOutsideClickHandler, true); // Use capture phase
+                }
+            }
+            
+            // Run immediately
+            setupNavigation();
+            
+            // Also run on DOMContentLoaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', setupNavigation);
+            }
+            
+            // Run after a delay to catch any late-loading elements or conflicting scripts
+            setTimeout(setupNavigation, 50);
+            setTimeout(setupNavigation, 200);
+            setTimeout(setupNavigation, 500);
+        })();
+    </script>
+    
+    <!-- Language Selection Script -->
+    <script>
+        (function() {
+            // Prevent multiple initializations
+            if (window._languageSystemInitialized) {
+                return;
+            }
+            window._languageSystemInitialized = true;
+            
+            const htmlElement = document.documentElement;
+            
+            // Set up language toggle button (to show/hide dropdown)
+            function setupLanguageToggle() {
+                const langToggle = document.getElementById('language-toggle');
+                const langDropdown = document.getElementById('language-dropdown');
+                
+                if (!langToggle || !langDropdown) {
+                    setTimeout(setupLanguageToggle, 100);
+                    return;
+                }
+                
+                // Remove existing handler if any
+                if (langToggle.hasAttribute('data-handler-attached')) {
+                    return;
+                }
+                
+                langToggle.setAttribute('data-handler-attached', 'true');
+                
+                // Add click handler for toggle button
+                langToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Toggle dropdown visibility
+                    if (langDropdown) {
+                        langDropdown.classList.toggle('hidden');
+                    }
+                    
+                    // Close user dropdown if open
+                    const userDropdown = document.getElementById('user-dropdown');
+                    if (userDropdown) {
+                        userDropdown.classList.add('hidden');
+                    }
+                }, true);
+            }
+            
+            // Set up language option click handlers
+            function setupLanguageOptions() {
+                const langOptions = document.querySelectorAll('.lang-option');
+                const langDropdown = document.getElementById('language-dropdown');
+                
+                if (!langOptions.length) {
+                    setTimeout(setupLanguageOptions, 100);
+                    return;
+                }
+                
+                langOptions.forEach(option => {
+                    // Skip if already has handler
+                    if (option.hasAttribute('data-handler-attached')) {
+                        return;
+                    }
+                    
+                    // Mark as having handler
+                    option.setAttribute('data-handler-attached', 'true');
+                    
+                    // Add click event
+                    option.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        const lang = this.getAttribute('data-lang');
+                        
+                        if (!lang) {
+                            console.warn('Language option missing data-lang attribute');
+                            return;
+                        }
+                        
+                        // Close dropdown immediately
+                        if (langDropdown) {
+                            langDropdown.classList.add('hidden');
+                        }
+                        
+                        // Update direction immediately for better UX
+                        if (lang === 'ar') {
+                            htmlElement.setAttribute('dir', 'rtl');
+                            htmlElement.setAttribute('lang', 'ar');
+                            document.body.classList.add('rtl');
+                            document.body.classList.remove('ltr');
+                        } else {
+                            htmlElement.setAttribute('dir', 'ltr');
+                            htmlElement.setAttribute('lang', 'en');
+                            document.body.classList.add('ltr');
+                            document.body.classList.remove('rtl');
+                        }
+                        
+                        // Update i18next language immediately
+                        if (typeof i18next !== 'undefined' && i18next.isInitialized) {
+                            i18next.changeLanguage(lang);
+                        }
+                        
+                        // Update translations directly
+                        if (window.updateI18nContent) {
+                            window.updateI18nContent();
+                        }
+                        
+                        // Save language preference and reload
+                        fetch(`/set-language/?lang=${lang}`, {
+                            method: 'GET',
+                            credentials: 'include'
+                        })
+                        .then(response => {
+                            if (response.ok) {
+                                return response.json();
+                            }
+                            throw new Error('Failed to set language');
+                        })
+                        .then(data => {
+                            console.log('Language changed:', data.message || 'Success');
+                            // Reload page to apply language change
+                            window.location.reload();
+                        })
+                        .catch(error => {
+                            console.error('Error setting language:', error);
+                            // Still reload to apply change
+                            window.location.reload();
+                        });
+                    }, true); // Use capture phase
+                });
+            }
+            
+            // Close dropdown when clicking outside
+            function setupClickOutside() {
+                if (window._languageClickOutsideSetup) {
+                    return;
+                }
+                window._languageClickOutsideSetup = true;
+                
+                document.addEventListener('click', function(event) {
+                    const langToggle = document.getElementById('language-toggle');
+                    const langDropdown = document.getElementById('language-dropdown');
+                    
+                    if (langToggle && langDropdown) {
+                        if (!langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
+                            langDropdown.classList.add('hidden');
+                        }
+                    }
+                }, true);
+            }
+            
+            // Initialize everything
+            function initializeLanguageSystem() {
+                setupLanguageToggle();
+                setupLanguageOptions();
+                setupClickOutside();
+            }
+            
+            // Run immediately if DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeLanguageSystem);
+            } else {
+                initializeLanguageSystem();
+            }
+            
+            // Also try after delays to catch late-loading elements
+            setTimeout(initializeLanguageSystem, 50);
+            setTimeout(initializeLanguageSystem, 100);
+            setTimeout(initializeLanguageSystem, 300);
+            setTimeout(initializeLanguageSystem, 500);
+            setTimeout(initializeLanguageSystem, 1000);
+        })();
+    </script>
+    
+    <!-- i18next Integration Script (uses early translation function) -->
+    <script>
+        // Initialize i18next if available and update translations
+        (function() {
+            function initI18next() {
+                if (typeof i18next === 'undefined' || !window.updateI18nContent) {
+                    return;
+                }
+                
+                const htmlElement = document.documentElement;
+                let lang = htmlElement.getAttribute('lang') || 'en';
+                
+                if (window._translations) {
+                    i18next.init({
+                        lng: lang,
+                        debug: false,
+                        resources: {
+                            en: { translation: window._translations.en },
+                            ar: { translation: window._translations.ar }
+                        }
+                    }, function(err, t) {
+                        if (!err) {
+                            // Update translations immediately
+                            if (window.updateI18nContent) {
+                                window.updateI18nContent();
+                            }
+                            
+                            // Listen for language changes
+                            i18next.on('languageChanged', function(lng) {
+                                if (window.updateI18nContent) {
+                                    window.updateI18nContent();
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // Try to initialize when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initI18next);
+            } else {
+                initI18next();
+            }
+            
+            // Also try after a short delay to ensure everything is loaded
+            setTimeout(initI18next, 100);
+        })();
+    </script>
+    
+    <!-- Chat Scripts -->
+    {% if request.user.is_authenticated %}
+    <script>
+        // Chat functionality
+        const chatSidebar = document.getElementById('chat-sidebar');
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatClose = document.getElementById('chat-close');
+        const chatContacts = document.getElementById('chat-contacts');
+        const chatConversation = document.getElementById('chat-conversation');
+        const chatBack = document.getElementById('chat-back');
+        const chatMessageForm = document.getElementById('chat-message-form');
+        const chatMessageInput = document.getElementById('chat-message-input');
+        const chatAttachBtn = document.getElementById('chat-attach-btn');
+        const chatAttachInput = document.getElementById('chat-attach-input');
+        const chatNotificationBadge = document.getElementById('chat-notification-badge');
+        
+        // Toggle chat sidebar
+        if (chatToggle) {
+            chatToggle.addEventListener('click', () => {
+                chatSidebar.classList.remove('translate-x-full');
+                loadChatContacts();
+                updateNotificationBadge();
+            });
+        }
+        
+        if (chatClose) {
+            chatClose.addEventListener('click', () => {
+                chatSidebar.classList.add('translate-x-full');
+            });
+        }
+        
+        // Back to contacts
+        if (chatBack) {
+            chatBack.addEventListener('click', () => {
+                chatConversation.classList.add('hidden');
+                chatContacts.classList.remove('hidden');
+                // Clear message refresh interval
+                if (window.messageRefreshInterval) {
+                    clearInterval(window.messageRefreshInterval);
+                    window.messageRefreshInterval = null;
+                }
+            });
+        }
+        
+        // Close conversation when sidebar closes
+        if (chatClose) {
+            chatClose.addEventListener('click', () => {
+                chatConversation.classList.add('hidden');
+                chatContacts.classList.remove('hidden');
+                if (window.messageRefreshInterval) {
+                    clearInterval(window.messageRefreshInterval);
+                    window.messageRefreshInterval = null;
+                }
+            });
+        }
+        
+        // Attach file
+        if (chatAttachBtn) {
+            chatAttachBtn.addEventListener('click', () => {
+                chatAttachInput.click();
+            });
+        }
+        
+        // Filter state
+        let currentFilter = 'all';
+        let searchTimeout = null;
+        let isSearching = false;
+        
+        // Filter buttons (initialize after DOM is loaded)
+        if (document.getElementById('filter-all') && document.getElementById('filter-unread')) {
+            document.getElementById('filter-all').addEventListener('click', () => {
+                currentFilter = 'all';
+                document.getElementById('filter-all').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('filter-all').classList.remove('text-gray-500');
+                document.getElementById('filter-unread').classList.remove('bg-blue-100', 'text-blue-700');
+                document.getElementById('filter-unread').classList.add('text-gray-500');
+                loadChatContacts();
+            });
+            
+            document.getElementById('filter-unread').addEventListener('click', () => {
+                currentFilter = 'unread';
+                document.getElementById('filter-unread').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('filter-unread').classList.remove('text-gray-500');
+                document.getElementById('filter-all').classList.remove('bg-blue-100', 'text-blue-700');
+                document.getElementById('filter-all').classList.add('text-gray-500');
+                loadChatContacts();
+            });
+        }
+        
+        // Search functionality (for instructors)
+        const chatSearchInput = document.getElementById('chat-search-input');
+        const chatSearchResults = document.getElementById('chat-search-results');
+        const chatSearchClear = document.getElementById('chat-search-clear');
+        const chatSearchResultsContainer = document.getElementById('chat-search-results-container');
+        
+        if (chatSearchInput) {
+            chatSearchInput.addEventListener('input', function() {
+                const query = this.value.trim();
+                
+                if (chatSearchClear) {
+                    if (query.length > 0) {
+                        chatSearchClear.classList.remove('hidden');
+                    } else {
+                        chatSearchClear.classList.add('hidden');
+                        chatSearchResults.classList.add('hidden');
+                        loadChatContacts();
+                    }
+                }
+                
+                // Clear previous timeout
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                
+                // Search after user stops typing (debounce)
+                if (query.length >= 2) {
+                    searchTimeout = setTimeout(() => {
+                        searchStudents(query);
+                    }, 300);
+                } else if (query.length === 0) {
+                    chatSearchResults.classList.add('hidden');
+                    loadChatContacts();
+                }
+            });
+            
+            // Clear search
+            if (chatSearchClear) {
+                chatSearchClear.addEventListener('click', () => {
+                    chatSearchInput.value = '';
+                    chatSearchClear.classList.add('hidden');
+                    chatSearchResults.classList.add('hidden');
+                    loadChatContacts();
+                });
+            }
+            
+            // Close search results when clicking outside
+            document.addEventListener('click', (e) => {
+                if (chatSearchResults && !chatSearchResults.contains(e.target) && e.target !== chatSearchInput) {
+                    if (!chatSearchInput.value.trim()) {
+                        chatSearchResults.classList.add('hidden');
+                    }
+                }
+            });
+        }
+        
+        // Search students function
+        function searchStudents(query) {
+            if (!query || query.length < 2) {
+                return;
+            }
+            
+            isSearching = true;
+            fetch(`/courses/api/chat/search-students/?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = chatSearchResultsContainer;
+                    container.innerHTML = '';
+                    
+                    if (data.students && data.students.length > 0) {
+                        chatSearchResults.classList.remove('hidden');
+                        data.students.forEach(student => {
+                            const studentElement = createSearchResultElement(student);
+                            container.appendChild(studentElement);
+                        });
+                    } else {
+                        container.innerHTML = '<div class="p-4 text-center text-gray-500"><p class="text-sm">No students found</p></div>';
+                        chatSearchResults.classList.remove('hidden');
+                    }
+                    
+                    feather.replace();
+                })
+                .catch(error => {
+                    console.error('Error searching students:', error);
+                    chatSearchResultsContainer.innerHTML = '<div class="p-4 text-center text-red-500"><p class="text-sm">Error searching students</p></div>';
+                    chatSearchResults.classList.remove('hidden');
+                })
+                .finally(() => {
+                    isSearching = false;
+                });
+        }
+        
+        // Create search result element
+        function createSearchResultElement(student) {
+            const div = document.createElement('div');
+            div.className = `p-3 hover:bg-gray-50 cursor-pointer transition-colors border-b border-gray-100 ${student.has_unread ? 'bg-blue-50' : ''}`;
+            div.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="relative flex-shrink-0">
+                        <img src="${student.avatar_url}" alt="${student.name}" class="h-10 w-10 rounded-full">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-sm font-semibold text-gray-800 truncate">${student.name}</p>
+                            ${student.is_enrolled ? '<span class="ml-2 px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded">Enrolled</span>' : '<span class="ml-2 px-2 py-0.5 text-xs bg-gray-100 text-gray-800 rounded">Not Enrolled</span>'}
+                        </div>
+                        <p class="text-xs text-gray-500 truncate">${student.email || ''}</p>
+                        ${student.course_name ? `<p class="text-xs text-gray-400 truncate mt-1">${student.course_name}</p>` : ''}
+                    </div>
+                </div>
+            `;
+            div.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // If student is enrolled and has a course, open conversation
+                if (student.is_enrolled && student.course_id) {
+                    openConversation({
+                        id: student.id,
+                        name: student.name,
+                        role: 'student',
+                        avatar_url: student.avatar_url,
+                        course_id: student.course_id,
+                        course_name: student.course_name,
+                        has_unread: false,
+                        unread_count: 0,
+                        last_message: null,
+                        last_message_time: null
+                    });
+                    if (chatSearchInput) {
+                        chatSearchInput.value = '';
+                    }
+                    if (chatSearchClear) {
+                        chatSearchClear.classList.add('hidden');
+                    }
+                    if (chatSearchResults) {
+                        chatSearchResults.classList.add('hidden');
+                    }
+                    // Reload contacts to show the new conversation
+                    loadChatContacts();
+                } else if (student.is_enrolled) {
+                    // Student is enrolled but no course_id - this shouldn't happen, but try to load contacts
+                    loadChatContacts();
+                    alert('Unable to determine course. Please try again or contact the student through an existing conversation.');
+                } else {
+                    // Student is not enrolled - show message
+                    alert(`This student is not enrolled in any of your courses. You can only contact enrolled students.`);
+                }
+            });
+            return div;
+        }
+        
+        // Load chat contacts
+        function loadChatContacts() {
+            const searchQuery = chatSearchInput ? chatSearchInput.value.trim() : '';
+            const url = searchQuery ? `/courses/api/chat/contacts/?search=${encodeURIComponent(searchQuery)}` : '/courses/api/chat/contacts/';
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('chat-list-container');
+                    container.innerHTML = '';
+                    
+                    let contacts = data.contacts || [];
+                    
+                    // Apply filter
+                    if (currentFilter === 'unread') {
+                        contacts = contacts.filter(c => c.has_unread);
+                    }
+                    
+                    if (contacts.length > 0) {
+                        contacts.forEach(contact => {
+                            const contactElement = createContactElement(contact);
+                            container.appendChild(contactElement);
+                        });
+                    } else {
+                        const emptyMessage = searchQuery 
+                            ? '<div class="p-4 text-center text-gray-500"><i data-feather="search" class="h-8 w-8 mx-auto mb-2 text-gray-400"></i><p class="text-sm">No contacts found matching "' + searchQuery + '"</p></div>'
+                            : '<div class="p-4 text-center text-gray-500"><i data-feather="message-circle" class="h-8 w-8 mx-auto mb-2 text-gray-400"></i><p class="text-sm">No conversations yet</p></div>';
+                        container.innerHTML = emptyMessage;
+                    }
+                    
+                    feather.replace();
+                    updateNotificationBadge(data.unread_count || 0);
+                })
+                .catch(error => {
+                    console.error('Error loading contacts:', error);
+                    const container = document.getElementById('chat-list-container');
+                    container.innerHTML = '<div class="p-4 text-center text-red-500"><p class="text-sm">Error loading conversations</p></div>';
+                });
+        }
+        
+        // Create contact element
+        function createContactElement(contact) {
+            const div = document.createElement('div');
+            div.className = `p-3 hover:bg-gray-50 cursor-pointer transition-colors border-b border-gray-100 ${contact.has_unread ? 'bg-blue-50' : ''}`;
+            div.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="relative flex-shrink-0">
+                        <img src="${contact.avatar_url}" alt="${contact.name}" class="h-10 w-10 rounded-full">
+                        ${contact.has_unread ? '<span class="absolute -top-1 -right-1 h-3 w-3 bg-blue-500 rounded-full border-2 border-white"></span>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-sm font-semibold text-gray-800 truncate">${contact.name}</p>
+                            ${contact.last_message_time ? `<span class="text-xs text-gray-400 flex-shrink-0 ml-2">${formatTime(contact.last_message_time)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-gray-500 truncate">${contact.course_name || ''}</p>
+                        ${contact.last_message ? `<p class="text-xs text-gray-400 truncate mt-1">${contact.last_message}</p>` : ''}
+                    </div>
+                </div>
+            `;
+            div.addEventListener('click', () => openConversation(contact));
+            return div;
+        }
+        
+        // Format time
+        function formatTime(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+        
+        // Open conversation
+        function openConversation(contact) {
+            document.getElementById('chat-recipient-id').value = contact.id;
+            document.getElementById('chat-course-id').value = contact.course_id || '';
+            document.getElementById('chat-user-name').textContent = contact.name;
+            document.getElementById('chat-user-course').textContent = contact.course_name || '';
+            document.getElementById('chat-user-avatar').src = contact.avatar_url;
+            
+            chatContacts.classList.add('hidden');
+            chatConversation.classList.remove('hidden');
+            
+            // Mark as read
+            markAsRead(contact.id, contact.course_id);
+            
+            loadMessages(contact.id, contact.course_id);
+            
+            // Auto-refresh messages
+            if (window.messageRefreshInterval) {
+                clearInterval(window.messageRefreshInterval);
+            }
+            window.messageRefreshInterval = setInterval(() => {
+                loadMessages(contact.id, contact.course_id);
+            }, 3000);
+        }
+        
+        // Mark messages as read
+        function markAsRead(recipientId, courseId) {
+            fetch('/courses/api/chat/messages/?recipient_id=' + recipientId + (courseId ? '&course_id=' + courseId : ''))
+                .then(() => {
+                    loadChatContacts();
+                    updateNotificationBadge();
+                });
+        }
+        
+        // Load messages
+        function loadMessages(recipientId, courseId) {
+            fetch(`/courses/api/chat/messages/?recipient_id=${recipientId}&course_id=${courseId || ''}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('chat-messages');
+                    const scrollToBottom = container.scrollHeight - container.scrollTop < container.clientHeight + 100;
+                    
+                    container.innerHTML = '';
+                    
+                    if (data.messages && data.messages.length > 0) {
+                        let currentDate = '';
+                        data.messages.forEach((message, index) => {
+                            // Add date separator
+                            if (message.date !== currentDate) {
+                                currentDate = message.date;
+                                const dateDiv = document.createElement('div');
+                                dateDiv.className = 'text-center py-2';
+                                dateDiv.innerHTML = `<span class="text-xs text-gray-400 bg-gray-50 px-3 py-1 rounded-full">${message.date}</span>`;
+                                container.appendChild(dateDiv);
+                            }
+                            
+                            const messageElement = createMessageElement(message);
+                            container.appendChild(messageElement);
+                        });
+                        
+                        if (scrollToBottom) {
+                            container.scrollTop = container.scrollHeight;
+                        }
+                    } else {
+                        container.innerHTML = '<div class="text-center text-gray-500 py-8"><i data-feather="message-circle" class="h-12 w-12 mx-auto mb-2 text-gray-400"></i><p class="text-sm text-gray-600">No messages yet. Start the conversation!</p></div>';
+                    }
+                    
+                    feather.replace();
+                })
+                .catch(error => {
+                    console.error('Error loading messages:', error);
+                });
+        }
+        
+        // Create message element
+        function createMessageElement(message) {
+            const div = document.createElement('div');
+            const isSent = message.is_sent;
+            div.className = `flex ${isSent ? 'justify-end' : 'justify-start'} mb-1 chat-message`;
+            div.innerHTML = `
+                <div class="max-w-xs lg:max-w-md px-3 py-2 rounded-lg ${isSent ? 'bg-blue-100 text-gray-900 border border-blue-300 rounded-tr-none' : 'bg-white text-gray-900 border border-gray-200 rounded-tl-none'} shadow-sm">
+                    ${message.attachment ? `
+                        <div class="mb-2 pb-2 border-b ${isSent ? 'border-blue-300' : 'border-gray-300'}">
+                            <a href="${message.attachment_url}" download class="flex items-center space-x-2 text-sm font-semibold text-gray-900 hover:text-gray-700 transition-colors">
+                                <i data-feather="paperclip" class="h-4 w-4 stroke-current stroke-2 text-gray-900"></i>
+                                <span class="truncate">${message.attachment_name}</span>
+                                <i data-feather="download" class="h-3 w-3 stroke-current stroke-2 text-gray-900"></i>
+                            </a>
+                        </div>
+                    ` : ''}
+                    ${message.link ? `
+                        <div class="mb-2 pb-2 border-b ${isSent ? 'border-blue-300' : 'border-gray-300'}">
+                            <a href="${message.link}" target="_blank" class="flex items-center space-x-1 text-sm font-semibold text-gray-900 hover:text-gray-700 underline transition-colors">
+                                <i data-feather="link" class="h-3 w-3 stroke-current stroke-2 text-gray-900"></i>
+                                <span class="truncate">${message.link}</span>
+                                <i data-feather="external-link" class="h-3 w-3 stroke-current stroke-2 text-gray-900"></i>
+                            </a>
+                        </div>
+                    ` : ''}
+                    ${message.message ? `<p class="text-sm whitespace-pre-wrap break-words text-gray-900 font-semibold">${escapeHtml(message.message)}</p>` : ''}
+                    <p class="text-xs font-bold text-gray-900 mt-1 text-right">${message.time}</p>
+                </div>
+            `;
+            return div;
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // File attachment handling
+        let selectedFile = null;
+        if (chatAttachInput) {
+            chatAttachInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    selectedFile = file;
+                    document.getElementById('chat-file-name').textContent = file.name;
+                    document.getElementById('chat-file-preview').classList.remove('hidden');
+                }
+            });
+        }
+        
+        if (document.getElementById('chat-remove-file')) {
+            document.getElementById('chat-remove-file').addEventListener('click', () => {
+                selectedFile = null;
+                chatAttachInput.value = '';
+                document.getElementById('chat-file-preview').classList.add('hidden');
+            });
+        }
+        
+        // Send message
+        if (chatMessageForm) {
+            chatMessageForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(chatMessageForm);
+                const recipientId = document.getElementById('chat-recipient-id').value;
+                const courseId = document.getElementById('chat-course-id').value;
+                const messageText = chatMessageInput.value.trim();
+                
+                if (!recipientId || (!messageText && !selectedFile)) {
+                    return;
+                }
+                
+                // Disable send button
+                const sendBtn = document.getElementById('chat-send-btn');
+                sendBtn.disabled = true;
+                
+                fetch('/courses/api/chat/send/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => {
+                    // Check if response is ok before parsing JSON
+                    if (!response.ok) {
+                        return response.json().then(data => {
+                            throw new Error(data.error || 'Failed to send message');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        if (chatMessageInput) {
+                            chatMessageInput.value = '';
+                            chatMessageInput.style.height = 'auto';
+                        }
+                        if (chatAttachInput) {
+                            chatAttachInput.value = '';
+                        }
+                        selectedFile = null;
+                        const filePreview = document.getElementById('chat-file-preview');
+                        if (filePreview) {
+                            filePreview.classList.add('hidden');
+                        }
+                        loadMessages(recipientId, courseId);
+                        loadChatContacts();
+                        updateNotificationBadge();
+                    } else {
+                        alert(data.error || 'Failed to send message');
+                    }
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error sending message:', error);
+                    // Show the actual error message if available
+                    const errorMessage = error.message || 'Error sending message. Please try again.';
+                    alert(errorMessage);
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                    }
+                });
+            });
+        }
+        
+        // Auto-resize textarea
+        if (chatMessageInput) {
+            chatMessageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+        
+        // Update notification badge
+        function updateNotificationBadge(count) {
+            if (count === undefined) {
+                fetch('/courses/api/chat/unread-count/')
+                    .then(response => response.json())
+                    .then(data => {
+                        count = data.unread_count || 0;
+                        updateBadge(count);
+                    });
+            } else {
+                updateBadge(count);
+            }
+        }
+        
+        function updateBadge(count) {
+            if (count > 0) {
+                chatNotificationBadge.textContent = count > 99 ? '99+' : count;
+                chatNotificationBadge.classList.remove('hidden');
+            } else {
+                chatNotificationBadge.classList.add('hidden');
+            }
+        }
+        
+        // Poll for new messages
+        setInterval(() => {
+            if (!chatSidebar.classList.contains('translate-x-full')) {
+                loadChatContacts();
+            }
+            updateNotificationBadge();
+        }, 5000); // Check every 5 seconds
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+            updateNotificationBadge();
+        });
+    </script>
+    {% endif %}
+    
+    <!-- Profile Picture Modal -->
+    <div id="profile-picture-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 transition-opacity">
+        <div class="relative max-w-4xl max-h-[90vh] p-4">
+            <button id="close-profile-modal" class="absolute top-2 right-2 text-white hover:text-gray-300 transition-colors z-10 bg-black bg-opacity-50 rounded-full p-2">
+                <i data-feather="x" class="h-6 w-6"></i>
+            </button>
+            <img id="modal-profile-picture" src="" alt="Profile Picture" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl object-contain">
+        </div>
+    </div>
+    
+    <script>
+        // Profile picture modal functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarProfilePic = document.getElementById('sidebar-profile-picture');
+            const modal = document.getElementById('profile-picture-modal');
+            const modalImg = document.getElementById('modal-profile-picture');
+            const closeModal = document.getElementById('close-profile-modal');
+            
+            if (sidebarProfilePic && modal && modalImg) {
+                // Open modal when profile picture is clicked
+                sidebarProfilePic.addEventListener('click', function() {
+                    modalImg.src = sidebarProfilePic.src;
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    feather.replace();
+                });
+                
+                // Close modal
+                function closeProfileModal() {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }
+                
+                if (closeModal) {
+                    closeModal.addEventListener('click', closeProfileModal);
+                }
+                
+                // Close modal when clicking outside the image
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closeProfileModal();
+                    }
+                });
+                
+                // Close modal on Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                        closeProfileModal();
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

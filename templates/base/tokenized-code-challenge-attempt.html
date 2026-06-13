@@ -1,0 +1,206 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+
+{% block title %}{{ challenge.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-10">
+  <div class="mx-auto max-w-4xl rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-lg p-8 space-y-6">
+    <div>
+      <p class="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Words Challenge</p>
+      <h1 class="text-3xl font-semibold text-gray-900 dark:text-gray-100">{{ challenge.title }}</h1>
+      <p class="text-sm text-gray-600 dark:text-gray-300">Lesson: {{ challenge.lesson.title }}</p>
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Points: {{ challenge.points }} · Attempts left: {{ attempts_left }} / {{ challenge.max_attempts }}
+      </p>
+    </div>
+
+    {% if messages %}
+    <div class="space-y-2">
+      {% for message in messages %}
+      <div class="p-4 rounded-lg border text-sm {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-200{% elif message.tags == 'success' %}bg-green-50 text-green-700 border-green-200{% else %}bg-gray-50 text-gray-700 border-gray-200{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if show_solution %}
+    <div class="p-4 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 mb-6">
+      <p class="text-sm text-gray-900 dark:text-white font-semibold mb-1">All attempts exhausted</p>
+      <p class="text-sm text-gray-900 dark:text-white">The correct solution is shown below for your reference.</p>
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-6" {% if show_solution %}onsubmit="return false;"{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="code_challenge_blanks" id="code-challenge-blanks">
+
+      <div class="bg-gray-900 text-gray-100 rounded-2xl p-6 overflow-x-auto">
+        {% if show_solution %}
+        <div id="code-challenge-solution" class="font-mono text-sm leading-relaxed whitespace-pre-wrap"></div>
+        {% else %}
+        <div id="code-challenge-snippet" class="font-mono text-sm leading-relaxed whitespace-pre-wrap"></div>
+        {% endif %}
+      </div>
+
+      {% if not show_solution %}
+      <div>
+        <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Word Bank</p>
+        <div id="code-challenge-word-bank" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <button type="button" id="code-challenge-reset-btn" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-gray-400 transition">
+          Reset
+        </button>
+        <button type="button" id="code-challenge-check-btn" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+          Check Answers
+        </button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold shadow-lg">
+          Submit Attempt
+        </button>
+      </div>
+
+      <p id="code-challenge-feedback" class="text-sm text-gray-500"></p>
+      {% endif %}
+    </form>
+
+    {% if latest_attempt %}
+    <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+      <p class="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">Last attempt</p>
+      <p class="text-sm text-gray-700 dark:text-gray-200">
+        {{ latest_attempt.attempt_number }} · Score: {{ latest_attempt.score }} ·
+        {% if latest_attempt.is_correct %}
+        <span class="text-green-600">Correct</span>
+        {% else %}
+        <span class="text-yellow-600">Incorrect</span>
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+    
+    {% if challenge.lesson %}
+    <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+      <a href="{% url 'lesson' course.title|slugify_filter challenge.lesson.id %}" 
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium transition-colors shadow-md hover:shadow-lg">
+        <i data-feather="arrow-left" class="h-4 w-4"></i>
+        <span>Back to Lesson</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+  {{ challenge.code|json_script:"tokenized-challenge-code" }}
+  {{ challenge.blanks|json_script:"tokenized-challenge-blanks" }}
+  {% if show_solution %}
+  <script>
+    // Render solution when all attempts are exhausted
+    document.addEventListener("DOMContentLoaded", function () {
+      const solutionContainer = document.getElementById("code-challenge-solution");
+      const codeScript = document.getElementById("tokenized-challenge-code");
+      const blanksScript = document.getElementById("tokenized-challenge-blanks");
+
+      if (!solutionContainer || !codeScript || !blanksScript) {
+        return;
+      }
+
+      const codeText = JSON.parse(codeScript.textContent || '""') || "";
+      const blanks = JSON.parse(blanksScript.textContent || "[]") || [];
+
+      // Tokenize code using same logic as student view
+      function tokenizeCode(text) {
+        const regex = /(\s+|[A-Za-z0-9_]+|[^A-Za-z0-9_\s]+)/g;
+        const result = [];
+        let match;
+        let charIndex = 0;
+        let tokenCounter = 0;
+        while ((match = regex.exec(text))) {
+          const value = match[0];
+          const isWhitespace = /^\s+$/.test(value);
+          result.push({
+            text: value,
+            isWhitespace,
+            start: charIndex,
+            length: value.length,
+            tokenIndex: isWhitespace ? null : tokenCounter++,
+          });
+          charIndex += value.length;
+        }
+        return result;
+      }
+
+      const tokens = tokenizeCode(codeText);
+
+      // Create blankMap using tokenIndex
+      const blankMap = new Map();
+      blanks.forEach((blank) => {
+        const tokenIndex = blank.token_index !== undefined && blank.token_index !== null 
+          ? blank.token_index 
+          : (blank.tokenIndex !== undefined && blank.tokenIndex !== null ? blank.tokenIndex : null);
+        if (tokenIndex !== null && tokenIndex !== undefined) {
+          blankMap.set(Number(tokenIndex), blank);
+        }
+      });
+
+      // Render code with correct answers filled in
+      const fragment = document.createDocumentFragment();
+      tokens.forEach((token) => {
+        if (token.isWhitespace) {
+          fragment.appendChild(document.createTextNode(token.text));
+          return;
+        }
+        
+        const blankInfo = blankMap.get(token.tokenIndex);
+        if (blankInfo && blankInfo.text) {
+          // Show the correct answer in green
+          const span = document.createElement("span");
+          span.textContent = blankInfo.text;
+          span.style.color = "#4ade80"; // green-400
+          span.style.fontWeight = "600";
+          fragment.appendChild(span);
+        } else {
+          // Show regular code
+          const span = document.createElement("span");
+          span.textContent = token.text;
+          fragment.appendChild(span);
+        }
+      });
+      solutionContainer.appendChild(fragment);
+    });
+  </script>
+  {% else %}
+  <script src="{% static 'js/code-challenge-type2-student.js' %}"></script>
+  {% endif %}
+  <style>
+    .code-challenge-slot {
+      display: inline-flex;
+      min-width: 68px;
+      min-height: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(59, 130, 246, 0.5);
+      border-radius: 0.35rem;
+      margin: 0 0.1rem;
+      padding: 0.2rem 0.5rem;
+      color: #bfdbfe;
+      font-weight: 600;
+      background-color: rgba(15, 23, 42, 0.6);
+      cursor: pointer;
+    }
+    .word-chip {
+      background-color: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      color: #1d4ed8;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      transition: transform 0.1s ease;
+    }
+    .word-chip:active {
+      transform: scale(0.95);
+    }
+  </style>
+</div>
+{% endblock %}
+

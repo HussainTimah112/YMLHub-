@@ -1,6 +1,7 @@
 from django.urls import path
-
+from . import instructor_views as iv
 from . import api
+from . import views as course_views
 
 urlpatterns = [
     path("api/get-courses", api.get_courses),
@@ -8,4 +9,42 @@ urlpatterns = [
     path("api/mark-lesson-as-complete/<int:lesson_id>", api.mark_lesson_as_complete),
     path("api/submit-assignment", api.submit_assignment),
     path("api/review/add", api.add_review, name="add_review_api"),
+    path("api/review/<int:review_id>/delete", api.delete_review, name="delete_review_api"),
+    path("api/wishlist/<int:course_id>/toggle", api.toggle_wishlist, name="toggle-wishlist"),
+    path("api/course/<int:course_id>/preview", api.preview_course, name="preview-course"),
+    path("api/chat/contacts/", api.chat_contacts, name="chat-contacts"),
+    path("api/chat/messages/", api.chat_messages, name="chat-messages"),
+    path("api/chat/send/", api.chat_send, name="chat-send"),
+    path("api/chat/unread-count/", api.chat_unread_count, name="chat-unread-count"),
+    path("api/chat/search-students/", api.chat_search_students, name="chat-search-students"),
+    path("api/quiz/<int:quiz_id>/questions/", api.get_quiz_questions, name="get-quiz-questions"),
+    path("api/quiz/question/add/", api.add_quiz_question, name="add-quiz-question"),
+    path("api/quiz/answer/submit/", api.submit_quiz_answer, name="submit-quiz-answer"),
+    path("api/lesson-quiz/<int:quiz_id>/questions/", api.get_lesson_quiz_questions, name="get-lesson-quiz-questions"),
+    path("api/lesson-quiz/answer/submit/", api.submit_lesson_quiz_answer, name="submit-lesson-quiz-answer"),
+    path("api/notifications/", api.get_notifications, name="get-notifications"),
+    path("api/notification/<int:notification_id>/read/", api.mark_notification_read, name="mark-notification-read"),
+    path("instructor/", iv.instructor_courses, name="instructor-courses"),
+    path("instructor/student-results/", iv.student_results, name="instructor-student-results"),
+    path("instructor/student-results/download/", iv.download_student_reports, name="instructor-student-reports-download"),
+    path("instructor/student-results/send/", iv.send_student_reports, name="instructor-student-reports-send"),
+    path("instructor/create/", iv.course_create, name="instructor-course-create"),
+    path("instructor/<int:pk>/edit/", iv.course_edit, name="instructor-course-edit"),
+    path("instructor/<int:pk>/delete/", iv.delete_course, name="instructor-course-delete"),
+    path("instructor/course/<int:course_id>/lesson/<int:lesson_id>/delete/", iv.delete_lesson, name="instructor-lesson-delete"),
+    path("instructor/<int:pk>/materials/", iv.course_materials_view, name="instructor-course-materials"),
+    path("instructor/material/<int:material_id>/delete/", iv.delete_material, name="instructor-material-delete"),
+    path("instructor/video/<int:video_id>/delete/", iv.delete_video, name="instructor-video-delete"),
+    path("instructor/quiz/<int:quiz_id>/delete/", iv.delete_quiz, name="instructor-quiz-delete"),
+    path("instructor/lesson-quiz/<int:quiz_id>/delete/", iv.delete_lesson_quiz, name="instructor-lesson-quiz-delete"),
+    path("instructor/code-challenge/<int:challenge_id>/delete/", iv.delete_code_challenge, name="instructor-code-challenge-delete"),
+    path("instructor/challenge-type2/<int:challenge_id>/delete/", iv.delete_tokenized_code_challenge, name="instructor-challenge-type2-delete"),
+    path("instructor/code-challenge/<int:challenge_id>/preview/", course_views.code_challenge_preview, name="code-challenge-preview"),
+    path("code-challenge/<int:challenge_id>/attempt/", course_views.code_challenge_attempt, name="code-challenge-attempt"),
+    path("tokenized-challenge/<int:challenge_id>/attempt/", course_views.tokenized_code_challenge_attempt, name="tokenized-code-challenge-attempt"),
+    path("instructor/course/<int:course_id>/send-message/", iv.send_message, name="instructor-send-message"),
+    path("instructor/course/<int:course_id>/quick-add-quiz/", iv.quick_add_quiz, name="quick-add-quiz"),
+    path("instructor/course/<int:course_id>/quick-add-assignment/", iv.quick_add_assignment, name="quick-add-assignment"),
+    path("instructor/course/<int:course_id>/quiz/<int:quiz_id>/edit/", iv.quick_edit_quiz, name="quick-edit-quiz"),
+    path("instructor/course/<int:course_id>/assignment/<int:assignment_id>/edit/", iv.quick_edit_assignment, name="quick-edit-assignment"),
 ]

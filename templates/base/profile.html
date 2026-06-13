@@ -23,7 +23,7 @@
             <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-32 relative">
                 <div class="absolute -bottom-16 left-1/2 transform -translate-x-1/2 profile-pic-container">
                     <img src="{{user.userprofile.avatar_url}}" alt="{{user.username}}" class="profile-pic w-32 h-32 rounded-full object-cover">
-                    <label for="profile-upload" class="camera-button absolute bottom-0 right-0 bg-blue-500 text-white rounded-full p-2 cursor-pointer hover:bg-blue-600 transition-colors">
+                    <label for="profile-upload" class="camera-button absolute bottom-0 right-0 bg-gray-800 text-white rounded-full p-2 cursor-pointer hover:bg-gray-900 transition-colors shadow-lg">
                         <i data-feather="camera" class="h-4 w-4"></i>
                     </label>
                     <input type="file" id="profile-upload" class="hidden" accept="image/*">
@@ -59,7 +59,7 @@
                         </div>
                         
                         <div class="flex justify-end">
-                            <button type="submit" class="animated-button bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md flex items-center">
+                            <button type="submit" class="inline-flex items-center justify-center px-8 py-3 text-white rounded-xl font-semibold bg-gradient-to-r from-pink-500 via-purple-500 via-blue-500 to-cyan-500 hover:from-pink-600 hover:via-purple-600 hover:via-blue-600 hover:to-cyan-600 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 hover:scale-105">
                                 <i data-feather="save" class="h-4 w-4 mr-2"></i>
                                 <span data-i18n="profile.saveChanges">Save Changes</span>
                             </button>
@@ -210,32 +210,8 @@
         });
 
         
-        langOptions.forEach(option => {
-            option.addEventListener('click', function(e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                i18next.changeLanguage(lang, function() {
-                    updateContent();
-                    langDropdown.classList.add('hidden');
-                    
-                    // Update direction based on language
-                    if (lang === 'ar') {
-                        htmlElement.setAttribute('dir', 'rtl');
-                        document.body.classList.add('rtl');
-                        document.body.classList.remove('ltr');
-                    } else {
-                        htmlElement.setAttribute('dir', 'ltr');
-                        document.body.classList.add('ltr');
-                        document.body.classList.remove('rtl');
-                    }
-                    fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
-                });
-            });
-        });
+        // Language selection is handled by base template
+        // The base template's language selection script will handle this
         
         // Add animation to form inputs
         const formInputs = document.querySelectorAll('.form-input');
@@ -290,8 +266,31 @@
         const profileUpload = document.getElementById('profile-upload');
         profileUpload.addEventListener('change', function(e) {
             if (e.target.files && e.target.files[0]) {
+                const file = this.files[0];
                 const formData = new FormData();
-                formData.append("avatar", this.files[0]);
+                formData.append("avatar", file);
+
+                // Get CSRF token
+                function getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    return cookieValue;
+                }
+
+                // Show loading state
+                const profilePics = document.querySelectorAll('img[alt="{{user.username}}"]');
+                profilePics.forEach(pic => {
+                    pic.style.opacity = '0.5';
+                });
 
                 fetch("{% url 'update_profile_picture' %}", {
                     method: "POST",
@@ -299,26 +298,44 @@
                     credentials: "include"   
                 })
                     .then(response => response.json())
-                    .catch(error => console.error("Error:", error));
-
-                const reader = new FileReader();
-                
-                reader.onload = function(e) {
-                    // Update profile picture with animation
-                    const profilePics = document.querySelectorAll('img[alt="{{user.username}}"]');
-                    profilePics.forEach(pic => {
-                        pic.style.opacity = '0';
-                        setTimeout(function() {
-                            pic.src = e.target.result;
+                    .then(data => {
+                        if (data.success) {
+                            // Update profile picture with animation using the uploaded file
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                profilePics.forEach(pic => {
+                                    pic.style.opacity = '0';
+                                    setTimeout(function() {
+                                        // Use the file reader result for immediate preview
+                                        pic.src = e.target.result;
+                                        pic.style.opacity = '1';
+                                    }, 300);
+                                });
+                            };
+                            reader.readAsDataURL(file);
+                            
+                            // Reload the page after a short delay to ensure the image is saved and all avatars are updated
+                            setTimeout(function() {
+                                window.location.reload();
+                            }, 1000);
+                            
+                            // Show toast notification
+                            showToast(data.message || i18next.t('profile.updateSuccess'));
+                        } else {
+                            // Show error
+                            profilePics.forEach(pic => {
+                                pic.style.opacity = '1';
+                            });
+                            showToast(data.error || 'Failed to update profile picture');
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        profilePics.forEach(pic => {
                             pic.style.opacity = '1';
-                        }, 300);
+                        });
+                        showToast('An error occurred while uploading the profile picture');
                     });
-                    
-                    // Show toast notification
-                    showToast(i18next.t('profile.updateSuccess'));
-                }
-                
-                reader.readAsDataURL(e.target.files[0]);
             }
         });
         

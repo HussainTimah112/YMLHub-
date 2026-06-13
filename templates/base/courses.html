@@ -1,36 +1,36 @@
 {% extends "base/base.html" %}
 {% load static %}
+{% load dict_filters %}
 {% block title %}Courses{% endblock %}
 
 {% block content %}
-<main class="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50">
+<main class="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50 dark:bg-gray-900 w-full">
     <!-- Page Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800" data-i18n="courses.title">Explore Courses</h1>
-            <p class="text-gray-600 mt-1" data-i18n="courses.subtitle">Discover new programming skills and expand your
-                knowledge</p>
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" data-i18n="courses.title">Explore Courses</h1>
+        <p class="text-gray-600 dark:text-gray-400" data-i18n="courses.subtitle">Discover new programming skills and expand your knowledge</p>
+        {% if user.is_authenticated %}
+        <div class="mt-4">
+            <button onclick="compareSelectedCourses()" 
+                    id="compare-btn"
+                    class="hidden px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-md transition">
+                <i data-feather="git-compare" class="h-4 w-4 inline mr-2"></i>
+                Compare Selected (<span id="compare-count">0</span>)
+            </button>
         </div>
-
-        <!-- Mobile Search -->
-        <form class="mt-4 md:hidden relative w-full">
-            <input type="text" name="q" value="{{request.GET.q}}" placeholder="Search for courses..."
-                class="w-full pl-10 pr-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-i18n-placeholder="search.placeholder">
-            <i data-feather="search"
-                class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400"></i>
-        </form>
+        {% endif %}
     </div>
 
     <!-- Filters Section -->
-    <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
-        <form class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-4 mb-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Filter Courses</h2>
+        <form class="flex flex-col md:flex-row md:items-end space-y-4 md:space-y-0 md:space-x-4">
             <!-- Category Filter -->
             <div class="flex-1">
-                <label for="category" class="block text-sm font-medium text-gray-700 mb-1"
+                <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"
                     data-i18n="filters.category">Category</label>
                 <select id="category" name="category"
-                    class="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
                     <option value="all" data-i18n="filters.allCategories">All Categories</option>
                     {% for cat in categories %}
                     <option value="{{ cat.name }}">{{ cat.name }}</option>
@@ -40,10 +40,10 @@
 
             <!-- Rating Filter -->
             <div class="flex-1">
-                <label for="rating" class="block text-sm font-medium text-gray-700 mb-1"
+                <label for="rating" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"
                     data-i18n="filters.rating">Rating</label>
                 <select id="rating" name="rating"
-                    class="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
                     <option value="all" data-i18n="filters.anyRating">Any Rating</option>
                     <option value="4" data-i18n="filters.fourPlus">4+ Stars</option>
                     <option value="3" data-i18n="filters.threePlus">3+ Stars</option>
@@ -53,10 +53,10 @@
 
             <!-- Difficulty Filter -->
             <div class="flex-1">
-                <label for="difficulty" class="block text-sm font-medium text-gray-700 mb-1"
+                <label for="difficulty" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"
                     data-i18n="filters.difficulty">Difficulty</label>
                 <select id="difficulty" name="difficulty"
-                    class="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
                     <option value="all" data-i18n="filters.allLevels">All Levels</option>
                     <option value="beginner" data-i18n="filters.beginner">Beginner</option>
                     <option value="intermediate" data-i18n="filters.intermediate">Intermediate</option>
@@ -65,57 +65,129 @@
             </div>
 
             <!-- Apply Filters Button -->
-            <div class="flex-none self-end">
-                <button
-                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out"
-                    data-i18n="filters.apply">Apply Filters</button>
+            <div class="flex-none">
+                <button type="submit"
+                    class="w-full md:w-auto bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-md transition">
+                    <span data-i18n="filters.apply">Apply Filters</span>
+                </button>
             </div>
         </form>
     </div>
 
     <!-- Course Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <!-- Course Card -->
         {% for course in courses %}
-        <div class="course-card bg-white rounded-lg shadow-sm overflow-hidden" data-course-id="1">
-            <div class="relative">
-                <img src="{{course.thumbnail_url}}" alt="{{course.title}}" class="w-full h-48 object-cover">
+        <div class="course-card bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 shadow-md hover:shadow-lg overflow-hidden relative" data-course-id="{{course.id}}">
+            {% if user.is_authenticated %}
+            <div class="absolute top-2 left-2 z-10 bg-white dark:bg-gray-800 rounded p-1">
+                <input type="checkbox" 
+                       class="compare-checkbox w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500 cursor-pointer" 
+                       data-course-id="{{course.id}}"
+                       onchange="updateCompareButton()">
             </div>
+            {% endif %}
+            {% if course.id in enrollment_progress %}
+            <div class="absolute top-2 right-2 z-10 bg-green-500 text-white text-xs px-2 py-1 rounded font-semibold" data-i18n="courses.enrolled">
+                Enrolled
+            </div>
+            {% endif %}
+            <a href="{% url 'course' course.title|slugify course.id %}" class="block">
+                <div class="relative h-40 bg-gray-100 dark:bg-gray-700 flex items-center justify-center overflow-hidden border-b-2 border-gray-200 dark:border-gray-600">
+                    <img src="{{course.thumbnail_url}}" alt="{{course.title}}" class="w-full h-full object-contain p-2">
+                </div>
+            </a>
             <div class="p-4">
-                <div class="flex justify-between items-start">
-                    <h3 class="text-lg font-semibold text-gray-800">{{course.title}}</h3>
-                    <span
-                        class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">{{course.category.name}}</span>
+                <div class="flex justify-between items-start mb-2 gap-2">
+                    <a href="{% url 'course' course.title|slugify course.id %}" class="cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors flex-1">
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 line-clamp-2">{{course.title}}</h3>
+                    </a>
+                    {% if course.category %}
+                    <span class="bg-yellow-400 text-white text-xs px-2 py-1 rounded ml-2 flex-shrink-0">{{course.category.name}}</span>
+                    {% endif %}
                 </div>
-                <p class="text-sm text-gray-600 mt-2">{{course.description}}</p>
-                <div class="flex items-center mt-3">
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">{{course.description}}</p>
+                
+                <div class="flex items-center gap-2 mb-3">
                     <img src="{{course.instructor.userprofile.avatar_url}}" alt="Instructor"
-                        class="w-6 h-6 rounded-full">
-                    <span class="text-xs text-gray-600 ml-2">@{{course.instructor.username}}</span>
+                        class="w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600">
+                    <span class="text-xs text-gray-600 dark:text-gray-400">@{{course.instructor.username}}</span>
                 </div>
-                <div class="flex items-center justify-between mt-3">
-                    <div class="flex items-center">
-                        <div class="stars">
+                
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-1">
+                        <div class="stars flex items-center gap-0.5">
                             {% for i in "12345"|make_list %}
                                 {% if forloop.counter <= course.rating %}
-                                <i data-feather="star" class="h-4 w-4 fill-current"></i>
+                                <i data-feather="star" class="h-3 w-3 fill-current text-yellow-500"></i>
                                 {% else %}
-                                <i data-feather="star" class="h-4 w-4"></i>
+                                <i data-feather="star" class="h-3 w-3 text-gray-300 dark:text-gray-500"></i>
                                 {% endif %}
                             {% endfor %}
                         </div>
-                        <span class="text-xs text-gray-600 ml-1">{{course.rating}} ({{course.review_count}})</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400 ml-1">{{course.rating|floatformat:1}}</span>
                     </div>
-                    <span class="text-xs text-gray-600">{{course.get_duration_display}}</span>
+                    {% if course.duration %}
+                    <span class="text-xs text-gray-500 dark:text-gray-400">{{course.get_duration_display}}</span>
+                    {% endif %}
                 </div>
-                <button
-                    class="w-full mt-4 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition duration-300 ease-in-out"
-                    data-i18n="courses.enroll">Enroll Now</button>
+                
+                {# Progress bar for enrolled courses #}
+                {% if course.id in enrollment_progress %}
+                <div class="mb-3">
+                    <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                        <span data-i18n="courses.progress">Progress</span>
+                        <span>{{enrollment_progress|get_item:course.id|floatformat:0}}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full transition-all" style="width: {{enrollment_progress|get_item:course.id}}%"></div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="flex items-center gap-2">
+                    {% if user.is_authenticated and user.role == 'parent' %}
+                        <!-- Parents cannot enroll or access courses -->
+                    {% elif user.is_authenticated and user == course.instructor %}
+                        <!-- Don't show enroll button for course instructor -->
+                    {% elif user.is_authenticated and course.id in enrollment_progress %}
+                    <a href="{% url 'course' course.title|slugify course.id %}"
+                        class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-md transition text-center text-sm font-medium"
+                        data-i18n="courses.continueLearning">
+                        Continue Learning
+                    </a>
+                    {% else %}
+                    <button onclick="enrollInCourse({{course.id}}, event)" 
+                        class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2 px-4 rounded-md transition text-center text-sm font-medium">
+                        <span data-i18n="courses.enroll">Enroll Now</span>
+                    </button>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_student %}
+                    <button 
+                        class="p-2 rounded-md {% if course.id in wishlist_course_ids %}bg-red-100 text-red-600 hover:bg-red-200{% else %}bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 hover:bg-red-50 hover:text-red-500{% endif %} transition"
+                        onclick="toggleWishlist({{course.id}}, this)"
+                        title="{% if course.id in wishlist_course_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+                        <i data-feather="heart" class="h-4 w-4 {% if course.id in wishlist_course_ids %}fill-current{% endif %}"></i>
+                    </button>
+                    {% endif %}
+                </div>
             </div>
         </div>
         {% endfor %}
     </div>
 </main>
+
+{% block extra_styles %}
+<style>
+    /* Ensure Feather icons are white on colored buttons */
+    .bg-gradient-to-r i[data-feather],
+    button.bg-gradient-to-r i[data-feather],
+    a.bg-gradient-to-r i[data-feather] {
+        color: white !important;
+        stroke: white !important;
+    }
+</style>
+{% endblock %}
 
 <!-- Course Details Modal -->
 <div id="course-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
@@ -125,15 +197,15 @@
         </div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div
-            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+            <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="sm:flex sm:items-start">
                     <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
                         <div class="flex justify-between items-center">
-                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100" id="modal-title">
                                 Course Title
                             </h3>
-                            <button id="close-modal" class="text-gray-400 hover:text-gray-500">
+                            <button id="close-modal" class="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400">
                                 <i data-feather="x" class="h-6 w-6"></i>
                             </button>
                         </div>
@@ -143,19 +215,19 @@
 
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div class="col-span-2">
-                                    <h4 class="text-md font-semibold text-gray-800 mb-2" data-i18n="modal.description">
+                                    <h4 class="text-md font-semibold text-gray-800 dark:text-gray-100 mb-2" data-i18n="modal.description">
                                         Course Description</h4>
-                                    <p id="modal-description" class="text-sm text-gray-600 mb-4">
+                                    <p id="modal-description" class="text-sm text-gray-600 dark:text-gray-300 mb-4">
                                         Course description will appear here.
                                     </p>
 
-                                    <h4 class="text-md font-semibold text-gray-800 mb-2" data-i18n="modal.whatLearn">
+                                    <h4 class="text-md font-semibold text-gray-800 dark:text-gray-100 mb-2" data-i18n="modal.whatLearn">
                                         What You'll Learn</h4>
-                                    <ul id="modal-learn-list" class="text-sm text-gray-600 space-y-1 mb-4">
+                                    <ul id="modal-learn-list" class="text-sm text-gray-600 dark:text-gray-300 space-y-1 mb-4">
                                         <!-- Learning points will be inserted here -->
                                     </ul>
 
-                                    <h4 class="text-md font-semibold text-gray-800 mb-2" data-i18n="modal.lessons">
+                                    <h4 class="text-md font-semibold text-gray-800 dark:text-gray-100 mb-2" data-i18n="modal.lessons">
                                         Course Lessons</h4>
                                     <div id="modal-lessons" class="space-y-2 mb-4">
                                         <!-- Lessons will be inserted here -->
@@ -163,39 +235,39 @@
                                 </div>
 
                                 <div class="col-span-1">
-                                    <div class="bg-gray-50 p-4 rounded-lg">
-                                        <h4 class="text-md font-semibold text-gray-800 mb-4" data-i18n="modal.details">
+                                    <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                                        <h4 class="text-md font-semibold text-gray-800 dark:text-gray-100 mb-4" data-i18n="modal.details">
                                             Course Details</h4>
 
                                         <div class="space-y-3">
-                                            <div class="flex items-center text-sm">
-                                                <i data-feather="clock" class="h-4 w-4 text-gray-500 mr-2"></i>
+                                            <div class="flex items-center text-sm text-gray-700 dark:text-gray-200">
+                                                <i data-feather="clock" class="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2"></i>
                                                 <span id="modal-duration">Duration: 8 weeks</span>
                                             </div>
-                                            <div class="flex items-center text-sm">
-                                                <i data-feather="bar-chart-2" class="h-4 w-4 text-gray-500 mr-2"></i>
+                                            <div class="flex items-center text-sm text-gray-700 dark:text-gray-200">
+                                                <i data-feather="bar-chart-2" class="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2"></i>
                                                 <span id="modal-level">Level: Beginner</span>
                                             </div>
-                                            <div class="flex items-center text-sm">
-                                                <i data-feather="users" class="h-4 w-4 text-gray-500 mr-2"></i>
+                                            <div class="flex items-center text-sm text-gray-700 dark:text-gray-200">
+                                                <i data-feather="users" class="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2"></i>
                                                 <span id="modal-students">Students: 1,245</span>
                                             </div>
-                                            <div class="flex items-center text-sm">
-                                                <i data-feather="globe" class="h-4 w-4 text-gray-500 mr-2"></i>
+                                            <div class="flex items-center text-sm text-gray-700 dark:text-gray-200">
+                                                <i data-feather="globe" class="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2"></i>
                                                 <span id="modal-language">Language: English, Arabic</span>
                                             </div>
                                         </div>
 
                                         <div class="mt-6">
-                                            <h4 class="text-md font-semibold text-gray-800 mb-2"
+                                            <h4 class="text-md font-semibold text-gray-800 dark:text-gray-100 mb-2"
                                                 data-i18n="modal.instructor">Instructor</h4>
                                             <div class="flex items-center">
                                                 <img id="modal-instructor-img" src="https://via.placeholder.com/60"
                                                     alt="Instructor" class="w-10 h-10 rounded-full">
                                                 <div class="ml-3">
                                                     <p id="modal-instructor-name"
-                                                        class="text-sm font-medium text-gray-800">Instructor Name</p>
-                                                    <p id="modal-instructor-title" class="text-xs text-gray-500">
+                                                        class="text-sm font-medium text-gray-800 dark:text-gray-100">Instructor Name</p>
+                                                    <p id="modal-instructor-title" class="text-xs text-gray-500 dark:text-gray-400">
                                                         Instructor Title</p>
                                                 </div>
                                             </div>
@@ -207,14 +279,16 @@
                     </div>
                 </div>
             </div>
-            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                {% if user.is_authenticated and user.role != 'parent' %}
                 <button type="button" id="enroll-btn"
                     class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm"
                     data-i18n="modal.enroll">
                     Enroll Now
                 </button>
+                {% endif %}
                 <button type="button"
-                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                     id="cancel-modal" data-i18n="modal.cancel">
                     Cancel
                 </button>
@@ -278,6 +352,9 @@
                             popular: "Popular",
                             new: "New",
                             enroll: "Enroll Now",
+                            enrolled: "Enrolled",
+                            continueLearning: "Continue Learning",
+                            progress: "Progress",
                             duration: "8 weeks"
                         },
                         filters: {
@@ -333,6 +410,9 @@
                             popular: "شائع",
                             new: "جديد",
                             enroll: "سجل الآن",
+                            enrolled: "مسجل",
+                            continueLearning: "متابعة التعلم",
+                            progress: "التقدم",
                             duration: "8 أسابيع"
                         },
                         filters: {
@@ -424,32 +504,9 @@
         });
 
 
-        langOptions.forEach(option => {
-            option.addEventListener('click', function (e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                i18next.changeLanguage(lang, function () {
-                    updateContent();
-                    langDropdown.classList.add('hidden');
-
-                    // Update direction based on language
-                    if (lang === 'ar') {
-                        htmlElement.setAttribute('dir', 'rtl');
-                        document.body.classList.add('rtl');
-                        document.body.classList.remove('ltr');
-                    } else {
-                        htmlElement.setAttribute('dir', 'ltr');
-                        document.body.classList.add('ltr');
-                        document.body.classList.remove('rtl');
-                    }
-                    fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
-                });
-            });
-        });
+        // Language selection is handled by base template
+        // Remove duplicate handlers to prevent conflicts
+        // The base template's language selection script will handle this
 
         // Course Modal
         const courseCards = document.querySelectorAll('.course-card');
@@ -467,7 +524,7 @@
             document.getElementById('modal-image').src = course.image;
             document.getElementById('modal-image').alt = course.title;
             document.getElementById('modal-description').textContent = course.description;
-            document.getElementById('modal-duration').textContent = `Duration: ${course.duration}`;
+            document.getElementById('modal-duration').textContent = course.duration ? `Duration: ${course.duration}` : 'Duration: Not specified';
             document.getElementById('modal-level').textContent = `Level: ${course.level}`;
             document.getElementById('modal-students').textContent = `Students: ${course.students}`;
             document.getElementById('modal-language').textContent = `Language: ${course.language}`;
@@ -475,6 +532,26 @@
             document.getElementById('modal-instructor-title').textContent = course.instructor.title;
             document.getElementById('modal-instructor-img').src = course.instructor.image;
             document.getElementById('enroll-btn').dataset.courseId = course.id;
+            
+            // Hide enroll button if current user is the instructor or is a parent
+            const enrollBtn = document.getElementById('enroll-btn');
+            {% if user.is_authenticated %}
+            const currentUserId = {{ user.id }};
+            const currentUserRole = '{{ user.role }}';
+            if (enrollBtn) {
+                if (course.instructor && course.instructor.id === currentUserId) {
+                    enrollBtn.style.display = 'none';
+                } else if (currentUserRole === 'parent') {
+                    enrollBtn.style.display = 'none';
+                } else {
+                    enrollBtn.style.display = 'inline-flex';
+                }
+            }
+            {% else %}
+            if (enrollBtn) {
+                enrollBtn.style.display = 'inline-flex';
+            }
+            {% endif %}
 
             // Update learning points
             const learnList = document.getElementById('modal-learn-list');
@@ -494,13 +571,13 @@
             lessonsContainer.innerHTML = '';
             course.lessons.forEach(lesson => {
                 const div = document.createElement('div');
-                div.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-md';
+                div.className = 'flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-md';
                 div.innerHTML = `
                     <div class="flex items-center">
                         <i data-feather="play-circle" class="h-5 w-5 text-blue-500 mr-2"></i>
                         <span class="text-sm">${lesson.title}</span>
                     </div>
-                    <span class="text-xs text-gray-500">${lesson.duration}</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">${lesson.duration}</span>
                 `;
                 lessonsContainer.appendChild(div);
             });
@@ -510,7 +587,12 @@
         }
 
         courseCards.forEach(card => {
-            card.addEventListener('click', function () {
+            // Only open modal when clicking on the card itself, not on links/buttons
+            card.addEventListener('click', function (event) {
+                // Don't open modal if clicking on links, buttons, checkboxes, or images
+                if (event.target.closest('a, button, input[type="checkbox"], img')) {
+                    return;
+                }
                 const courseId = this.getAttribute('data-course-id');
                 updateModalContent(courseId);
                 courseModal.classList.remove('hidden');
@@ -554,36 +636,221 @@
 </script>
 
 <script>
-    async function enrollInCourse(courseId) {
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    async function enrollInCourse(courseId, event) {
+        // Show loading state
+        const button = event ? event.target.closest('button') : null;
+        const originalText = button ? button.innerHTML : '';
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<span>Enrolling...</span>';
+        }
+        
         try {
+            const csrftoken = getCookie('csrftoken');
+            if (!csrftoken) {
+                alert("CSRF token not found. Please refresh the page and try again.");
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+                return;
+            }
+            
             const response = await fetch(`/courses/api/enroll/${courseId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'), // Required for session-based POST
+                    'X-CSRFToken': csrftoken,
                 },
-                credentials: 'include'  // Include cookies/session
+                credentials: 'include',
+                redirect: 'manual' // Don't follow redirects automatically
             });
 
-            // If Django redirects, manually handle it from `response.url`
-            if (response.redirected) {
-                window.location.href = response.url;
-            } else if (response.ok) {
-                const data = await response.json();
-                alert(data.detail || "Enrolled successfully, but no lessons found.");
+            // Handle redirect response (302)
+            if (response.status === 302 || response.status === 301) {
+                const redirectUrl = response.headers.get('Location');
+                if (redirectUrl) {
+                    window.location.href = redirectUrl;
+                    return;
+                }
+            }
+            
+            // Handle other status codes
+            if (response.status === 200 || response.status === 201) {
+                // Success - try to get JSON or follow redirect
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    const data = await response.json();
+                    if (data.error) {
+                        alert(data.error);
+                        if (button) {
+                            button.disabled = false;
+                            button.innerHTML = originalText;
+                        }
+                    } else {
+                        // Reload to show updated status
+                        window.location.reload();
+                    }
+                } else {
+                    // Reload to show updated enrollment status
+                    window.location.reload();
+                }
+            } else if (response.status === 403 || response.status === 400) {
+                // Error response
+                try {
+                    const errorData = await response.json();
+                    alert(errorData.error || errorData.detail || "Enrollment failed.");
+                } catch (e) {
+                    alert("Enrollment failed. Please try again.");
+                }
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
             } else {
-                const errorData = await response.json();
-                alert(errorData.detail || "Something went wrong.");
+                alert("An unexpected error occurred. Please try again.");
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
             }
         } catch (err) {
             console.error("Enrollment error:", err);
-            alert("An unexpected error occurred.");
+            alert("An unexpected error occurred. Please try again.");
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
         }
     }
     const enrollBtn = document.getElementById('enroll-btn')
-    enrollBtn.addEventListener('click', () => {
-        enrollInCourse(enrollBtn.dataset.courseId)
-    })
+    if (enrollBtn) {
+        enrollBtn.addEventListener('click', () => {
+            enrollInCourse(enrollBtn.dataset.courseId)
+        })
+    }
+    
+    // Wishlist toggle function
+    function toggleWishlist(courseId, buttonElement) {
+        fetch(`/courses/api/wishlist/${courseId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            const icon = buttonElement.querySelector('i[data-feather="heart"]');
+            if (data.in_wishlist) {
+                buttonElement.classList.remove('text-gray-400');
+                buttonElement.classList.add('text-red-500');
+                if (icon) icon.classList.add('fill-current');
+            } else {
+                buttonElement.classList.remove('text-red-500');
+                buttonElement.classList.add('text-gray-400');
+                if (icon) icon.classList.remove('fill-current');
+            }
+            feather.replace();
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    
+    // Compare courses functionality
+    function updateCompareButton() {
+        const checkboxes = document.querySelectorAll('.compare-checkbox:checked');
+        const compareBtn = document.getElementById('compare-btn');
+        const compareCount = document.getElementById('compare-count');
+        
+        if (checkboxes.length > 0) {
+            compareBtn.classList.remove('hidden');
+            compareCount.textContent = checkboxes.length;
+        } else {
+            compareBtn.classList.add('hidden');
+        }
+    }
+    
+    function compareSelectedCourses() {
+        const checkboxes = document.querySelectorAll('.compare-checkbox:checked');
+        const courseIds = Array.from(checkboxes).map(cb => cb.dataset.courseId);
+        
+        if (courseIds.length < 2) {
+            alert('Please select at least 2 courses to compare');
+            return;
+        }
+        
+        if (courseIds.length > 4) {
+            alert('You can compare up to 4 courses at once');
+            return;
+        }
+        
+        const url = `{% url 'compare-courses' %}?${courseIds.map(id => 'courses=' + id).join('&')}`;
+        window.location.href = url;
+    }
+    
+    // Ensure translations are applied when page loads
+    function applyTranslations() {
+        // Try multiple times to ensure translations are loaded
+        if (window.updateI18nContent) {
+            window.updateI18nContent();
+        } else if (window._translations) {
+            // If updateI18nContent not available yet, try direct translation
+            const lang = document.documentElement.getAttribute('lang') || 'en';
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (key && window._translations[lang]) {
+                    const keys = key.split('.');
+                    let value = window._translations[lang];
+                    for (let i = 0; i < keys.length; i++) {
+                        if (value && typeof value === 'object') {
+                            value = value[keys[i]];
+                        } else {
+                            break;
+                        }
+                    }
+                    if (value && typeof value === 'string' && value !== key) {
+                        element.textContent = value;
+                    }
+                }
+            });
+        }
+    }
+    
+    // Run immediately
+    applyTranslations();
+    
+    // Run on DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(applyTranslations, 50);
+            setTimeout(applyTranslations, 200);
+            setTimeout(applyTranslations, 500);
+        });
+    } else {
+        setTimeout(applyTranslations, 50);
+        setTimeout(applyTranslations, 200);
+        setTimeout(applyTranslations, 500);
+    }
+    
+    // Also listen for language changes
+    document.addEventListener('languageChanged', applyTranslations);
 </script>
 
 {% endblock %}

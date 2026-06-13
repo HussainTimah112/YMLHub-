@@ -1,0 +1,208 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+
+{% block title %}Assignments{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900" data-i18n="student_assignments.title">Assignments</h1>
+      <p class="mt-2 text-sm text-gray-600" data-i18n="student_assignments.subtitle">View and submit your course assignments</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-6 border-b border-gray-200">
+      <a href="?tab=upcoming" 
+         class="px-4 py-2 text-sm font-medium {% if active_tab == 'upcoming' %}text-blue-600 border-b-2 border-blue-600{% else %}text-gray-600 hover:text-gray-900{% endif %} transition-colors">
+        <span data-i18n="student_assignments.tab_upcoming">Upcoming</span>
+      </a>
+      <a href="?tab=past_due" 
+         class="px-4 py-2 text-sm font-medium {% if active_tab == 'past_due' %}text-blue-600 border-b-2 border-blue-600{% else %}text-gray-600 hover:text-gray-900{% endif %} transition-colors">
+        <span data-i18n="student_assignments.tab_past_due">Past due</span>
+      </a>
+      <a href="?tab=completed" 
+         class="px-4 py-2 text-sm font-medium {% if active_tab == 'completed' %}text-blue-600 border-b-2 border-blue-600{% else %}text-gray-600 hover:text-gray-900{% endif %} transition-colors">
+        <span data-i18n="student_assignments.tab_completed">Completed</span>
+      </a>
+    </div>
+
+    <!-- Assignments List -->
+    <div class="bg-white rounded-lg shadow-sm border">
+      {% if active_tab == 'upcoming' %}
+        {% if upcoming %}
+          <div class="divide-y divide-gray-200">
+            {% for item in upcoming %}
+              <div class="p-6 hover:bg-gray-50 transition-colors">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h3 class="text-lg font-semibold text-gray-900">{{ item.assignment.title }}</h3>
+                      {% if item.assignment.lesson.course %}
+                        <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                          {{ item.assignment.lesson.course.title }}
+                        </span>
+                      {% endif %}
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3">{{ item.assignment.lesson.title }}</p>
+                    {% if item.assignment.instructions %}
+                      <div class="text-sm text-gray-700 mb-3">{{ item.assignment.instructions|safe|truncatewords:30 }}</div>
+                    {% endif %}
+                    <div class="flex items-center gap-4 text-sm text-gray-500">
+                      <span class="flex items-center">
+                        <i data-feather="calendar" class="h-4 w-4 mr-1"></i>
+                        <span data-i18n="student_assignments.due_label">Due:</span> {{ item.assignment.due_date|date:"M d, Y H:i" }}
+                      </span>
+                      <span class="flex items-center">
+                        <span class="text-sm font-medium mr-1" data-i18n="student_assignments.assignment_label">Assignment</span>
+                        {{ item.assignment.get_assignment_type_display }}
+                      </span>
+                      {% if item.assignment.instructor_pdf %}
+                        <a href="{{ item.assignment.instructor_pdf.url }}" target="_blank" class="flex items-center text-blue-600 hover:text-blue-800">
+                          <i data-feather="download" class="h-4 w-4 mr-1"></i>
+                          Download PDF
+                        </a>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="ml-4">
+                      <a href="{% url 'lesson' item.assignment.lesson.course.title|slugify_filter item.assignment.lesson.id %}" 
+                       class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                      {% if item.assignment.assignment_type == 'quiz' %}
+                        <span data-i18n="student_assignments.button_take_quiz">Take Quiz</span>
+                      {% else %}
+                        <span data-i18n="student_assignments.button_submit_assignment">Submit Assignment</span>
+                      {% endif %}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-12">
+            <i data-feather="check-circle" class="h-12 w-12 text-gray-400 mx-auto mb-3"></i>
+            <p class="text-gray-600" data-i18n="student_assignments.no_upcoming">No upcoming assignments</p>
+          </div>
+        {% endif %}
+      {% elif active_tab == 'past_due' %}
+        {% if past_due %}
+          <div class="divide-y divide-gray-200">
+            {% for item in past_due %}
+              <div class="p-6 hover:bg-gray-50 transition-colors border-l-4 border-red-500">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h3 class="text-lg font-semibold text-gray-900">{{ item.assignment.title }}</h3>
+                      <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded" data-i18n="student_assignments.past_due_badge">Past Due</span>
+                      {% if item.assignment.lesson.course %}
+                        <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                          {{ item.assignment.lesson.course.title }}
+                        </span>
+                      {% endif %}
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3">{{ item.assignment.lesson.title }}</p>
+                    {% if item.assignment.instructions %}
+                      <div class="text-sm text-gray-700 mb-3">{{ item.assignment.instructions|safe|truncatewords:30 }}</div>
+                    {% endif %}
+                    <div class="flex items-center gap-4 text-sm text-gray-500">
+                      <span class="flex items-center">
+                        <i data-feather="calendar" class="h-4 w-4 mr-1"></i>
+                        Due: {{ item.assignment.due_date|date:"M d, Y H:i" }}
+                      </span>
+                      <span class="flex items-center">
+                        <span class="text-sm font-medium mr-1">Assignment</span>
+                        {{ item.assignment.get_assignment_type_display }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ml-4">
+                      <a href="{% url 'lesson' item.assignment.lesson.course.title|slugify_filter item.assignment.lesson.id %}" 
+                       class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+                      <span data-i18n="student_assignments.button_view_assignment">View Assignment</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-12">
+            <i data-feather="check-circle" class="h-12 w-12 text-gray-400 mx-auto mb-3"></i>
+            <p class="text-gray-600" data-i18n="student_assignments.no_past_due">No past due assignments</p>
+          </div>
+        {% endif %}
+      {% elif active_tab == 'completed' %}
+        {% if completed %}
+          <div class="divide-y divide-gray-200">
+            {% for item in completed %}
+              <div class="p-6 hover:bg-gray-50 transition-colors border-l-4 border-green-500">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h3 class="text-lg font-semibold text-gray-900">{{ item.assignment.title }}</h3>
+                      <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded" data-i18n="student_assignments.completed_badge">Completed</span>
+                      {% if item.assignment.lesson.course %}
+                        <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                          {{ item.assignment.lesson.course.title }}
+                        </span>
+                      {% endif %}
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3">{{ item.assignment.lesson.title }}</p>
+                    <div class="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                      <span class="flex items-center">
+                        <i data-feather="calendar" class="h-4 w-4 mr-1"></i>
+                        Submitted: {{ item.submission.submitted_at|date:"M d, Y H:i" }}
+                      </span>
+                      {% if item.submission.score is not None %}
+                        <span class="flex items-center">
+                          <i data-feather="star" class="h-4 w-4 mr-1"></i>
+                          Score: {{ item.submission.score }}/{{ item.assignment.max_score }}
+                        </span>
+                      {% endif %}
+                      {% if item.submission.is_reviewed %}
+                        <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                          Reviewed
+                        </span>
+                      {% endif %}
+                    </div>
+                    {% if item.submission.feedback %}
+                      <div class="mt-3 p-3 bg-gray-50 rounded-lg">
+                        <p class="text-sm font-medium text-gray-700 mb-1" data-i18n="student_assignments.feedback_label">Feedback:</p>
+                        <p class="text-sm text-gray-600">{{ item.submission.feedback }}</p>
+                      </div>
+                    {% endif %}
+                  </div>
+                  <div class="ml-4">
+                    <a href="{{ item.submission.attachment.url }}" target="_blank" 
+                       class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+                      <i data-feather="download" class="h-4 w-4 inline mr-1"></i>
+                      View Submission
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-12">
+            <i data-feather="check-circle" class="h-12 w-12 text-gray-400 mx-auto mb-3"></i>
+            <p class="text-gray-600" data-i18n="student_assignments.no_completed">No completed assignments</p>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  });
+</script>
+{% endblock %}
+

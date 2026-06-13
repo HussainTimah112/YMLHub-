@@ -2,232 +2,275 @@
 {% load static %}
 {% load slugify_tags %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}Parent Dashboard{% endblock %}
 
 
 {% block content %}
 
-<!-- Main Content Area -->
-<main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6">
+<!-- Parent Dashboard -->
+<main class="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 via-blue-50 to-purple-50 p-4 md:p-6">
     <!-- Welcome Section -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2" data-i18n="parent.welcome">Welcome, {{request.user.username}}!</h2>
-                <p class="text-gray-600" data-i18n="parent.welcomeMessage">Monitor your children's learning progress and achievements.</p>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Child's Section -->
-     {% for children in children_progress %}
-    <div class="mb-8">
-        <div class="flex items-center mb-4">
-            <img src="{{children.userprofile.avatar_url}}" alt="{{children.username}}" class="h-12 w-12 rounded-full mr-4">
-            <div>
-                <h2 class="text-xl font-semibold text-gray-800">{{children.username}}</h2>
-            </div>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Course -->
-            {% for enrollment in children.enrollment_set.all %}
-            <div class="dashboard-course-card bg-white rounded-lg shadow-sm overflow-hidden">
-                <div class="relative">
-                    <img src="{{enrollment.course.thumbnail_url}}" alt="{{enrollment.course.title}}" class="w-full h-40 object-cover">
-                    {% if enrollment.completed %}
-                    <div class="absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-2 py-1 m-2 rounded">Completed</div>
-                    {% else %}
-                    <div class="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-2 py-1 m-2 rounded">In Progress</div>
-                    {% endif %}
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-100">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2" data-i18n="parent_dashboard.greeting">Welcome, parent!</h2>
+                    <p class="text-gray-600 text-lg" data-i18n="parent_dashboard.description">Monitor your children's learning progress and achievements.</p>
                 </div>
-                <div class="p-4">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-2">{{enrollment.course.title}}</h3>
-                    <div class="flex items-center text-sm text-gray-600 mb-3">
-                        <i data-feather="user" class="h-4 w-4 mr-1"></i>
-                        <span>@{{enrollment.course.instructor.username}}</span>
+                <a href="{% url 'parent-progress' %}" class="inline-flex items-center gap-2 rounded-full border border-indigo-200 px-4 py-2 text-xs font-semibold text-indigo-600 hover:border-indigo-400" data-i18n="parent_dashboard.detailed_view">
+                    <i data-feather="bar-chart-2" class="h-4 w-4"></i>
+                    Detailed progress view
+                </a>
+            </div>
+        </div>
+    
+    <!-- Children's Course Progress -->
+    {% if children_data %}
+    {% for child_data in children_data %}
+    <div class="mb-8 bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+        <!-- Child Header -->
+        <div class="bg-gradient-to-r from-blue-500 to-purple-500 p-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        {% if child_data.student.userprofile %}
+                        <img src="{{ child_data.student.userprofile.avatar_url }}" 
+                             alt="{{ child_data.student.username }}" 
+                             class="h-16 w-16 rounded-full border-4 border-white shadow-lg">
+                        {% else %}
+                        <div class="h-16 w-16 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center">
+                            <span class="text-blue-600 font-bold text-xl">{{ child_data.student.username|first|upper }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="absolute -bottom-1 -right-1 bg-green-500 border-4 border-white rounded-full h-5 w-5"></div>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">{{ child_data.student.username }}</h2>
+                        <p class="text-blue-100" data-i18n="parent_dashboard.student_account">Student Account</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="startChatWithChild({{ child_data.student.id }}, '{{ child_data.student.username }}', '{{ child_data.student.userprofile.avatar_url|default:"/images/default-avatar.jpg" }}')" 
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold shadow-md hover:shadow-lg transition-all duration-200 border-2 border-white/30">
+                        <i data-feather="message-circle" class="h-4 w-4"></i>
+                        <span data-i18n="parent_dashboard.start_chat">Start Chat</span>
+                    </button>
+                    <div class="text-right">
+                        <div class="text-white text-sm mb-1" data-i18n="parent_dashboard.stats.total_courses">Total Courses</div>
+                        <div class="text-3xl font-bold text-white">{{ child_data.stats.total_courses }}</div>
                     </div>
                 </div>
             </div>
-            {% endfor %}
+        </div>
+        
+        <div class="p-6">
+            <!-- Statistics Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="bg-blue-500 rounded-lg p-3">
+                            <i data-feather="book-open" class="h-6 w-6 text-white"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-blue-600">{{ child_data.stats.total_courses }}</span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-600" data-i18n="parent_dashboard.stats.total_courses">Total Courses</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border border-green-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="bg-green-500 rounded-lg p-3">
+                            <i data-feather="check-circle" class="h-6 w-6 text-white"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-green-600">{{ child_data.stats.completed_courses }}</span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-600" data-i18n="parent_dashboard.stats.completed">Completed</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5 border border-purple-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="bg-purple-500 rounded-lg p-3">
+                            <i data-feather="trending-up" class="h-6 w-6 text-white"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-purple-600">{{ child_data.stats.in_progress_courses }}</span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-600" data-i18n="parent_dashboard.stats.in_progress">In Progress</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-5 border border-orange-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="bg-orange-500 rounded-lg p-3">
+                            <i data-feather="award" class="h-6 w-6 text-white"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-orange-600">{{ child_data.stats.total_lessons_completed }}</span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-600" data-i18n="parent_dashboard.stats.lessons_completed">Lessons Completed</p>
+                </div>
+            </div>
+            
+            <!-- Enrolled Courses -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 flex items-center">
+                        <i data-feather="book" class="h-5 w-5 mr-2 text-blue-500"></i>
+                        <span data-i18n="parent_dashboard.enrolled_courses">Enrolled Courses</span>
+                    </h3>
+                    <span class="text-sm text-gray-500">
+                        {{ child_data.enrollments.count }} <span data-i18n="parent_dashboard.courses_label">Course</span>{{ child_data.enrollments.count|pluralize }}
+                    </span>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for enrollment in child_data.enrollments %}
+                    <div class="bg-gradient-to-r from-gray-50 to-white rounded-xl p-5 border border-gray-200 hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    {% if enrollment.course.thumbnail %}
+                                    <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}" 
+                                         class="h-12 w-12 rounded-lg object-cover">
+                                    {% else %}
+                                    <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                                        <i data-feather="book" class="h-6 w-6 text-white"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold text-gray-800">{{ enrollment.course.title }}</h4>
+                                        <p class="text-sm text-gray-500 flex items-center">
+                                            <i data-feather="user" class="h-3 w-3 mr-1"></i>
+                                            {{ enrollment.course.instructor.username }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mt-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium text-gray-600" data-i18n="parent_dashboard.progress_label">Progress</span>
+                                    <span class="text-sm font-bold text-blue-600">{{ enrollment.progress|floatformat:0 }}%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                        <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all duration-500" 
+                                             style="width: {{ enrollment.progress }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ml-4">
+                                {% if enrollment.completed %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-300">
+                                    <i data-feather="check" class="h-3 w-3 mr-1"></i>
+                                    <span data-i18n="parent_dashboard.badges.completed">Completed</span>
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">
+                                    <i data-feather="clock" class="h-3 w-3 mr-1"></i>
+                                    <span data-i18n="parent_dashboard.badges.in_progress">In Progress</span>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <i data-feather="book-open" class="h-12 w-12 mx-auto mb-3 text-gray-300"></i>
+                        <p data-i18n="parent_dashboard.no_courses">No courses enrolled yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
     {% endfor %}
+    {% else %}
+    <!-- No Children Linked -->
+    <div class="mb-8 bg-white rounded-2xl shadow-lg p-12 text-center border border-gray-100">
+        <div class="max-w-md mx-auto">
+            <div class="bg-gradient-to-br from-blue-100 to-purple-100 rounded-full h-24 w-24 mx-auto mb-6 flex items-center justify-center">
+                <i data-feather="users" class="h-12 w-12 text-blue-600"></i>
+            </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3" data-i18n="parent_dashboard.no_children_title">No Children Linked Yet</h3>
+            <p class="text-gray-600 mb-6" data-i18n="parent_dashboard.no_children_description">Link your child's account to start monitoring their learning progress and achievements.</p>
+            <a href="{% url 'parent-link-child' %}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:shadow-lg transition-all" data-i18n="parent_dashboard.link_child_cta">
+                <i data-feather="user-plus" class="h-5 w-5 mr-2"></i>
+                Link Child Account
+            </a>
+        </div>
+    </div>
+    {% endif %}
 
 </main>
+
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    const htmlElement = document.documentElement;
-    const pageLang = htmlElement.getAttribute('lang');
-
-    // Initialize Feather Icons
     document.addEventListener('DOMContentLoaded', function() {
-        feather.replace();
+        // Initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    });
+    
+    // Function to start chat with child
+    function startChatWithChild(childId, childName, childAvatar) {
+        // Check if chat sidebar exists
+        const chatSidebar = document.getElementById('chat-sidebar');
+        if (!chatSidebar) {
+            console.error('Chat sidebar not found');
+            return;
+        }
         
-        // Initialize i18next
-        i18next.init({
-            lng: pageLang,
-            debug: false,
-            resources: {
-                en: {
-                    translation: {
-                        brand: "YML Hub",
-                        language: "English",
-                        nav: {
-                            dashboard: "Dashboard",
-                            children: "My Children",
-                            courses: "Courses",
-                            messages: "Messages",
-                            parent: "Parent"
-                        },
-                        user: {
-                            profile: "Profile",
-                            settings: "Settings",
-                            logout: "Logout"
-                        },
-                        parent: {
-                            dashboard: "Parent Dashboard",
-                            welcome: "Welcome, {{request.user.username}}!",
-                            welcomeMessage: "Monitor your children's learning progress and achievements.",
-                            addChild: "Add Another Child",
-                            addChildDesc: "Monitor all your children's progress in one place",
-                            addChildButton: "Add Child"
-                        }
-                    }
-                },
-                ar: {
-                    translation: {
-                        brand: "مركز تعلم العقول الشابة",
-                        language: "العربية",
-                        nav: {
-                            dashboard: "لوحة التحكم",
-                            children: "أطفالي",
-                            courses: "الدورات",
-                            messages: "الرسائل",
-                            parent: "ولي الأمر"
-                        },
-                        user: {
-                            profile: "الملف الشخصي",
-                            settings: "الإعدادات",
-                            logout: "تسجيل الخروج"
-                        },
-                        parent: {
-                            dashboard: "لوحة تحكم ولي الأمر",
-                            welcome: "مرحبًا، {{request.user.username}}!",
-                            welcomeMessage: "راقب تقدم أطفالك في التعلم وإنجازاتهم.",
-                            addChild: "إضافة طفل آخر",
-                            addChildDesc: "راقب تقدم جميع أطفالك في مكان واحد",
-                            addChildButton: "إضافة طفل"
-                        }
-                    }
+        // Open chat sidebar
+        chatSidebar.classList.remove('translate-x-full');
+        
+        // Create contact object for the child
+        const contact = {
+            id: childId,
+            course_id: '', // No specific course for parent-child chat
+            name: childName,
+            course_name: '',
+            avatar_url: childAvatar || '/images/default-avatar.jpg',
+            has_unread: false,
+            last_message: null,
+            last_message_time: null
+        };
+        
+        // Wait a bit for the sidebar to open, then open conversation
+        setTimeout(() => {
+            // Check if openConversation function exists (from base.html)
+            if (typeof openConversation === 'function') {
+                openConversation(contact);
+            } else {
+                // Fallback: manually set up the conversation
+                const chatRecipientId = document.getElementById('chat-recipient-id');
+                const chatCourseId = document.getElementById('chat-course-id');
+                const chatUserName = document.getElementById('chat-user-name');
+                const chatUserCourse = document.getElementById('chat-user-course');
+                const chatUserAvatar = document.getElementById('chat-user-avatar');
+                const chatContacts = document.getElementById('chat-contacts');
+                const chatConversation = document.getElementById('chat-conversation');
+                
+                if (chatRecipientId) chatRecipientId.value = contact.id;
+                if (chatCourseId) chatCourseId.value = contact.course_id || '';
+                if (chatUserName) chatUserName.textContent = contact.name;
+                if (chatUserCourse) chatUserCourse.textContent = contact.course_name || '';
+                if (chatUserAvatar) chatUserAvatar.src = contact.avatar_url;
+                
+                if (chatContacts) chatContacts.classList.add('hidden');
+                if (chatConversation) chatConversation.classList.remove('hidden');
+                
+                // Load messages if loadMessages function exists
+                if (typeof loadMessages === 'function') {
+                    loadMessages(contact.id, contact.course_id);
                 }
             }
-        }, function(err, t) {
-            updateContent();
-        });
-        
-        // Sidebar toggle functions
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-        }
-        
-        function closeSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
-        }
-        
-        // Make these functions globally available
-        window.toggleSidebar = toggleSidebar;
-        window.closeSidebar = closeSidebar;
-        
-        // Language Dropdown Toggle
-        const langToggle = document.getElementById('language-toggle');
-        const langDropdown = document.getElementById('language-dropdown');
-        
-        langToggle.addEventListener('click', function() {
-            langDropdown.classList.toggle('hidden');
-        });
-        
-        // User Dropdown Toggle
-        const userMenuButton = document.getElementById('user-menu-button');
-        const userDropdown = document.getElementById('user-dropdown');
-        
-        userMenuButton.addEventListener('click', function() {
-            userDropdown.classList.toggle('hidden');
-        });
-        
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function(event) {
-            if (!langToggle.contains(event.target) && !langDropdown.contains(event.target)) {
-                langDropdown.classList.add('hidden');
+            
+            // Re-initialize feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
             }
-            
-            if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
-                userDropdown.classList.add('hidden');
-            }
-        });
-        
-        // Language Selection
-        const langOptions = document.querySelectorAll('.lang-option');
-        const currentLang = document.getElementById('current-lang');
-        const htmlElement = document.documentElement;
-        
-        langOptions.forEach(option => {
-            option.addEventListener('click', function(e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                i18next.changeLanguage(lang, function() {
-                    updateContent();
-                    langDropdown.classList.add('hidden');
-                    
-                    // Update direction based on language
-                    if (lang === 'ar') {
-                        htmlElement.setAttribute('dir', 'rtl');
-                        document.body.classList.add('rtl');
-                        document.body.classList.remove('ltr');
-                    } else {
-                        htmlElement.setAttribute('dir', 'ltr');
-                        document.body.classList.add('ltr');
-                        document.body.classList.remove('rtl');
-                    }
-
-                    fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
-                });
-            });
-        });
-        
-        // Update content with translations
-        function updateContent() {
-            const elements = document.querySelectorAll('[data-i18n]');
-            elements.forEach(element => {
-                const key = element.getAttribute('data-i18n');
-                element.textContent = i18next.t(key);
-            });
-        }
-        
-        // Toast notification function
-        window.showToast = function(message) {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-            
-            toastMessage.textContent = message;
-            toast.classList.add('show');
-            
-            setTimeout(function() {
-                toast.classList.remove('show');
-            }, 3000);
-        };
-    });
+        }, 100);
+    }
 </script>
 {% endblock %}
+
+

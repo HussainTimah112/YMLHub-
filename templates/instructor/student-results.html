@@ -1,0 +1,326 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Student Results{% endblock %}
+
+{% block content %}
+<main class="flex-1 overflow-y-auto bg-gradient-to-b from-gray-50 via-blue-50/30 to-purple-50/30 p-4 md:p-6">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <section class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900" data-i18n="student_results.title">Student Results & Progress</h1>
+          <p class="text-sm text-gray-500 mt-1" data-i18n="student_results.description">Track every student’s progress, quizzes, assignments, and share printable reports with families.</p>
+        </div>
+        <div class="text-right space-y-1 text-xs text-gray-400">
+          {% if filtered_total_students != total_students %}
+          <p>
+            <span data-i18n="student_results.label.showing">Showing</span> {{ filtered_total_students }} of {{ total_students }} <span data-i18n="student_results.label.students_after_filters">students after filters.</span>
+          </p>
+          {% else %}
+          <p>
+            <span data-i18n="student_results.label.showing">Showing</span> {{ total_students }} <span data-i18n="student_results.label.students">students.</span>
+          </p>
+          {% endif %}
+          <p data-i18n="student_results.use_tabs">Use the tabs below to explore details.</p>
+        </div>
+      </div>
+      {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+        <div class="rounded-2xl border px-4 py-3 text-sm {% if message.tags == 'success' %}border-green-200 bg-green-50 text-green-800{% elif message.tags == 'warning' %}border-orange-200 bg-orange-50 text-orange-800{% else %}border-red-200 bg-red-50 text-red-800{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="space-y-4" data-tab-container data-initial-tab="{{ active_tab|default:'summary' }}">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-tab-button="summary" class="rounded-2xl px-4 py-2 text-sm font-semibold transition {% if active_tab == 'summary' %}bg-indigo-600 text-white{% else %}bg-white text-gray-600{% endif %}" data-i18n="student_results.tabs.summary">
+            Summary
+          </button>
+          <button type="button" data-tab-button="students" class="rounded-2xl px-4 py-2 text-sm font-semibold transition {% if active_tab == 'students' %}bg-indigo-600 text-white{% else %}bg-white text-gray-600{% endif %}" data-i18n="student_results.tabs.students">
+            Students
+          </button>
+        </div>
+        <section data-tab-panel="summary" class="tab-panel space-y-4 {% if active_tab != 'summary' %}hidden{% endif %}">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <article class="bg-gradient-to-br from-indigo-500 to-blue-600 text-white rounded-2xl p-5 shadow-sm">
+            <p class="text-xs uppercase tracking-widest font-semibold mb-2" data-i18n="student_results.card.students">Students</p>
+              <p class="text-3xl font-bold">{{ filtered_total_students }}</p>
+              <p class="text-xs text-white/80">
+                {% if filtered_total_students != total_students %}
+                  <span data-i18n="student_results.card.filtered">Filtered</span>
+                {% else %}
+                  <span data-i18n="student_results.card.all">All</span>
+                {% endif %}
+              </p>
+            </article>
+            <article class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-5 shadow-sm">
+              <p class="text-xs uppercase tracking-widest font-semibold mb-2" data-i18n="student_results.card.courses">Courses</p>
+              <p class="text-3xl font-bold">{{ course_count }}</p>
+              <p class="text-xs text-white/80" data-i18n="student_results.card.you_teach">You teach</p>
+            </article>
+            <article class="bg-gradient-to-br from-yellow-500 to-orange-500 text-white rounded-2xl p-5 shadow-sm">
+              <p class="text-xs uppercase tracking-widest font-semibold mb-2" data-i18n="student_results.card.assignments">Assignments</p>
+              <p class="text-3xl font-bold">{{ filtered_total_assignments }}</p>
+              <p class="text-xs text-white/80" data-i18n="student_results.card.submitted">Submitted</p>
+            </article>
+            <article class="bg-gradient-to-br from-sky-500 to-cyan-500 text-white rounded-2xl p-5 shadow-sm">
+              <p class="text-xs uppercase tracking-widest font-semibold mb-2" data-i18n="student_results.card.quizzes">Quizzes</p>
+              <p class="text-3xl font-bold">{{ filtered_total_quizzes }}</p>
+              <p class="text-xs text-white/80" data-i18n="student_results.card.attempts_logged">Attempts logged</p>
+            </article>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-100 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="bg-gray-50 rounded-xl p-4">
+              <p class="text-sm font-semibold text-gray-700 mb-2" data-i18n="student_results.average_progress">Average progress</p>
+              <p class="text-3xl font-bold text-indigo-600">{{ filtered_average_progress }}%</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="bg-gray-50 rounded-xl px-4 py-2">
+                <p class="text-sm text-gray-500" data-i18n="student_results.overall_average_label">Overall average:</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl px-4 py-2">
+                <p class="text-sm font-semibold text-gray-700">{{ average_progress }}%</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section data-tab-panel="students" class="tab-panel space-y-4 {% if active_tab != 'students' %}hidden{% endif %}">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="text-xs font-semibold text-gray-700 mb-1 block" data-i18n="student_results.filters.course_label">Course</label>
+                <select name="course_id" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                  <option value="" data-i18n="student_results.filters.course_all">All courses</option>
+                  {% for course in courses %}
+                  <option value="{{ course.id }}" {% if selected_course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-gray-700 mb-1 block" data-i18n="student_results.filters.student_label">Student</label>
+                <select name="student_id" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                  <option value="" data-i18n="student_results.filters.student_all">All students</option>
+                  {% for student in filter_students %}
+                  <option value="{{ student.id }}" {% if selected_student_id == student.id %}selected{% endif %}>
+                    {{ student.get_full_name|default:student.username }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-gray-700 mb-1 block" data-i18n="student_results.filters.search_label">Search</label>
+                <input name="search" type="text" value="{{ search_query }}" placeholder="Name, username, or email..." data-i18n-placeholder="student_results.filters.search_placeholder" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 text-sm font-semibold shadow-lg hover:opacity-95" data-i18n="student_results.filters.apply">
+                  Apply filters
+                </button>
+              </div>
+            </form>
+            {% if selected_course_id or selected_student_id or search_query %}
+            <div class="mt-3 text-xs text-gray-500">
+              <a href="{% url 'instructor-student-results' %}" class="text-indigo-600 hover:underline" data-i18n="student_results.filters.clear">Clear filters</a>
+            </div>
+            {% endif %}
+          </div>
+          <form method="post" id="student-actions-form" class="space-y-4">
+            {% csrf_token %}
+            <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+              <span data-i18n="student_results.selection.selected">Selected:</span> <strong id="selected-count">0</strong>
+              <button type="button" id="select-all-btn" class="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold hover:border-indigo-500" data-i18n="student_results.selection.select_all">Select all</button>
+              <button type="button" id="clear-selection-btn" class="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold hover:border-indigo-500" data-i18n="student_results.selection.clear">Clear</button>
+              <span class="ml-auto">
+                <span data-i18n="student_results.selection.showing_label">Showing</span> {{ student_rows|length }} <span data-i18n="student_results.selection.students">students</span>
+              </span>
+            </div>
+            <div class="space-y-4">
+              {% for row in student_rows %}
+              <article class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl font-semibold text-gray-900">{{ row.student.get_full_name|default:row.student.username }}</h2>
+                    <p class="text-xs text-gray-500">@{{ row.student.username }} · {{ row.student.email }}</p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 text-xs text-gray-600">
+                    <input type="checkbox" class="student-checkbox h-4 w-4 rounded border-gray-300 text-indigo-600" name="student_ids" value="{{ row.student.id }}">
+                    <span data-i18n="student_results.selection.include">Include</span>
+                  </label>
+                </div>
+                <div class="grid gap-4 md:grid-cols-3 text-sm text-gray-600">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <p class="font-semibold text-gray-700" data-i18n="student_results.grid.courses">Courses</p>
+                      <span class="text-xs text-gray-400">{{ row.courses|length }} <span data-i18n="student_results.grid.enrolled">enrolled</span></span>
+                    </div>
+                    <div class="space-y-2">
+                      {% for course in row.courses|slice:":2" %}
+                      <div class="rounded-2xl border border-gray-100 bg-slate-50 p-3">
+                        <div class="flex items-center justify-between text-[12px] text-gray-500">
+                          <span>{{ course.course.title }}</span>
+                          <span>{{ course.progress|floatformat:0 }}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500" style="width: {{ course.progress }}%"></div>
+                        </div>
+                          <p class="text-[11px] text-gray-400 mt-2">
+                          {% if course.total_lessons %}
+                          {{ course.lessons_completed }} / {{ course.total_lessons }} <span data-i18n="student_results.grid.lessons">lessons</span>
+                          {% else %}
+                          <span data-i18n="student_results.grid.lessons_not_configured">Lessons not configured yet</span>
+                          {% endif %}
+                          {% if course.last_accessed %}
+                          · <span data-i18n="student_results.grid.last_seen">Last seen</span> {{ course.last_accessed|date:"M d" }}
+                          {% endif %}
+                        </p>
+                      </div>
+                      {% endfor %}
+                      {% if row.courses|length > 2 %}
+                      <p class="text-[11px] text-gray-400">+{{ row.courses|length|add:"-2" }} <span data-i18n="student_results.grid.more_courses">more courses</span></p>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <p class="font-semibold text-gray-700" data-i18n="student_results.grid.quizzes">Quizzes</p>
+                      <span class="text-xs text-gray-400">{{ row.quizzes|length }} <span data-i18n="student_results.grid.attempts">attempts</span></span>
+                    </div>
+                    {% if row.quizzes %}
+                    <div class="space-y-2">
+                      {% for quiz in row.quizzes|slice:":3" %}
+                      <div class="rounded-2xl border border-gray-100 bg-white p-3">
+                        <div class="flex items-center justify-between text-sm">
+                          <p class="font-semibold text-gray-800">{{ quiz.title }}</p>
+                          <span class="text-xs text-gray-500">{{ quiz.type }}</span>
+                        </div>
+                        <p class="text-[12px] text-gray-500">
+                          {{ quiz.course_title }} · {{ quiz.questions }} questions
+                        </p>
+                        <p class="text-xs text-gray-600 mt-1">
+                          <span data-i18n="student_results.grid.score">Score:</span> <span class="font-semibold">{{ quiz.score }} pts</span>
+                          {% if quiz.last_attempt %}
+                          · <span data-i18n="student_results.grid.last">Last:</span> {{ quiz.last_attempt|date:"M d, Y g:i A" }}
+                          {% endif %}
+                        </p>
+                      </div>
+                      {% endfor %}
+                      {% if row.quizzes|length > 3 %}
+                      <p class="text-[11px] text-gray-400">+{{ row.quizzes|length|add:"-3" }} <span data-i18n="student_results.grid.more_items">more</span></p>
+                      {% endif %}
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-gray-400" data-i18n="student_results.grid.no_quiz_activity">No quiz activity yet.</p>
+                    {% endif %}
+                  </div>
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <p class="font-semibold text-gray-700" data-i18n="student_results.grid.assignments">Assignments</p>
+                      <span class="text-xs text-gray-400">{{ row.assignments|length }} <span data-i18n="student_results.grid.submissions">submissions</span></span>
+                    </div>
+                    {% if row.assignments %}
+                    <div class="space-y-2">
+                      {% for assignment in row.assignments|slice:":3" %}
+                      <div class="rounded-2xl border border-gray-100 bg-white p-3">
+                        <div class="flex items-center justify-between text-sm">
+                          <p class="font-semibold text-gray-800">{{ assignment.title }}</p>
+                          <span class="text-xs text-gray-500">{{ assignment.status }}</span>
+                        </div>
+                        <p class="text-[12px] text-gray-500">{{ assignment.course_title }}</p>
+                        <p class="text-xs text-gray-600 mt-1">
+                          <span data-i18n="student_results.grid.score">Score:</span> <span class="font-semibold">{{ assignment.score|default:"-" }}/{{ assignment.max_score }}</span>
+                          {% if assignment.submitted_at %}
+                          · {{ assignment.submitted_at|date:"M d, Y" }}
+                          {% endif %}
+                        </p>
+                      </div>
+                      {% endfor %}
+                      {% if row.assignments|length > 3 %}
+                      <p class="text-[11px] text-gray-400">+{{ row.assignments|length|add:"-3" }} <span data-i18n="student_results.grid.more_items">more</span></p>
+                      {% endif %}
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-gray-400" data-i18n="student_results.grid.no_assignments">No assignments yet.</p>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-3 text-[11px] text-gray-400">
+                  <span>{{ row.courses|length }} <span data-i18n="student_results.metrics.courses">courses</span></span>
+                  <span>{{ row.quizzes|length }} <span data-i18n="student_results.metrics.quizzes">quizzes</span></span>
+                  <span>{{ row.assignments|length }} <span data-i18n="student_results.metrics.assignments">assignments</span></span>
+                </div>
+              </article>
+              {% empty %}
+              <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-8 text-center text-gray-500">
+                <p data-i18n="student_results.empty">No student activity matches the current filters. Adjust the filters above to broaden your search.</p>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="flex flex-col gap-3 md:flex-row md:justify-end">
+              <button type="submit" formaction="{% url 'instructor-student-reports-download' %}" class="rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-5 py-3 text-sm font-semibold shadow-lg disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="student_results.actions.download">
+                Download reports
+              </button>
+              <button type="submit" formaction="{% url 'instructor-student-reports-send' %}" class="rounded-2xl border border-indigo-500 text-indigo-600 px-5 py-3 text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="student_results.actions.send">
+                Send to parents
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabContainer = document.querySelector("[data-tab-container]");
+    const tabButtons = document.querySelectorAll("[data-tab-button]");
+    const tabPanels = document.querySelectorAll("[data-tab-panel]");
+    const initialTab = tabContainer?.dataset.initialTab || "summary";
+    const setActiveTab = (tab) => {
+      tabButtons.forEach((button) => {
+        const isActive = button.dataset.tabButton === tab;
+        button.classList.toggle("bg-indigo-600", isActive);
+        button.classList.toggle("text-white", isActive);
+        button.classList.toggle("bg-white", !isActive);
+        button.classList.toggle("text-gray-600", !isActive);
+      });
+      tabPanels.forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.tabPanel !== tab);
+      });
+    };
+    if (tabButtons.length && tabPanels.length) {
+      setActiveTab(initialTab);
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => setActiveTab(button.dataset.tabButton));
+      });
+    }
+
+    const checkboxes = document.querySelectorAll(".student-checkbox");
+    const selectedCount = document.getElementById("selected-count");
+    const actionButtons = document.querySelectorAll("#student-actions-form button[type='submit']");
+    const updateSelection = () => {
+      const selected = document.querySelectorAll(".student-checkbox:checked").length;
+      if (selectedCount) {
+        selectedCount.textContent = selected;
+      }
+      actionButtons.forEach((button) => {
+        button.disabled = selected === 0;
+      });
+    };
+    const setAllCheckboxes = (value) => {
+      checkboxes.forEach((input) => {
+        input.checked = value;
+      });
+      updateSelection();
+    };
+    document.getElementById("select-all-btn")?.addEventListener("click", () => setAllCheckboxes(true));
+    document.getElementById("clear-selection-btn")?.addEventListener("click", () => setAllCheckboxes(false));
+    checkboxes.forEach((input) => input.addEventListener("change", updateSelection));
+    updateSelection();
+  });
+</script>
+{% endblock %}

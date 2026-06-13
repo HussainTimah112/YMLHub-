@@ -2,6 +2,7 @@
 {% load static %}
 {% load file_extras %}
 {% load dict_filters %}
+{% load slugify_tags %}
 
 {% block title %}{{lesson.title}}{% endblock %}
 
@@ -13,6 +14,75 @@
     <span id="toast-message"></span>
 </div>
 
+<!-- Course Completion Modal -->
+<div id="course-completion-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" aria-hidden="true"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-gray-100 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+            <div class="bg-gray-100 px-6 py-8 sm:p-8">
+                <div class="text-center">
+                    <!-- Question -->
+                    <h3 class="text-lg font-medium text-gray-800 mb-6">
+                        How would you rate this course?
+                    </h3>
+                    
+                    <!-- Stars with new style -->
+                    <div class="flex items-center justify-center mb-6">
+                        <div class="flex space-x-3" id="rating-stars">
+                            <button type="button" class="star-rating-btn group relative" data-rating="1">
+                                <div class="w-12 h-12 rounded-full border-2 border-gray-300 group-hover:border-yellow-400 transition-all duration-200 flex items-center justify-center bg-white shadow-sm hover:shadow-md">
+                                    <i data-feather="star" class="h-6 w-6 text-gray-300 group-hover:text-yellow-400 transition-colors"></i>
+                                </div>
+                            </button>
+                            <button type="button" class="star-rating-btn group relative" data-rating="2">
+                                <div class="w-12 h-12 rounded-full border-2 border-gray-300 group-hover:border-yellow-400 transition-all duration-200 flex items-center justify-center bg-white shadow-sm hover:shadow-md">
+                                    <i data-feather="star" class="h-6 w-6 text-gray-300 group-hover:text-yellow-400 transition-colors"></i>
+                                </div>
+                            </button>
+                            <button type="button" class="star-rating-btn group relative" data-rating="3">
+                                <div class="w-12 h-12 rounded-full border-2 border-gray-300 group-hover:border-yellow-400 transition-all duration-200 flex items-center justify-center bg-white shadow-sm hover:shadow-md">
+                                    <i data-feather="star" class="h-6 w-6 text-gray-300 group-hover:text-yellow-400 transition-colors"></i>
+                                </div>
+                            </button>
+                            <button type="button" class="star-rating-btn group relative" data-rating="4">
+                                <div class="w-12 h-12 rounded-full border-2 border-gray-300 group-hover:border-yellow-400 transition-all duration-200 flex items-center justify-center bg-white shadow-sm hover:shadow-md">
+                                    <i data-feather="star" class="h-6 w-6 text-gray-300 group-hover:text-yellow-400 transition-colors"></i>
+                                </div>
+                            </button>
+                            <button type="button" class="star-rating-btn group relative" data-rating="5">
+                                <div class="w-12 h-12 rounded-full border-2 border-gray-300 group-hover:border-yellow-400 transition-all duration-200 flex items-center justify-center bg-white shadow-sm hover:shadow-md">
+                                    <i data-feather="star" class="h-6 w-6 text-gray-300 group-hover:text-yellow-400 transition-colors"></i>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="selected-rating" value="0">
+                    
+                    <!-- Optional Comment -->
+                    <div class="mt-6">
+                        <label for="review-comment" class="block text-sm font-medium text-gray-700 mb-2 text-left">
+                            Share your thoughts (optional):
+                        </label>
+                        <textarea id="review-comment" rows="3" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="What did you think of this course?"></textarea>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="mt-6 flex justify-center space-x-3">
+                        <button type="button" id="submit-rating-btn" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                            Submit Rating
+                        </button>
+                        <button type="button" id="skip-rating-btn" class="px-6 py-2 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                            Skip
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <main class="flex-1 overflow-y-auto bg-gray-50">
     <div class="flex flex-col md:flex-row">
         <!-- Lesson Content -->
@@ -22,69 +92,265 @@
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                     <div>
                         <h1 class="text-2xl font-bold text-gray-800">{{lesson.title}}</h1>
-                        <div class="flex items-center mt-2 text-gray-600">
-                            <div class="flex items-center">
-                                <i data-feather="clock" class="h-4 w-4 mr-1"></i>
-                                <span class="text-sm">Duration: {{lesson.get_duration_display}}</span>
-                            </div>
-                        </div>
                     </div>
                     <div class="mt-4 md:mt-0">
-                        {% if lesson_progress.completed %}
-                        <button class="bg-green-500 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out flex items-center" id="mark-complete">
-                            <i data-feather="check" class="h-4 w-4 mr-2"></i>
-                            <span>Completed</span>
-                        </button>
-                        {% else %}
-                        <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out flex items-center" id="mark-complete">
-                            <i data-feather="check" class="h-4 w-4 mr-2"></i>
-                            <span>Mark as Complete</span>
-                        </button>
+                        {% if is_student and lesson_progress %}
+                            {% if lesson_progress.completed %}
+                            <div class="flex flex-col items-end">
+                                <button class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out flex items-center font-semibold shadow-lg border-2 border-green-400" id="mark-complete">
+                                    <i data-feather="check" class="h-5 w-5 mr-2"></i>
+                                    <span>Completed</span>
+                                </button>
+                                <p id="quiz-error-message" class="text-xs text-red-600 mt-1 hidden"></p>
+                            </div>
+                            {% else %}
+                            <div class="flex flex-col items-end">
+                                <button class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out flex items-center font-semibold shadow-lg border-2 border-green-400" id="mark-complete">
+                                    <i data-feather="check" class="h-5 w-5 mr-2"></i>
+                                    <span>Mark as Complete</span>
+                                </button>
+                                <p id="quiz-error-message" class="text-xs text-red-600 mt-1 hidden"></p>
+                            </div>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </div>
             </div>
             
-            <!-- Lesson Content -->
+            <!-- Lesson Content (Simplified) -->
             <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h2 class="text-xl font-semibold text-gray-800 mb-4">Introduction</h2>
-                <p class="text-gray-700 mb-4">
-                    {{lesson.introduction}}
-                </p>
-
-                {% if lesson.video_url %}
                 <!-- Video Section -->
+                {% if lesson.video_url or lesson.video_file %}
                 <div class="mb-6">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Video Lecture</h3>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Video</h3>
                     <div class="video-container rounded-lg overflow-hidden">
-                        <iframe src="{{lesson.video_url}}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        {% if lesson.video_url %}
+                            <iframe src="{{lesson.get_video_embed_url}}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        {% elif lesson.video_file %}
+                            <video controls class="w-full" style="max-height: 500px;">
+                                <source src="{{lesson.video_file.url}}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        {% endif %}
                     </div>
                 </div>
                 {% endif %}
                 
-                <!-- Text Content -->
-                <div class="mb-6 prose">
-                    {{lesson.content|safe}}
+                <!-- Lesson Content (One Paragraph) -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Lesson Content</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        {{lesson.content}}
+                    </p>
                 </div>
 
-                {% if lesson.attachments_url %}
-                <!-- Attached Files -->
+                <!-- Code Snippets (Optional) -->
+                {% if lesson.code_snippets %}
                 <div class="mb-6">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Attached Files</h3>
-                    <div class="space-y-2">
-                        <a href="{{lesson.attachments_url}}" download class="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition duration-200">
-                            <i data-feather="file-text" class="h-5 w-5 text-blue-500 mr-3"></i>
-                            <div>
-                                <p class="text-sm font-medium text-gray-800">{{lesson.attachments.name}}</p>
-                                <p class="text-xs text-gray-500">{{lesson.attachments|extension}}, {{lesson.attachments.size|filesizeformat}}</p>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Code Examples</h3>
+                    
+                    <!-- Code Display -->
+                    <div class="mb-4">
+                        <h4 class="text-md font-medium text-gray-700 mb-2 flex items-center">
+                            <i data-feather="code" class="h-5 w-5 mr-2 text-blue-600"></i>
+                            Code:
+                        </h4>
+                        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto code-snippet-container">
+                            {% if lesson.code_snippets|slice:":4" == "<pre" or lesson.code_snippets|slice:":5" == "&lt;pre" %}
+                                {{lesson.code_snippets|safe}}
+                            {% else %}
+                                <pre><code>{{lesson.code_snippets|escape}}</code></pre>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Functionality/Explanation Display -->
+                    {% if lesson.code_functionality %}
+                    <div class="mt-4">
+                        <h4 class="text-md font-medium text-gray-700 mb-2 flex items-center">
+                            <i data-feather="info" class="h-5 w-5 mr-2 text-green-600"></i>
+                            Functionality:
+                        </h4>
+                        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4">
+                            <div class="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                                {{lesson.code_functionality|linebreaks}}
                             </div>
-                            <i data-feather="download" class="h-5 w-5 text-gray-400 ml-auto"></i>
-                        </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- PDF Download (Optional) -->
+                {% if lesson.pdf_url %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Download PDF</h3>
+                    <a href="{{lesson.pdf_url}}" download class="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition duration-200">
+                        <i data-feather="file-text" class="h-5 w-5 text-red-500 mr-3"></i>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">Lesson PDF</p>
+                            <p class="text-xs text-gray-500">Click to download</p>
+                        </div>
+                        <i data-feather="download" class="h-5 w-5 text-gray-400 ml-auto"></i>
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if enrollment %}
+                <!-- Course Materials Section -->
+                {% if materials %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Course Materials</h3>
+                    <p class="text-sm text-gray-600 mb-4">Download course materials including PDFs and Word documents.</p>
+                    <div class="space-y-2">
+                        {% for material in materials %}
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-md hover:bg-gray-50 transition">
+                            <div class="flex items-center flex-1">
+                                {% if material.is_pdf %}
+                                <i data-feather="file-text" class="h-5 w-5 text-red-500 mr-3"></i>
+                                {% elif material.is_word %}
+                                <i data-feather="file" class="h-5 w-5 text-blue-500 mr-3"></i>
+                                {% else %}
+                                <i data-feather="file" class="h-5 w-5 text-gray-500 mr-3"></i>
+                                {% endif %}
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-800">{{material.title}}</p>
+                                    {% if material.description %}
+                                    <p class="text-xs text-gray-500 mt-1">{{material.description}}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <a href="{{material.file.url}}" download class="ml-4 px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition flex items-center text-sm">
+                                <i data-feather="download" class="h-4 w-4 mr-1"></i>
+                                Download
+                            </a>
+                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 {% endif %}
+                
+                <!-- Course Videos Section -->
+                {% if videos %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Course Videos</h3>
+                    <p class="text-sm text-gray-600 mb-4">Watch course videos to enhance your learning experience.</p>
+                    <div class="space-y-4">
+                        {% for video in videos %}
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-md font-medium text-gray-800 mb-2">{{video.title}}</h4>
+                            {% if video.description %}
+                            <p class="text-sm text-gray-600 mb-3">{{video.description}}</p>
+                            {% endif %}
+                            <div class="video-container rounded-lg overflow-hidden bg-black">
+                                {% if video.video_file %}
+                                <video controls class="w-full" style="max-height: 400px;">
+                                    <source src="{{video.video_file.url}}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                {% elif video.video_url %}
+                                <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+                                    <iframe src="{{video.get_embed_url}}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></iframe>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
             </div>
             
+
+            {% if lesson_code_challenges %}
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-gray-500">Code Challenges</p>
+                        <h2 class="text-2xl font-semibold text-gray-900">Practice ordering</h2>
+                    </div>
+                    <span class="text-sm text-gray-500">Each challenge tracks its own attempts</span>
+                </div>
+                <div class="space-y-4">
+                    {% for item in lesson_code_challenges %}
+                    <div class="rounded-2xl border border-gray-200 p-4 md:p-5 bg-gray-50">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">{{ item.challenge.title }}</h3>
+                                {% if item.challenge.instructions %}
+                                <p class="text-sm text-gray-600 mt-1">{{ item.challenge.instructions|truncatechars:120 }}</p>
+                                {% endif %}
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Points: {{ item.challenge.points }} · Timer: {% if item.challenge.timer_minutes %}{{ item.challenge.timer_minutes }} minutes{% else %}No limit{% endif %}
+                                </p>
+                            </div>
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full {% if item.is_completed %}bg-green-100 text-green-700{% elif item.attempts_exhausted %}bg-orange-100 text-orange-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                                {% if item.is_completed %}Completed{% elif item.attempts_exhausted %}Finish{% else %}In progress{% endif %}
+                            </span>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                            <span>Attempts used: {{ item.attempts_used }}</span>
+                            <span>Remaining: {{ item.attempts_remaining }}</span>
+                            {% if item.last_attempt %}
+                            <span>Last score: {{ item.last_attempt.score }} pts</span>
+                            {% endif %}
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'code-challenge-attempt' item.challenge.id %}?lesson={{ lesson.id }}"
+                               class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm font-semibold shadow-lg hover:opacity-90 transition">
+                                {% if item.is_completed %}Review Challenge{% else %}Take Challenge{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if lesson_tokenized_challenges %}
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-gray-500">Words Challenge</p>
+                        <h2 class="text-2xl font-semibold text-gray-900" data-i18n="student_my_courses.words_challenge_title">Words Challenge</h2>
+                    </div>
+                    <span class="text-sm text-gray-500">Drag words into blanks to complete each challenge</span>
+                </div>
+                <div class="space-y-4">
+                    {% for item in lesson_tokenized_challenges %}
+                    <div class="rounded-2xl border border-gray-200 p-4 md:p-5 bg-gray-50">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">{{ item.challenge.title }}</h3>
+                                {% if item.challenge.code %}
+                                <p class="text-sm text-gray-600 mt-1 line-clamp-3">{{ item.challenge.code|truncatechars:120 }}</p>
+                                {% endif %}
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Points: {{ item.challenge.points }} · Attempts: {{ item.attempts_used }}/{{ item.challenge.max_attempts }}
+                                </p>
+                            </div>
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full {% if item.is_completed %}bg-green-100 text-green-700{% elif item.attempts_exhausted %}bg-orange-100 text-orange-700{% else %}bg-indigo-100 text-indigo-700{% endif %}">
+                                {% if item.is_completed %}Completed{% elif item.attempts_exhausted %}Finish{% else %}In progress{% endif %}
+                            </span>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                            {% if item.last_attempt %}
+                            <span>Last score: {{ item.last_attempt.score }} pts</span>
+                            {% endif %}
+                            <span>Remaining: {{ item.attempts_remaining }}</span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'tokenized-code-challenge-attempt' item.challenge.id %}"
+                               class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold shadow-lg hover:opacity-90 transition">
+                                {% if item.is_completed %}Review{% else %}Start{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
             {% if lesson.assignment %}
             <!-- Assignment Section -->
@@ -130,7 +396,7 @@
             {% endif %}
 
             {% if lesson.quizzes.all %}
-            <!-- Quiz Section -->
+            <!-- Quiz Section (Old Quizzes) -->
             <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
                 <h2 class="text-xl font-semibold text-gray-800 mb-4">{{lesson.title}} - Quizzes</h2>
                 <p class="text-gray-700 mb-4">
@@ -179,6 +445,159 @@
             </div>
             {% endif %}
 
+
+            {% if lesson_quizzes %}
+            <!-- Lesson Quiz Section (Multiple Choice Quizzes) -->
+            {% for quiz in lesson_quizzes %}
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6" id="lesson-quiz-{{quiz.id}}">
+                <div class="flex items-center mb-4">
+                  <i data-feather="check-circle" class="w-6 h-6 text-green-600 mr-2"></i>
+                  <h2 class="text-xl font-semibold text-gray-800">Quiz - {{quiz.title}}</h2>
+                </div>
+                {% if quiz.description %}
+                <p class="text-gray-700 mb-4">{{quiz.description}}</p>
+                {% endif %}
+                {% if quiz.time_limit_minutes %}
+                <p class="text-sm text-gray-500 mb-4">Time Limit: {{quiz.time_limit_minutes}} minutes</p>
+                {% endif %}
+                
+                <!-- Timer Display (hidden initially) -->
+                <div id="quiz-timer-{{quiz.id}}" class="mb-4 hidden">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-gray-700">Time Remaining:</span>
+                            <span id="timer-display-{{quiz.id}}" class="text-lg font-bold text-blue-600"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Start Quiz Button (shown initially if not completed) -->
+                {% with quiz_responses=lesson_quiz_responses|dictkey:quiz.id %}
+                {% if not quiz_responses %}
+                <div id="quiz-start-container-{{quiz.id}}" class="mb-4">
+                    <hr class="border-gray-300 mb-4">
+                    <button type="button" 
+                            id="start-quiz-btn-{{quiz.id}}" 
+                            class="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out font-semibold w-full shadow-lg border-2 border-purple-500 flex items-center justify-center gap-2">
+                        <i data-feather="play-circle" class="h-5 w-5"></i>
+                        <span>Start the Quiz</span>
+                    </button>
+                </div>
+                {% endif %}
+                {% endwith %}
+                
+                <form id="lesson-quiz-form-{{quiz.id}}" class="lesson-quiz-form {% with quiz_responses=lesson_quiz_responses|dictkey:quiz.id %}{% if not quiz_responses %}hidden{% endif %}{% endwith %}">
+                    <input type="hidden" name="quiz_id" value="{{quiz.id}}">
+                    <input type="hidden" id="quiz-start-time-{{quiz.id}}" name="quiz_start_time" value="">
+                    <input type="hidden" id="quiz-timer-limit-{{quiz.id}}" value="{{quiz.time_limit_minutes}}">
+                    
+                    {% for question in quiz.questions.all %}
+                    <div class="mb-6 p-4 border border-gray-200 rounded-lg question-container" data-question-id="{{question.id}}">
+                        <div class="mb-3">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">
+                                Question {{forloop.counter}} ({{question.points}} point{{question.points|pluralize}})
+                            </h3>
+                            <p class="text-gray-700">{{question.question_text}}</p>
+                        </div>
+                        
+                        {% with quiz_responses=lesson_quiz_responses|dictkey:quiz.id %}
+                        {% if quiz_responses %}
+                            {% with response=quiz_responses|dictkey:question.id %}
+                            {% if question.question_type == 'multiple_choice' %}
+                                <div class="space-y-2">
+                                    {% for option in question.options.all %}
+                                    <label class="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-50 transition question-option {% if response %}opacity-75{% endif %}">
+                                        <input type="radio" 
+                                               name="question_{{question.id}}" 
+                                               value="{{option.option_letter}}" 
+                                               class="mr-3"
+                                               {% if response and response.answer == option.option_letter %}checked{% endif %}
+                                               {% if response %}disabled{% endif %}
+                                               {% if not response %}required{% endif %}>
+                                        <span class="font-medium text-gray-700 mr-2">{{option.option_letter}}.</span>
+                                        <span class="text-gray-700">{{option.option_text}}</span>
+                                        {% if response and response.answer == option.option_letter %}
+                                            {% if response.is_correct %}
+                                            <span class="ml-auto text-green-600 font-semibold">✓ Correct</span>
+                                            {% else %}
+                                            <span class="ml-auto text-red-600 font-semibold">✗ Incorrect</span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            {% elif question.question_type == 'fill_in_blank' %}
+                                <div class="mt-3">
+                                    <input type="text" 
+                                           id="answer-{{question.id}}" 
+                                           name="question_{{question.id}}"
+                                           class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 {% if response %}opacity-75{% endif %}"
+                                           placeholder="Enter your answer"
+                                           {% if response %}value="{{response.answer}}" disabled{% endif %}
+                                           {% if not response %}required{% endif %}>
+                                    {% if response %}
+                                        <p class="mt-2 text-sm {% if response.is_correct %}text-green-600{% else %}text-red-600{% endif %}">
+                                            Your answer: "{{response.answer}}" - 
+                                            {% if response.is_correct %}Correct ({{response.points_earned}} points){% else %}Incorrect{% endif %}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            {% if question.question_type == 'multiple_choice' %}
+                                <div class="space-y-2">
+                                    {% for option in question.options.all %}
+                                    <label class="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-50 transition question-option">
+                                        <input type="radio" 
+                                               name="question_{{question.id}}" 
+                                               value="{{option.option_letter}}" 
+                                               class="mr-3"
+                                               required>
+                                        <span class="font-medium text-gray-700 mr-2">{{option.option_letter}}.</span>
+                                        <span class="text-gray-700">{{option.option_text}}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            {% elif question.question_type == 'fill_in_blank' %}
+                                <div class="mt-3">
+                                    <input type="text" 
+                                           id="answer-{{question.id}}" 
+                                           name="question_{{question.id}}"
+                                           class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                           placeholder="Enter your answer"
+                                           required>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                    {% endfor %}
+                    
+                    {% with quiz_responses=lesson_quiz_responses|dictkey:quiz.id %}
+                    {% if quiz_responses %}
+                    <button type="button" 
+                            id="submit-lesson-quiz-{{quiz.id}}" 
+                            class="bg-gray-400 text-gray-900 px-6 py-3 rounded-lg cursor-not-allowed font-semibold shadow-md border-2 border-gray-300"
+                            disabled>
+                        <i data-feather="check-circle" class="h-5 w-5 inline mr-2"></i>
+                        Quiz Already Completed
+                    </button>
+                    {% else %}
+                    <button type="submit" 
+                            id="submit-lesson-quiz-{{quiz.id}}" 
+                            class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out font-semibold shadow-lg border-2 border-green-400 flex items-center justify-center gap-2 w-full">
+                        <i data-feather="send" class="h-5 w-5"></i>
+                        <span>Submit Quiz</span>
+                    </button>
+                    {% endif %}
+                    {% endwith %}
+                </form>
+                <div id="lesson-quiz-result-{{quiz.id}}" class="mt-4"></div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
             <!-- Navigation Buttons -->
             <div class="flex justify-between mt-6">
                 {% if previous_lesson %}
@@ -199,27 +618,27 @@
         <!-- Sidebar - Course Outline -->
         <div class="hidden md:block w-80 bg-white border-l border-gray-200 p-4 overflow-y-auto">
              <!-- Course Title and Back Button -->
-            <div class="flex items-center flex-1">
+            <div class="flex items-center flex-1 mb-4">
                 <!-- Back to Course Button -->
-                <a href="{% url 'course' course_title lesson.course.id %}" class="mr-4 flex items-center text-blue-600 hover:text-blue-800 transition duration-200">
-                    <i data-feather="arrow-left" class="h-5 w-5 mr-1"></i>
-                    <span class="hidden sm:inline">Back to Course</span>
+                <a href="{% url 'course' course_title lesson.course.id %}" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg transition duration-200 font-semibold shadow-md hover:shadow-lg border-2 border-blue-500">
+                    <i data-feather="arrow-left" class="h-4 w-4"></i>
+                    <span>Back to Course</span>
                 </a>
             </div>
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Course Outline</h3>
-            <ul class="space-y-1">
+            <ul class="space-y-2">
                 {% for course_lesson in course_lessons %}
                 <li>
-                    <a href="{% url 'lesson' course_title course_lesson.id %}" class="flex items-center p-2 rounded-md text-gray-600 hover:bg-blue-50 hover:text-blue-600">
+                    <a href="{% url 'lesson' course_title course_lesson.id %}" class="flex items-center p-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors border border-gray-200 dark:border-gray-700 {% if course_lesson.id == lesson.id %}bg-blue-100 dark:bg-gray-800 border-blue-400{% endif %}">
+                        <div class="h-8 w-8 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm font-bold mr-3 shadow-md flex-shrink-0">
+                            {{forloop.counter}}
+                        </div>
                         {% if course_lesson.is_completed %}
-                        <div class="h-5 w-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-3">
+                        <div class="h-5 w-5 rounded-full bg-green-500 text-white flex items-center justify-center mr-2 flex-shrink-0">
                             <i data-feather="check" class="h-3 w-3"></i>
                         </div>
                         {% endif %}
-                        <div class="h-5 w-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs mr-3">
-                            {{forloop.counter}}
-                        </div>
-                        <span>{{course_lesson.title}}</span>
+                        <span class="font-medium {% if course_lesson.id == lesson.id %}text-blue-700 dark:text-blue-400 font-semibold{% endif %}">{{course_lesson.title}}</span>
                     </a>
                 </li>
                 {% endfor %}
@@ -227,6 +646,18 @@
         </div>
     </div>
 </main>
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Ensure Feather icons are white on colored buttons */
+    .bg-gradient-to-r i[data-feather],
+    button.bg-gradient-to-r i[data-feather],
+    a.bg-gradient-to-r i[data-feather] {
+        color: white !important;
+        stroke: white !important;
+    }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -324,37 +755,8 @@
             }
         });
         
-        // Language Selection
-        const langOptions = document.querySelectorAll('.lang-option');
-        const currentLang = document.getElementById('current-lang');
-        const htmlElement = document.documentElement;
-        
-        langOptions.forEach(option => {
-            option.addEventListener('click', function(e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                i18next.changeLanguage(lang, function() {
-                    updateContent();
-                    langDropdown.classList.add('hidden');
-                    
-                    // Update direction based on language
-                    if (lang === 'ar') {
-                        htmlElement.setAttribute('dir', 'rtl');
-                        document.body.classList.add('rtl');
-                        document.body.classList.remove('ltr');
-                    } else {
-                        htmlElement.setAttribute('dir', 'ltr');
-                        document.body.classList.add('ltr');
-                        document.body.classList.remove('rtl');
-                    }
-                    fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
-                });
-            });
-        });
+        // Language selection is handled by base template
+        // The base template's language selection script will handle this
         
         // Update content with translations
         function updateContent() {
@@ -366,23 +768,80 @@
         }
         
         const markComplete = document.getElementById('mark-complete')
-        markComplete.addEventListener('click',async function(e) {
-            markComplete.disabled = true
+        const quizErrorMessage = document.getElementById('quiz-error-message')
+        let isCompleted = {% if lesson_progress %}{{lesson_progress.completed|yesno:"true,false"}}{% else %}false{% endif %}
+        
+        if (markComplete && {% if is_student %}true{% else %}false{% endif %}) {
+            markComplete.addEventListener('click',async function(e) {
+                // Hide any previous error messages
+                if (quizErrorMessage) {
+                    quizErrorMessage.classList.add('hidden')
+                }
+                
+                markComplete.disabled = true
 
-            const response = await fetch(`/courses/api/mark-lesson-as-complete/{{lesson.id}}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'), // Required for session-based POST
-                },
-                credentials: 'include'  // Include cookies/session
+                // Determine if we're toggling (uncompleting) or completing
+                const toggle = isCompleted
+                
+                const response = await fetch(`/courses/api/mark-lesson-as-complete/{{lesson.id}}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'), // Required for session-based POST
+                    },
+                    credentials: 'include',  // Include cookies/session
+                    body: JSON.stringify({ toggle: toggle })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json()
+                    
+                    if (toggle) {
+                        // Uncompleting - change back to green "Mark as Complete"
+                        markComplete.className = 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out flex items-center font-semibold shadow-lg border-2 border-green-400'
+                        markComplete.innerHTML = `<i data-feather="check" class="h-5 w-5 mr-2"></i><span>Mark as Complete</span>`
+                        feather.replace()
+                        showToast('Lesson marked as incomplete')
+                        isCompleted = false
+                    } else {
+                        // Completing - change to green "Completed"
+                        markComplete.className = 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-3 rounded-lg transition duration-300 ease-in-out flex items-center font-semibold shadow-lg border-2 border-green-400'
+                        markComplete.innerHTML = `<i data-feather="check" class="h-5 w-5 mr-2"></i><span>Completed</span>`
+                        feather.replace()
+                        showToast('Lesson marked as complete!')
+                        isCompleted = true
+                        
+                        // Check if course is completed
+                        if (data.course_completed) {
+                            // Show completion modal
+                            setTimeout(() => {
+                                showCourseCompletionModal(data.course_id, data.course_title)
+                            }, 500)
+                            return // Don't reload if showing modal
+                        }
+                    }
+                    
+                    // Reload page to update progress and show quiz if available
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    // Handle error response
+                    const data = await response.json()
+                    if (data.error && data.quiz_incomplete) {
+                        // Show error message below button
+                        if (quizErrorMessage) {
+                            quizErrorMessage.textContent = data.error
+                            quizErrorMessage.classList.remove('hidden')
+                        }
+                        showToast(data.error, 'error')
+                    } else {
+                        showToast(data.detail || data.error || 'Failed to update lesson status', 'error')
+                    }
+                    markComplete.disabled = false
+                }
             });
-            
-            markComplete.classList.replace('bg-blue-500','bg-green-500')
-            markComplete.classList.remove('hover:bg-blue-600')
-            markComplete.innerHTML = `<i data-feather="check" class="h-4 w-4 mr-2"></i><span>Completed</span>`
-            showToast('Lesson marked as complete!')
-        });
+        }
 
         // File input display
         const fileInput = document.getElementById('assignment-submission');
@@ -477,18 +936,455 @@
             element.querySelector('.h-3').classList.remove('hidden');
         };
         
+        // Lesson Quiz Form Submission
+        document.querySelectorAll('.lesson-quiz-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const quizId = form.querySelector('input[name="quiz_id"]').value;
+                const submitBtn = document.getElementById('submit-lesson-quiz-' + quizId);
+                const resultDiv = document.getElementById('lesson-quiz-result-' + quizId);
+                const questions = form.querySelectorAll('.question-container');
+                
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i data-feather="loader" class="w-5 h-5 inline mr-2 animate-spin"></i> Submitting...';
+                feather.replace();
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+                
+                let allAnswered = true;
+                const answers = [];
+                
+                questions.forEach(questionEl => {
+                    const questionId = questionEl.dataset.questionId;
+                    const questionType = questionEl.querySelector('.question-option') ? 'multiple_choice' : 'fill_in_blank';
+                    
+                    let answer = '';
+                    
+                    if (questionType === 'multiple_choice') {
+                        const selectedOption = questionEl.querySelector('input[type="radio"]:checked');
+                        if (selectedOption) {
+                            answer = selectedOption.value;
+                        } else {
+                            allAnswered = false;
+                        }
+                    } else {
+                        const answerInput = document.getElementById('answer-' + questionId);
+                        if (answerInput && answerInput.value.trim()) {
+                            answer = answerInput.value.trim();
+                        } else {
+                            allAnswered = false;
+                        }
+                    }
+                    
+                    if (answer) {
+                        answers.push({
+                            question_id: questionId,
+                            answer: answer
+                        });
+                    }
+                });
+                
+                if (!allAnswered) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i data-feather="send" class="h-5 w-5"></i><span>Submit Quiz</span>';
+                    feather.replace();
+                    resultDiv.innerHTML = '<p class="text-red-600">Please answer all questions before submitting.</p>';
+                    return;
+                }
+                
+                // Submit each answer
+                let submittedCount = 0;
+                let correctCount = 0;
+                let totalPoints = 0;
+                
+                for (const answerData of answers) {
+                    try {
+                        const response = await fetch('/courses/api/lesson-quiz/answer/submit/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken'),
+                            },
+                            body: JSON.stringify({
+                                quiz_id: quizId,
+                                question_id: answerData.question_id,
+                                answer: answerData.answer
+                            }),
+                            credentials: 'include'
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (response.ok && data.success) {
+                            submittedCount++;
+                            if (data.is_correct) {
+                                correctCount++;
+                                totalPoints += data.points_earned;
+                            }
+                        } else {
+                            console.error('Error submitting answer:', data.error || 'Unknown error', response.status);
+                            // If it's a "already answered" error, count it as submitted
+                            if (data.error && data.error.includes('already answered')) {
+                                submittedCount++;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error submitting answer:', error);
+                    }
+                }
+                
+                // Show results
+                if (submittedCount === answers.length) {
+                    resultDiv.innerHTML = `
+                        <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <h3 class="text-lg font-semibold text-green-800 mb-2">Quiz Submitted!</h3>
+                            <p class="text-green-700">You got ${correctCount} out of ${answers.length} questions correct.</p>
+                            <p class="text-green-700">Total points earned: ${totalPoints}</p>
+                        </div>
+                    `;
+                    
+                    // Disable form and reload page to show answers
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i data-feather="send" class="h-5 w-5"></i><span>Submit Quiz</span>';
+                    feather.replace();
+                    resultDiv.innerHTML = '<p class="text-red-600">Error submitting quiz. Please try again.</p>';
+                }
+            });
+        });
+        
+        // Quiz Timer and Start Functionality
+        const quizTimers = {};
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function startQuizTimer(quizId, timeLimitMinutes) {
+            const timerDisplay = document.getElementById('timer-display-' + quizId);
+            const timerContainer = document.getElementById('quiz-timer-' + quizId);
+            const quizForm = document.getElementById('lesson-quiz-form-' + quizId);
+            const submitBtn = document.getElementById('submit-lesson-quiz-' + quizId);
+            
+            if (!timerDisplay || !timerContainer || !quizForm) return;
+            
+            let timeRemaining = timeLimitMinutes * 60; // Convert to seconds
+            timerContainer.classList.remove('hidden');
+            
+            // Store start time
+            const startTime = new Date().getTime();
+            document.getElementById('quiz-start-time-' + quizId).value = startTime;
+            
+            // Update timer display
+            timerDisplay.textContent = formatTime(timeRemaining);
+            
+            // Clear any existing timer
+            if (quizTimers[quizId]) {
+                clearInterval(quizTimers[quizId]);
+            }
+            
+            // Start countdown
+            quizTimers[quizId] = setInterval(() => {
+                timeRemaining--;
+                timerDisplay.textContent = formatTime(timeRemaining);
+                
+                // Change color when time is running out
+                if (timeRemaining <= 60) {
+                    timerDisplay.classList.remove('text-blue-600');
+                    timerDisplay.classList.add('text-red-600');
+                }
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(quizTimers[quizId]);
+                    delete quizTimers[quizId];
+                    
+                    // Auto-submit the quiz
+                    if (submitBtn && !submitBtn.disabled) {
+                        submitBtn.click();
+                    } else {
+                        // If submit button is disabled, just hide the form
+                        quizForm.classList.add('hidden');
+                        timerContainer.classList.add('hidden');
+                        alert('Time is up! The quiz has been closed.');
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Start Quiz Button Handlers
+        document.querySelectorAll('[id^="start-quiz-btn-"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const quizId = this.id.replace('start-quiz-btn-', '');
+                const startContainer = document.getElementById('quiz-start-container-' + quizId);
+                const quizForm = document.getElementById('lesson-quiz-form-' + quizId);
+                const timeLimitInput = document.getElementById('quiz-timer-limit-' + quizId);
+                
+                if (startContainer) startContainer.classList.add('hidden');
+                if (quizForm) quizForm.classList.remove('hidden');
+                
+                if (timeLimitInput) {
+                    const timeLimit = parseInt(timeLimitInput.value) || 30;
+                    startQuizTimer(quizId, timeLimit);
+                }
+            });
+        });
+        
+        
+        // Clear timers when page is unloaded
+        window.addEventListener('beforeunload', function() {
+            Object.keys(quizTimers).forEach(quizId => {
+                clearInterval(quizTimers[quizId]);
+            });
+        });
+        
         // Toast notification function
-        window.showToast = function(message) {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
+        window.showToast = function(message, type = 'success') {
+            const toast = document.getElementById('toast')
+            const toastMessage = document.getElementById('toast-message')
+            if (toast && toastMessage) {
+                toastMessage.textContent = message
+                if (type === 'error') {
+                    toast.classList.remove('bg-green-500')
+                    toast.classList.add('bg-red-500')
+                } else {
+                    toast.classList.remove('bg-red-500')
+                    toast.classList.add('bg-green-500')
+                }
+                toast.classList.remove('hidden')
+                setTimeout(() => {
+                    toast.classList.add('hidden')
+                }, 3000)
+            }
+        }
+        
+        // Course completion modal functions
+        let selectedRating = 0
+        let currentCourseId = null
+        
+        function setupStarRating() {
+            const ratingContainer = document.getElementById('rating-stars')
+            if (!ratingContainer) return
             
-            toastMessage.textContent = message;
-            toast.classList.add('show');
+            // Get all star buttons
+            const starButtons = ratingContainer.querySelectorAll('.star-rating-btn')
+            const newButtons = []
             
-            setTimeout(function() {
-                toast.classList.remove('show');
-            }, 3000);
-        };
+            starButtons.forEach((btn, btnIndex) => {
+                // Remove any existing listeners by replacing the button
+                const newBtn = btn.cloneNode(true)
+                newButtons.push(newBtn)
+                btn.parentNode.replaceChild(newBtn, btn)
+            })
+            
+            // Re-initialize feather icons after cloning
+            feather.replace()
+            
+            // Add event listeners to the new buttons
+            newButtons.forEach((newBtn, btnIndex) => {
+                // Add click event
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    const rating = parseInt(this.getAttribute('data-rating'))
+                    selectedRating = rating
+                    const ratingInput = document.getElementById('selected-rating')
+                    if (ratingInput) {
+                        ratingInput.value = rating
+                    }
+                    
+                    // Update all star displays - use exact same logic as edit review modal
+                    const allStarButtons = ratingContainer.querySelectorAll('.star-rating-btn')
+                    allStarButtons.forEach((starBtn, index) => {
+                        const icon = starBtn.querySelector('i[data-feather="star"]')
+                        if (icon) {
+                            // Use exact same logic as edit review modal - don't clear all classes first
+                            if (index < rating) {
+                                icon.classList.remove('text-gray-300')
+                                icon.classList.add('fill-current', 'text-yellow-400')
+                            } else {
+                                icon.classList.remove('fill-current', 'text-yellow-400')
+                                icon.classList.add('text-gray-300')
+                            }
+                        }
+                    })
+                    feather.replace()
+                })
+                
+                // Add hover effects with new circular style
+                newBtn.addEventListener('mouseenter', function() {
+                    const hoverRating = parseInt(this.getAttribute('data-rating'))
+                    const allStarButtons = ratingContainer.querySelectorAll('.star-rating-btn')
+                    allStarButtons.forEach((starBtn, index) => {
+                        const starDiv = starBtn.querySelector('div')
+                        const icon = starBtn.querySelector('i[data-feather="star"]')
+                        if (starDiv && icon) {
+                            if (index < hoverRating) {
+                                // Hover preview - lighter yellow
+                                starDiv.classList.remove('border-gray-300')
+                                starDiv.classList.add('border-yellow-300', 'bg-yellow-50')
+                                icon.classList.remove('text-gray-300')
+                                icon.classList.add('text-yellow-400')
+                                if (index < selectedRating) {
+                                    icon.classList.add('fill-current')
+                                    starDiv.classList.add('bg-yellow-50', 'border-yellow-400')
+                                }
+                            } else {
+                                if (index >= selectedRating) {
+                                    starDiv.classList.remove('border-yellow-300', 'border-yellow-400', 'bg-yellow-50')
+                                    starDiv.classList.add('border-gray-300', 'bg-white')
+                                    icon.classList.remove('fill-current', 'text-yellow-400')
+                                    icon.classList.add('text-gray-300')
+                                }
+                            }
+                        }
+                    })
+                    feather.replace()
+                })
+                
+                newBtn.addEventListener('mouseleave', function() {
+                    const allStarButtons = ratingContainer.querySelectorAll('.star-rating-btn')
+                    allStarButtons.forEach((starBtn, index) => {
+                        const starDiv = starBtn.querySelector('div')
+                        const icon = starBtn.querySelector('i[data-feather="star"]')
+                        if (starDiv && icon) {
+                            // Restore based on selected rating
+                            if (index < selectedRating) {
+                                starDiv.classList.remove('border-gray-300', 'bg-white')
+                                starDiv.classList.add('border-yellow-400', 'bg-yellow-50', 'shadow-md')
+                                icon.classList.remove('text-gray-300')
+                                icon.classList.add('fill-current', 'text-yellow-500')
+                            } else {
+                                starDiv.classList.remove('border-yellow-400', 'bg-yellow-50', 'shadow-md', 'border-yellow-300')
+                                starDiv.classList.add('border-gray-300', 'bg-white')
+                                icon.classList.remove('fill-current', 'text-yellow-500', 'text-yellow-400')
+                                icon.classList.add('text-gray-300')
+                            }
+                        }
+                    })
+                    feather.replace()
+                })
+            })
+        }
+        
+        function showCourseCompletionModal(courseId, courseTitle) {
+            currentCourseId = courseId
+            selectedRating = 0
+            const modal = document.getElementById('course-completion-modal')
+            const courseTitleEl = document.getElementById('completed-course-title')
+            const ratingInput = document.getElementById('selected-rating')
+            
+            if (modal && courseTitleEl) {
+                courseTitleEl.textContent = courseTitle
+                if (ratingInput) {
+                    ratingInput.value = '0'
+                }
+                modal.classList.remove('hidden')
+                
+                // Reset stars with new circular style
+                const starButtons = modal.querySelectorAll('.star-rating-btn')
+                starButtons.forEach(btn => {
+                    const starDiv = btn.querySelector('div')
+                    const icon = btn.querySelector('i[data-feather="star"]')
+                    if (starDiv && icon) {
+                        starDiv.classList.remove('border-yellow-400', 'bg-yellow-50', 'shadow-md')
+                        starDiv.classList.add('border-gray-300', 'bg-white')
+                        icon.classList.remove('fill-current', 'text-yellow-500', 'text-yellow-400')
+                        icon.classList.add('text-gray-300')
+                    }
+                })
+                
+                // Initialize feather icons first
+                feather.replace()
+                
+                // Re-apply gray color after feather.replace() since it might reset classes
+                setTimeout(() => {
+                    const allStarButtons = modal.querySelectorAll('.star-rating-btn')
+                    allStarButtons.forEach(btn => {
+                        const icon = btn.querySelector('i[data-feather="star"]')
+                        if (icon) {
+                            icon.classList.add('text-gray-300')
+                        }
+                    })
+                }, 10)
+                
+                // Setup star rating interaction after modal is shown and icons are initialized
+                setTimeout(() => {
+                    setupStarRating()
+                }, 200)
+            }
+        }
+        
+        // Submit rating
+        const submitRatingBtn = document.getElementById('submit-rating-btn')
+        if (submitRatingBtn) {
+            submitRatingBtn.addEventListener('click', async function() {
+                if (selectedRating === 0) {
+                    showToast('Please select a rating', 'error')
+                    return
+                }
+                
+                const comment = document.getElementById('review-comment').value
+                const submitBtn = this
+                submitBtn.disabled = true
+                submitBtn.textContent = 'Submitting...'
+                
+                try {
+                    const response = await fetch('/courses/api/review/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            course_id: currentCourseId,
+                            rating: selectedRating,
+                            comment: comment || ''
+                        })
+                    })
+                    
+                    if (response.ok) {
+                        const data = await response.json()
+                        showToast(data.message || 'Thank you for your rating!', 'success')
+                        document.getElementById('course-completion-modal').classList.add('hidden')
+                        // Redirect to course page with Reviews tab active
+                        setTimeout(() => {
+                            const courseSlug = '{{lesson.course.title|slugify_filter}}'
+                            const courseId = {{lesson.course.id}}
+                            window.location.href = `/courses/${courseSlug}/~/${courseId}?tab=reviews`
+                        }, 1000)
+                    } else {
+                        const errorData = await response.json()
+                        showToast(errorData.error || 'Failed to submit rating. Please try again.', 'error')
+                        submitBtn.disabled = false
+                        submitBtn.textContent = 'Submit Rating'
+                    }
+                } catch (error) {
+                    console.error('Error submitting rating:', error)
+                    showToast('An error occurred. Please try again.', 'error')
+                    submitBtn.disabled = false
+                    submitBtn.textContent = 'Submit Rating'
+                }
+            })
+        }
+        
+        // Skip rating
+        const skipRatingBtn = document.getElementById('skip-rating-btn')
+        if (skipRatingBtn) {
+            skipRatingBtn.addEventListener('click', function() {
+                document.getElementById('course-completion-modal').classList.add('hidden')
+                setTimeout(() => {
+                    location.reload()
+                }, 500)
+            })
+        }
     });
 </script>
 {% endblock %}

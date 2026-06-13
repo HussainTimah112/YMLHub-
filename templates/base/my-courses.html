@@ -1,0 +1,230 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load slugify_tags %}
+
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900" data-i18n="student_my_courses.title">My Courses</h1>
+      <p class="mt-2 text-sm text-gray-600" data-i18n="student_my_courses.subtitle">View all courses you are enrolled in</p>
+    </div>
+
+    <div class="mb-6 flex gap-3 border-b border-gray-200 dark:border-gray-700">
+      <a href="?tab=courses" class="px-4 py-2 text-sm font-semibold transition rounded-t-lg {% if active_tab == 'courses' %}bg-white dark:bg-gray-900 text-blue-600 border-b-2 border-blue-600{% else %}bg-transparent text-gray-600 dark:text-gray-400 hover:text-blue-600{% endif %}">
+        <span data-i18n="student_my_courses.tab_courses">Courses</span>
+      </a>
+      <a href="?tab=code_challenges" class="px-4 py-2 text-sm font-semibold transition rounded-t-lg {% if active_tab == 'code_challenges' %}bg-white dark:bg-gray-900 text-blue-600 border-b-2 border-blue-600{% else %}bg-transparent text-gray-600 dark:text-gray-400 hover:text-blue-600{% endif %}">
+        <span data-i18n="student_my_courses.tab_code_challenges">Code Challenges</span>
+      </a>
+    </div>
+
+    {% if active_tab == 'courses' %}
+      {% if enrollments %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for enrollment in enrollments %}
+        <div class="bg-white rounded-lg shadow-md border-2 border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
+          <div class="relative h-48 bg-gray-100 flex items-center justify-center overflow-hidden border-b-2 border-gray-200 dark:border-gray-700">
+            <a href="{% url 'course' enrollment.course.title|slugify_filter enrollment.course.id %}" class="w-full h-full flex items-center justify-center cursor-pointer">
+              <img src="{{ enrollment.course.thumbnail_url }}" alt="{{ enrollment.course.title }}" class="w-full h-full object-contain">
+            </a>
+            <div class="absolute top-0 right-0 m-2">
+              {% if enrollment.completed %}
+              <span class="px-3 py-1 bg-green-500 text-white text-xs font-bold rounded-full" data-i18n="student_my_courses.status_completed">Completed</span>
+              {% else %}
+              <span class="px-3 py-1 bg-blue-500 text-white text-xs font-bold rounded-full" data-i18n="student_my_courses.status_enrolled">Enrolled</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="p-5">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ enrollment.course.title }}</h3>
+            <div class="flex items-center text-sm text-gray-600 mb-3">
+              <i data-feather="user" class="h-4 w-4 mr-1"></i>
+              <a href="{% url 'instructor-profile' enrollment.course.instructor.id %}" class="hover:text-blue-600">
+                @{{ enrollment.course.instructor.username }}
+              </a>
+            </div>
+            {% if enrollment.course.description %}
+            <p class="text-sm text-gray-600 mb-4 line-clamp-2">{{ enrollment.course.description|truncatewords:20 }}</p>
+            {% endif %}
+            <div class="mb-4">
+              <div class="flex items-center justify-between text-xs text-gray-600 mb-1">
+                <span>Progress</span>
+                <span>{{ enrollment.progress|floatformat:0 }}%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-blue-600 h-2 rounded-full transition-all" style="width: {{ enrollment.progress }}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-gray-500 mb-4">
+              <span class="flex items-center">
+                <i data-feather="calendar" class="h-3 w-3 mr-1"></i>
+                Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}
+              </span>
+              {% if enrollment.course.level %}
+              <span class="px-2 py-1 bg-gray-100 rounded">{{ enrollment.course.get_level_display }}</span>
+              {% endif %}
+            </div>
+            {% if request.user.role != 'parent' %}
+            <a href="{% url 'course' enrollment.course.title|slugify_filter enrollment.course.id %}" 
+               class="block w-full text-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg transition font-semibold shadow-md hover:shadow-lg border-2 border-blue-500">
+              {% if enrollment.completed %}
+                <span data-i18n="student_my_courses.review_course">Review Course</span>
+              {% else %}
+                <i data-feather="play-circle" class="h-4 w-4 inline mr-1"></i>
+                <span data-i18n="student_my_courses.continue_learning">Continue Learning</span>
+              {% endif %}
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+        <i data-feather="book-open" class="h-16 w-16 text-gray-400 mx-auto mb-4"></i>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2" data-i18n="student_my_courses.no_courses_title">No Enrolled Courses</h3>
+      <p class="text-gray-600 mb-6" data-i18n="student_my_courses.no_courses_description">You haven't enrolled in any courses yet. Start exploring available courses!</p>
+        <a href="{% url 'courses' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" data-i18n="student_my_courses.browse_courses">
+          <i data-feather="search" class="h-5 w-5 mr-2"></i>
+          Browse Courses
+        </a>
+      </div>
+      {% endif %}
+    {% elif active_tab == 'code_challenges' %}
+      {% if code_challenges_by_course %}
+      <div class="space-y-6">
+        {% for group in code_challenges_by_course %}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ group.course.title }}</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                <span data-i18n="student_my_courses.instructor_label">Instructor:</span> {{ group.course.instructor.username }}
+              </p>
+            </div>
+            <span class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ group.course.get_level_display }}</span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            {% for item in group.challenges %}
+            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ item.challenge.title }}</h4>
+                {% if item.is_completed %}
+                <span class="text-xs font-semibold text-green-600" data-i18n="student_my_courses.challenge_completed">Completed</span>
+                {% else %}
+                <span class="text-xs font-semibold text-blue-600" data-i18n="student_my_courses.challenge_in_progress">In Progress</span>
+                {% endif %}
+              </div>
+              <p class="text-xs text-gray-500 mb-2">
+                {{ item.challenge.points }} pts · Attempts: {{ item.attempts_used }}/{{ item.challenge.max_attempts }}
+              </p>
+              {% if item.challenge.instructions %}
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">{{ item.challenge.instructions|truncatechars:120 }}</p>
+              {% endif %}
+              <div class="flex flex-wrap gap-2 mb-3">
+                {% for phrase in item.challenge.phrases.all %}
+                <span class="px-2 py-1 text-xs font-semibold rounded-full" style="background-color: {{ phrase.color }};">
+                  {{ phrase.text|truncatechars:25 }}
+                </span>
+                {% endfor %}
+              </div>
+              <div class="flex items-center gap-3 text-xs text-gray-500">
+                <a href="{% url 'code-challenge-attempt' item.challenge.id %}"
+                   class="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                  {% if item.is_completed %}Review Attempt{% else %}Take Challenge{% endif %}
+                </a>
+                <span>Remaining: {{ item.attempts_remaining }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+        <i data-feather="sparkles" class="h-12 w-12 text-gray-400 mx-auto mb-3"></i>
+        <p class="text-gray-600" data-i18n="student_my_courses.no_code_challenges">No code challenges available right now. Keep learning and check back soon.</p>
+      </div>
+      {% endif %}
+      {% if tokenized_challenges_by_course %}
+        <div class="mt-10">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100" data-i18n="student_my_courses.words_challenge_title">Words Challenge</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400" data-i18n="student_my_courses.words_challenge_description">Drag-and-drop word blanks built by your instructor.</p>
+          </div>
+        </div>
+        <div class="space-y-6">
+          {% for group in tokenized_challenges_by_course %}
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ group.course.title }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Instructor: {{ group.course.instructor.username }}</p>
+              </div>
+              <span class="text-xs uppercase tracking-wide text-indigo-600 dark:text-indigo-300" data-i18n="student_my_courses.words_tab_badge">Words Challenge</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              {% for item in group.challenges %}
+              <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ item.challenge.title }}</h4>
+                  {% if item.is_completed %}
+                  <span class="text-xs font-semibold text-green-600">Completed</span>
+                  {% else %}
+                  <span class="text-xs font-semibold text-blue-600">In Progress</span>
+                  {% endif %}
+                </div>
+                <p class="text-xs text-gray-500 mb-2">
+                  Lesson: {{ item.challenge.lesson.title }} · {{ item.challenge.points }} pts · Attempts: {{ item.attempts_used }}/{{ item.challenge.max_attempts }}
+                </p>
+                <div class="flex flex-wrap gap-2 mb-3">
+                  <span class="px-2 py-1 rounded-full bg-blue-100 text-blue-700 text-xs">Words</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-500">
+                  <a href="{% url 'tokenized-code-challenge-attempt' item.challenge.id %}"
+                     class="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+                {% if item.is_completed %}
+                  <span data-i18n="student_my_courses.review_challenge">Review</span>
+                {% else %}
+                  <span data-i18n="student_my_courses.take_challenge">Take Challenge</span>
+                {% endif %}
+                  </a>
+                  <span>Remaining: {{ item.attempts_remaining }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  /* Ensure Feather icons are white on colored buttons */
+  .bg-gradient-to-r i[data-feather],
+  .bg-blue-600 i[data-feather],
+  .bg-indigo-600 i[data-feather] {
+    color: white !important;
+    stroke: white !important;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  });
+</script>
+{% endblock %}
+

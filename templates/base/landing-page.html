@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ request.current_lang }}" dir="ltr">
+<html lang="{{ request.current_lang }}" dir="{% if request.current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +8,55 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/i18next/i18next.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script>
+        document.documentElement.classList.remove('dark');
+        localStorage.removeItem('theme');
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         
+        :root {
+            --bg-dark: #0d0f12;
+            --surface-dark: #1a1c20;
+            --surface-alt-dark: #23252a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-dark: #c4c8cc;
+            --icon-color-dark: #b5c7ff;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
             transition: color 0.3s;
+        }
+
+        html.dark {
+            background-color: var(--bg-dark);
+            color: var(--text-primary-dark);
+        }
+
+        html.dark body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary-dark);
+        }
+
+        html.dark .bg-white,
+        html.dark .bg-gray-50,
+        html.dark .bg-gray-100,
+        html.dark .bg-gray-200,
+        html.dark .bg-gray-300,
+        html.dark .bg-gray-400 {
+            background-color: var(--surface-dark) !important;
+        }
+
+        html.dark .text-gray-600,
+        html.dark .text-gray-800,
+        html.dark .text-gray-900 {
+            color: var(--text-secondary-dark) !important;
+        }
+
+        html.dark .text-gray-500,
+        html.dark .text-gray-400 {
+            color: var(--text-secondary-dark) !important;
         }
         
         .rtl {
@@ -34,6 +77,39 @@
             transform: translateY(-5px);
         }
         
+        .feature-icon {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .feature-icon i {
+            transition: color 0.3s ease;
+        }
+        
+        html.dark .feature-card {
+            background-color: var(--surface-dark);
+            color: var(--text-primary-dark);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        html.dark .feature-card h3 {
+            color: var(--text-primary-dark);
+            font-weight: 600;
+            opacity: 1 !important;
+        }
+
+        html.dark .feature-card p {
+            color: var(--text-secondary-dark);
+        }
+
+        html.dark .feature-card .feature-icon {
+            background-color: var(--surface-alt-dark);
+        }
+
+        html.dark .feature-card .feature-icon i {
+            color: var(--icon-color-dark);
+            opacity: 1;
+        }
+        
         .hero-image {
             animation: float 6s ease-in-out infinite;
         }
@@ -52,6 +128,7 @@
     </style>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -74,26 +151,26 @@
         }
     </script>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-white dark:bg-[#0d0f12] text-gray-800 dark:text-white">
     <!-- Header -->
-    <header class="bg-white shadow-md sticky top-0 z-50">
+    <header class="bg-white dark:bg-[#0d0f12] shadow-md sticky top-0 z-50 border-b border-gray-200 dark:border-[rgba(255,255,255,0.1)]">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center">
                 <img src="{% static 'images/logo.png' %}" alt="YML Hub Logo" class="h-10 w-auto">
-                <h1 class="ml-3 text-xl font-bold text-gray-800" data-i18n="brand">Young Minds Learners Hub</h1>
+                <h1 class="ml-3 text-xl font-bold text-gray-800 dark:text-white" data-i18n="brand">Young Minds Learners Hub</h1>
             </div>
             <div class="flex items-center space-x-4">
                 <div class="relative">
-                    <button id="language-toggle" class="flex items-center space-x-1 p-2 rounded-md hover:bg-gray-200 focus:outline-none">
-                        <span id="current-lang" data-i18n="language">English</span>
-                        <i data-feather="globe" class="h-4 w-4"></i>
+                    <button id="language-toggle" class="flex items-center space-x-1 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-[#23252a] focus:outline-none transition-colors">
+                        <span id="current-lang" class="text-gray-700 dark:text-white" data-i18n="language">English</span>
+                        <i data-feather="globe" class="h-4 w-4 text-gray-600 dark:text-white"></i>
                     </button>
-                    <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="en">English</a>
-                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="ar">العربية</a>
+                    <div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1c20] rounded-md shadow-lg py-1 z-10 border border-gray-200 dark:border-[rgba(255,255,255,0.1)]">
+                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23252a] transition-colors" data-lang="en">English</a>
+                        <a href="#" class="lang-option block px-4 py-2 text-sm text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-[#23252a] transition-colors" data-lang="ar">العربية</a>
                     </div>
                 </div>
-                <a href="{% url 'login' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out" data-i18n="login">Login</a>
+                <a href="{% url 'login' %}" class="bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 rounded-md transition duration-300 ease-in-out" data-i18n="login">Login</a>
             </div>
         </div>
     </header>
@@ -102,8 +179,8 @@
     <section class="py-16 md:py-24">
         <div class="container mx-auto px-4 flex flex-col md:flex-row items-center">
             <div class="md:w-1/2 mb-10 md:mb-0">
-                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight" data-i18n="hero.title">Welcome to our platform</h2>
-                <p class="text-gray-600 text-lg mb-8" data-i18n="hero.subtitle">Empowering young minds with interactive learning experiences designed for the future.</p>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight text-gray-900 dark:text-white" data-i18n="hero.title">Welcome to our platform</h2>
+                <p class="text-gray-600 text-lg mb-8 dark:text-[var(--text-secondary-dark)]" data-i18n="hero.subtitle">Empowering young minds with interactive learning experiences designed for the future.</p>
                 <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
                     <a href="{% url 'login' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-md font-medium transition duration-300 ease-in-out" data-i18n="hero.getStarted">Get Started</a>
                     <button class="border border-blue-500 text-blue-500 hover:bg-blue-50 px-6 py-3 rounded-md font-medium transition duration-300 ease-in-out" data-i18n="hero.learnMore">Learn More</button>
@@ -116,62 +193,62 @@
     </section>
 
     <!-- Features Section -->
-    <section class="py-16 bg-white">
+    <section class="py-16 bg-white dark:bg-[#0d0f12]">
         <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-12" data-i18n="features.title">Platform Features</h2>
+            <h2 class="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white" data-i18n="features.title">Platform Features</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- Feature 1 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="book-open" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.courses.title">Interactive Courses</h3>
-                    <p class="text-gray-600" data-i18n="features.courses.description">Engage with dynamic content designed to make learning fun and effective for young minds.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.courses.title">Interactive Courses</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.courses.description">Engage with dynamic content designed to make learning fun and effective for young minds.</p>
                 </div>
                 
                 <!-- Feature 2 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="award" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.progress.title">Progress Tracking</h3>
-                    <p class="text-gray-600" data-i18n="features.progress.description">Monitor learning achievements and growth with detailed progress reports and analytics.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.progress.title">Progress Tracking</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.progress.description">Monitor learning achievements and growth with detailed progress reports and analytics.</p>
                 </div>
                 
                 <!-- Feature 3 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="users" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.community.title">Parent Involvement</h3>
-                    <p class="text-gray-600" data-i18n="features.community.description">Parents can monitor progress, communicate with instructors, and support their child's learning journey.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.community.title">Parent Involvement</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.community.description">Parents can monitor progress, communicate with instructors, and support their child's learning journey.</p>
                 </div>
                 
                 <!-- Feature 4 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="code" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.coding.title">Coding Challenges</h3>
-                    <p class="text-gray-600" data-i18n="features.coding.description">Learn programming concepts through fun, interactive challenges designed for young learners.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.coding.title">Coding Challenges</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.coding.description">Learn programming concepts through fun, interactive challenges designed for young learners.</p>
                 </div>
                 
                 <!-- Feature 5 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="check-circle" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.quizzes.title">Interactive Quizzes</h3>
-                    <p class="text-gray-600" data-i18n="features.quizzes.description">Test knowledge and reinforce learning with engaging quizzes and immediate feedback.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.quizzes.title">Interactive Quizzes</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.quizzes.description">Test knowledge and reinforce learning with engaging quizzes and immediate feedback.</p>
                 </div>
                 
                 <!-- Feature 6 -->
                 <div class="feature-card bg-white p-6 rounded-lg shadow-lg border border-gray-200">
-                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                <div class="feature-icon w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i data-feather="globe" class="text-blue-500"></i>
                     </div>
-                    <h3 class="text-xl font-semibold mb-3" data-i18n="features.language.title">Multilingual Support</h3>
-                    <p class="text-gray-600" data-i18n="features.language.description">Learn in your preferred language with full support for both Arabic and English.</p>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white" data-i18n="features.language.title">Multilingual Support</h3>
+                    <p class="text-gray-600 dark:text-[var(--text-secondary-dark)]" data-i18n="features.language.description">Learn in your preferred language with full support for both Arabic and English.</p>
                 </div>
             </div>
         </div>
@@ -525,13 +602,16 @@
                             document.body.classList.remove('rtl');
                         }
                         fetch(`/set-language/?lang=${lang}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log(data.message);
-                    });
+                            .then(response => response.json())
+                            .then(data => {
+                                console.log(data.message);
+                                // Reload page to apply RTL changes
+                                window.location.reload();
+                            });
                     });
                 });
             });
+            
             
             // Update content with translations
             function updateContent() {
@@ -555,5 +635,6 @@
             }
         });
     </script>
+    
 </body>
 </html>
